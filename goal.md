@@ -70,5 +70,6 @@ For each task, the implementation session spwans agents to:
 
 # Version control
 
+- Use conventional commits
 - Every completed, reviewed and approved task must be commited
 - Push and open PR to `main` for every fully committed task
