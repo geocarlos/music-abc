@@ -38,8 +38,9 @@ To plan the application and functionalities such as audio play and ABC Notation 
 
 The ZIP files serve as examples of music pieces in ABC Notation. None of the themes in them must be taken as something to tie to the application — it is supposed to be an application for music in general according to the user's interests, not focused in any specific type of music or songs.
 
-
 # Execution
+
+## Planning
 
 Plannig session spawns agents to:
 - Write the learning content plan
@@ -61,6 +62,8 @@ Description of what to do
 ```
 - Write a handoff doc for the implementation session
 
+## Implementation
+
 For each task, the implementation session spwans agents to:
 - Execute each task in sequence — implementer
 - Review the result of the executed task — reviewer
@@ -68,4 +71,4 @@ For each task, the implementation session spwans agents to:
 # Version control
 
 - Every completed, reviewed and approved task must be commited
-- 
+- Push and open PR to `main` for every fully committed task
