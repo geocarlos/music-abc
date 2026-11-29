@@ -123,9 +123,10 @@ class Settings:
     def ui_dict(self) -> dict:
         return {k: v for k, v in self.to_json().items() if k not in ("window", "schema_version")}
 
-    def save(self) -> None:
+    def save(self) -> bool:
+        """Write the settings file; returns False when the save was skipped (newer file) or failed."""
         if self.read_only:
-            return
+            return False
         with self._lock:
             tmp = None
             try:
@@ -133,8 +134,9 @@ class Settings:
                 tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
                 tmp.write_text(json.dumps(self.to_json(), indent=2), encoding="utf-8")
                 replace_with_retry(tmp, target)
+                return True
             except OSError:
-                pass
+                return False
             finally:
                 if tmp is not None:
                     tmp.unlink(missing_ok=True)

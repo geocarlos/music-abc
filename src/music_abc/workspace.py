@@ -154,6 +154,10 @@ class Workspace:
                             "size": st.st_size, "mtime": st.st_mtime})
         return out
 
+    def path_of(self, id_: str) -> Path:
+        """Confined absolute path of an existing file, for handing to a trusted native action (reveal)."""
+        return self._existing(id_)
+
     def read(self, id_: str) -> dict:
         path = self._existing(id_)
         try:
