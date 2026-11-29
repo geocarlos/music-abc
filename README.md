@@ -72,6 +72,12 @@ npm run content:lint                         # check every lesson and ABC snippe
 Each task is done on its own branch and merged into `main` through a pull request. Commit messages
 follow [Conventional Commits](https://www.conventionalcommits.org/).
 
+## Built with Claude Code
+
+This project is developed with [Claude Code](https://www.anthropic.com/claude-code), Anthropic's
+coding agent. Claude Code agents write the plans in [`docs/plan/`](docs/plan/) and implement and
+review each task. The project owner directs the work and has the final say.
+
 ## License
 
 Apache License 2.0 (the license file is added with the first implementation task).
