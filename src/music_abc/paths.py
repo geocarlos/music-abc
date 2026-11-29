@@ -1,0 +1,108 @@
+"""Filesystem locations.
+
+The app is installed read-only under Program Files, so anything writable goes to per-user
+locations (%APPDATA% for settings and progress, %LOCALAPPDATA% for the WebView profile, the
+Documents known folder for the learner's tunes). Everything is OS-neutral except the Windows
+known-folder lookup, which falls back to ``~/Documents`` elsewhere or on failure.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+from typing import Callable
+
+APP_NAME = "Music ABC"
+APP_DIR_NAME = "MusicABC"
+WORKSPACE_DIR_NAME = "Music ABC"
+
+ABC_EXTENSIONS = {".abc"}
+
+
+def is_frozen() -> bool:
+    return getattr(sys, "frozen", False)
+
+
+def assets_dir() -> Path:
+    if is_frozen():
+        # PyInstaller one-folder: data lives under _internal (sys._MEIPASS).
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        return base / "music_abc" / "assets"
+    return Path(__file__).resolve().parent / "assets"
+
+
+def _is_local_path(value: str) -> bool:
+    """True for a plain local filesystem path: no URL scheme, no UNC/network share."""
+    return "://" not in value and not value.startswith(("\\\\", "//"))
+
+
+def soundbank_dir() -> Path:
+    override = os.environ.get("MUSICABC_SOUNDBANK", "").strip()
+    if override and _is_local_path(override):
+        return Path(override)
+    return assets_dir() / "soundbank"
+
+
+def _env_dir(var: str, fallback: Path) -> Path:
+    value = os.environ.get(var)
+    return Path(value) if value else fallback
+
+
+def config_dir() -> Path:
+    d = _env_dir("APPDATA", Path.home() / "AppData" / "Roaming") / APP_DIR_NAME
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def local_dir() -> Path:
+    d = _env_dir("LOCALAPPDATA", Path.home() / "AppData" / "Local") / APP_DIR_NAME
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _windows_documents_folder() -> Path | None:
+    """Documents known folder via SHGetKnownFolderPath (follows OneDrive redirection)."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("Data1", wintypes.DWORD), ("Data2", wintypes.WORD),
+                    ("Data3", wintypes.WORD), ("Data4", ctypes.c_ubyte * 8)]
+
+    # FOLDERID_Documents {FDD39AD0-238F-46AF-ADB4-6C85480369C7}
+    folder_id = GUID(0xFDD39AD0, 0x238F, 0x46AF,
+                     (ctypes.c_ubyte * 8)(0xAD, 0xB4, 0x6C, 0x85, 0x48, 0x03, 0x69, 0xC7))
+    path_ptr = ctypes.c_void_p()
+    shell32, ole32 = ctypes.windll.shell32, ctypes.windll.ole32
+    shell32.SHGetKnownFolderPath.argtypes = [ctypes.POINTER(GUID), wintypes.DWORD,
+                                             wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p)]
+    shell32.SHGetKnownFolderPath.restype = ctypes.c_long
+    ole32.CoTaskMemFree.argtypes = [ctypes.c_void_p]
+    hr = shell32.SHGetKnownFolderPath(ctypes.byref(folder_id), 0, None, ctypes.byref(path_ptr))
+    try:
+        if hr != 0 or not path_ptr.value:
+            return None
+        return Path(ctypes.wstring_at(path_ptr.value))
+    finally:
+        ole32.CoTaskMemFree(path_ptr)
+
+
+def documents_dir(lookup: Callable[[], Path | None] = _windows_documents_folder) -> Path:
+    """The user's Documents folder; ``lookup`` is injectable for tests."""
+    try:
+        found = lookup()
+    except Exception:  # ctypes/OS failure: fall back rather than break startup
+        found = None
+    return found if found else Path.home() / "Documents"
+
+
+def workspace_default(lookup: Callable[[], Path | None] = _windows_documents_folder) -> Path:
+    """Default workspace: ``<Documents>\\Music ABC``. Not created here."""
+    return documents_dir(lookup) / WORKSPACE_DIR_NAME
+
+
+def is_abc(path: Path) -> bool:
+    return path.suffix.lower() in ABC_EXTENSIONS
