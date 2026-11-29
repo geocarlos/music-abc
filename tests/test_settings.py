@@ -38,6 +38,11 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(t.window, {"width": 900, "height": 700, "maximized": True})
         self.assertEqual(t.schema_version, SCHEMA_VERSION)
 
+    def test_save_reports_success_and_failure(self):
+        self.assertTrue(Settings().save())
+        with mock.patch("music_abc.settings.replace_with_retry", side_effect=PermissionError(13, "x")):
+            self.assertFalse(Settings().save())
+
     def test_save_leaves_no_temp_file(self):
         Settings().save()
         self.assertEqual([p.name for p in Settings.file().parent.iterdir()], ["settings.json"])
@@ -116,7 +121,7 @@ class SettingsTests(unittest.TestCase):
         self.assertTrue(s.read_only)
         self.assertEqual(s.theme, "dark")
         s.apply({"theme": "light"})
-        s.save()
+        self.assertFalse(s.save())  # skipped, reported
         self.assertEqual(Settings.file().read_text(encoding="utf-8"), original)
         self.assertNotIn("read_only", s.to_json())
 
