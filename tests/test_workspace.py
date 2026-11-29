@@ -1,0 +1,274 @@
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from music_abc.fileio import MAX_BYTES
+from music_abc.workspace import Workspace, WorkspaceError, sanitize_name
+
+TUNE = "X:1\nT:Test\nM:4/4\nL:1/4\nK:C\nCDEF|\n"
+
+
+class WorkspaceTestBase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.base = Path(self._tmp.name)
+        self.root = self.base / "ws"
+        self.ws = Workspace(self.root)
+        self.ws.ensure()
+
+
+class SanitizeTests(unittest.TestCase):
+    def test_strips_separators_drive_and_dots(self):
+        self.assertEqual(sanitize_name("../../evil"), "evil")
+        self.assertEqual(sanitize_name("C:\\Users\\x\\song.abc"), "song")
+        self.assertEqual(sanitize_name("\\\\server\\share\\a"), "a")
+        self.assertEqual(sanitize_name(".."), "Untitled")
+        self.assertEqual(sanitize_name("a<b>:c?.abc"), "a_b__c_")
+        self.assertEqual(sanitize_name("name. . "), "name")
+
+    def test_reserved_names_and_length(self):
+        self.assertEqual(sanitize_name("CON"), "CON_")
+        self.assertEqual(sanitize_name("com1.txt"), "com1.txt_")
+        self.assertEqual(sanitize_name("x" * 500), "x" * 80)
+        self.assertEqual(sanitize_name(""), "Untitled")
+
+
+class SanitizeExtraTests(unittest.TestCase):
+    def test_trailing_junk_after_extension(self):
+        for n in ("foo.abc ", "foo.abc.", "foo.ABC. .", "foo .abc"):
+            self.assertEqual(sanitize_name(n), "foo")
+
+    def test_superscript_devices(self):
+        for n in ("COM\u00b9", "lpt\u00b3.txt"):
+            self.assertTrue(sanitize_name(n).endswith("_"))
+
+    def test_format_characters_removed(self):
+        self.assertEqual(sanitize_name("a\u202eb\u200bc"), "abc")
+
+
+class EnsureAndListTests(WorkspaceTestBase):
+    def test_ensure_creates_layout_and_is_idempotent(self):
+        self.assertTrue((self.root / "tunes").is_dir())
+        book = self.root / "books" / "My Tune Book.abc"
+        self.assertTrue(book.is_file())
+        book.write_text("X:1\nK:C\nC|\n")
+        self.ws.ensure()
+        self.assertEqual(book.read_text(), "X:1\nK:C\nC|\n")
+
+    def test_list(self):
+        self.ws.save(None, TUNE, "b tune")
+        self.ws.save(None, TUNE, "A tune")
+        (self.root / "tunes" / "notes.txt").write_text("x")
+        items = self.ws.list()
+        self.assertEqual([i["id"] for i in items],
+                         ["tunes/A tune.abc", "tunes/b tune.abc", "books/My Tune Book.abc"])
+        self.assertEqual(items[0]["kind"], "tune")
+        self.assertEqual(items[2]["kind"], "book")
+
+
+class IdValidationTests(WorkspaceTestBase):
+    def test_bad_ids_rejected_everywhere(self):
+        outside = self.base / "x.abc"
+        outside.write_text(TUNE)
+        bad = ["../x.abc", "tunes/../../x.abc", "tunes/..", str(outside), "/etc/x.abc",
+               "C:/x.abc", "C:\\x.abc", "\\\\server\\share\\x.abc", "//server/share/x.abc",
+               "tunes/CON.abc", "tunes/nul.abc", "tunes/COM².abc", "tunes/LPT¹.abc", "tunes/a.txt", "tunes/a.abc.", "tunes/ a.abc",
+               "tunes\\a.abc", "other/a.abc", ".trash/a.abc", "tunes/sub/a.abc", "a.abc", "", 5]
+        for id_ in bad:
+            with self.subTest(id=id_):
+                for call in (lambda: self.ws.read(id_), lambda: self.ws.save(id_, TUNE),
+                             lambda: self.ws.delete(id_), lambda: self.ws.rename(id_, "n"),
+                             lambda: self.ws.book_append(id_, TUNE)):
+                    with self.assertRaises(WorkspaceError):
+                        call()
+        self.assertEqual(outside.read_text(), TUNE)
+
+    def test_missing_file(self):
+        with self.assertRaises(WorkspaceError):
+            self.ws.read("tunes/none.abc")
+
+
+class SaveTests(WorkspaceTestBase):
+    def test_create_read_roundtrip(self):
+        id_ = self.ws.save(None, TUNE, "My Tune")
+        self.assertEqual(id_, "tunes/My Tune.abc")
+        d = self.ws.read(id_)
+        self.assertEqual(d["text"], TUNE)
+        self.assertEqual(d["id"], id_)
+        self.assertNotIn("path", d)
+
+    def test_case_insensitive_collision_numbers_name(self):
+        a = self.ws.save(None, TUNE, "Song")
+        b = self.ws.save(None, TUNE, "SONG")
+        c = self.ws.save(None, TUNE, "song.abc")
+        self.assertEqual([a, b, c], ["tunes/Song.abc", "tunes/SONG (2).abc", "tunes/song (3).abc"])
+
+    def test_hostile_suggested_names_stay_inside(self):
+        id_ = self.ws.save(None, TUNE, "..\\..\\CON")
+        self.assertEqual(id_, "tunes/CON_.abc")
+        self.assertTrue((self.root / "tunes" / "CON_.abc").is_file())
+
+    def test_import_text_never_overwrites(self):
+        a = self.ws.import_text("x", "one")
+        b = self.ws.import_text("x", "two")
+        self.assertNotEqual(a, b)
+        self.assertEqual(self.ws.read(a)["text"], "one")
+
+    def test_encodings_bom_newlines_preserved(self):
+        cases = {
+            "utf8bom_crlf": ("Caf\u00e9".encode("utf-8"), b"\xef\xbb\xbf", b"\r\n"),
+            "cp1252_lf": ("Caf\u00e9".encode("cp1252"), b"", b"\n"),
+        }
+        for name, (word, bom, nl) in cases.items():
+            with self.subTest(name):
+                raw = bom + b"X:1" + nl + b"T:" + word + nl + b"K:C" + nl + b"C|" + nl
+                (self.root / "tunes" / f"{name}.abc").write_bytes(raw)
+                id_ = f"tunes/{name}.abc"
+                d = self.ws.read(id_)
+                self.ws.save(id_, d["text"].replace("C|", "CD|"))
+                out = (self.root / "tunes" / f"{name}.abc").read_bytes()
+                self.assertEqual(out, raw.replace(b"C|", b"CD|"))
+
+    def test_size_cap(self):
+        with self.assertRaises(WorkspaceError):
+            self.ws.save(None, "a" * (MAX_BYTES + 1), "big")
+        big = self.root / "tunes" / "big.abc"
+        big.write_bytes(b"a" * (MAX_BYTES + 1))
+        with self.assertRaises(WorkspaceError):
+            self.ws.read("tunes/big.abc")
+        with self.assertRaises(WorkspaceError):
+            self.ws.save(None, 5, "x")  # type: ignore[arg-type]
+
+    def test_no_temp_files_left(self):
+        self.ws.save(None, TUNE, "t")
+        self.assertEqual([p.name for p in (self.root / "tunes").iterdir()], ["t.abc"])
+
+
+class RenameDeleteTests(WorkspaceTestBase):
+    def test_rename_and_collision(self):
+        a = self.ws.save(None, TUNE, "a")
+        self.ws.save(None, TUNE, "b")
+        self.assertEqual(self.ws.rename(a, "B"), "tunes/B (2).abc")
+        self.assertFalse((self.root / "tunes" / "a.abc").exists())
+
+    def test_rename_case_only_and_hostile(self):
+        a = self.ws.save(None, TUNE, "song")
+        self.assertEqual(self.ws.rename(a, "Song"), "tunes/Song.abc")
+        self.assertEqual(self.ws.rename("tunes/Song.abc", "../../PRN"), "tunes/PRN_.abc")
+
+    def test_delete_moves_to_trash_without_erasing(self):
+        a = self.ws.save(None, TUNE, "gone")
+        trash_id = self.ws.delete(a)
+        self.assertEqual(trash_id, ".trash/gone.abc")
+        self.assertFalse((self.root / "tunes" / "gone.abc").exists())
+        self.assertEqual((self.root / ".trash" / "gone.abc").read_text(), TUNE)
+        self.assertEqual([i["id"] for i in self.ws.list() if i["kind"] == "tune"], [])
+
+    def test_trash_collisions_keep_every_copy(self):
+        for n in range(3):
+            id_ = self.ws.save(None, f"X:1\nT:v{n}\nK:C\n", "same")
+            self.ws.delete(id_)
+        names = sorted(p.name for p in (self.root / ".trash").iterdir())
+        self.assertEqual(names, ["same (2).abc", "same (3).abc", "same.abc"])
+        texts = {(self.root / ".trash" / n).read_text() for n in names}
+        self.assertEqual(len(texts), 3)
+
+    def test_trash_not_addressable(self):
+        a = self.ws.save(None, TUNE, "gone")
+        self.ws.delete(a)
+        with self.assertRaises(WorkspaceError):
+            self.ws.read(".trash/gone.abc")
+
+
+class BookTests(WorkspaceTestBase):
+    BOOK = "books/My Tune Book.abc"
+
+    def test_append_to_empty_book_inserts_x1(self):
+        r = self.ws.book_append(self.BOOK, "T:Hi\nK:C\nC|\n")
+        self.assertEqual(r["x"], 1)
+        self.assertEqual(self.ws.read(self.BOOK)["text"], "X:1\nT:Hi\nK:C\nC|\n")
+
+    def test_append_replaces_own_x_and_uses_max_plus_one_with_gaps(self):
+        (self.root / "books" / "My Tune Book.abc").write_text(
+            "X:1\nT:a\nK:C\nC|\n\nX:7\nT:b\nK:C\nD|\n\nX:3\nT:c\nK:C\nE|\n")
+        r = self.ws.book_append(self.BOOK, "X:1\nT:new\nK:C\nF|\n")
+        self.assertEqual(r["x"], 8)
+        text = self.ws.read(self.BOOK)["text"]
+        self.assertTrue(text.endswith("E|\n\nX:8\nT:new\nK:C\nF|\n"))
+        self.assertEqual(text.count("X:1\n"), 1)
+
+    def test_append_counts_x_with_trailing_comment(self):
+        (self.root / "books" / "My Tune Book.abc").write_text(
+            "X:1\nT:a\nK:C\nC|\n\nX:5 % c\nT:b\nK:C\nD|\n")
+        self.assertEqual(self.ws.book_append(self.BOOK, "T:n\nK:C\nE|")["x"], 6)
+
+    def test_append_handles_x_with_spaces_and_blank_x(self):
+        (self.root / "books" / "My Tune Book.abc").write_text("X: 4 \nT:a\nK:C\nC|\n\n\n")
+        r = self.ws.book_append(self.BOOK, "X:\nT:n\nK:C\nD|")
+        self.assertEqual(r["x"], 5)
+        self.assertTrue(self.ws.read(self.BOOK)["text"].endswith("C|\n\nX:5\nT:n\nK:C\nD|\n"))
+
+    def test_append_preserves_crlf_bom_and_rejects_non_books(self):
+        p = self.root / "books" / "crlf.abc"
+        p.write_bytes(b"\xef\xbb\xbfX:1\r\nT:a\r\nK:C\r\nC|\r\n")
+        self.ws.book_append("books/crlf.abc", "T:b\nK:C\nD|\n")
+        self.assertEqual(p.read_bytes(),
+                         b"\xef\xbb\xbfX:1\r\nT:a\r\nK:C\r\nC|\r\n\r\nX:2\r\nT:b\r\nK:C\r\nD|\r\n")
+        t = self.ws.save(None, TUNE, "t")
+        with self.assertRaises(WorkspaceError):
+            self.ws.book_append(t, TUNE)
+        with self.assertRaises(WorkspaceError):
+            self.ws.book_append("books/crlf.abc", "  \n")
+
+    def test_book_create(self):
+        a = self.ws.book_create("Jam")
+        b = self.ws.book_create("jam")
+        self.assertEqual((a, b), ("books/Jam.abc", "books/jam (2).abc"))
+        self.assertEqual(self.ws.read(a)["text"], "")
+
+
+class SymlinkEscapeTests(WorkspaceTestBase):
+    def _make_link(self, link: Path, target: Path) -> None:
+        """Directory symlink, or a junction on Windows when symlinks need a privilege we lack."""
+        try:
+            os.symlink(target, link, target_is_directory=True)
+            return
+        except (OSError, NotImplementedError):
+            pass
+        if sys.platform == "win32":
+            try:
+                import _winapi
+                _winapi.CreateJunction(str(target), str(link))
+                return
+            except (ImportError, OSError, AttributeError):
+                pass
+            r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                               capture_output=True)
+            if r.returncode == 0:
+                return
+        self.skipTest("this OS or account cannot create directory links")
+
+    def test_directory_link_escape_rejected(self):
+        outside = self.base / "outside"
+        outside.mkdir()
+        (outside / "secret.abc").write_text(TUNE)
+        (self.root / "tunes").rmdir()
+        self._make_link(self.root / "tunes", outside)
+        with self.assertRaises(WorkspaceError):
+            self.ws.read("tunes/secret.abc")
+        with self.assertRaises(WorkspaceError):
+            self.ws.save("tunes/new.abc", TUNE)
+        with self.assertRaises(WorkspaceError):
+            self.ws.save(None, TUNE, "new")
+        with self.assertRaises(WorkspaceError):
+            self.ws.delete("tunes/secret.abc")
+        self.assertEqual([p.name for p in outside.iterdir()], ["secret.abc"])
+        self.assertEqual([i for i in self.ws.list() if i["kind"] == "tune"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
