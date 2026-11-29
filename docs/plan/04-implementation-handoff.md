@@ -45,10 +45,6 @@ For task N in order (1 → 45), only after its **Depends on** tasks are on `main
 - Real WebView2 audio can't run in CI: tasks 27, 36 (chords) and 38 (voices/instruments) include a manual listening check whose results go in the PR.
 - Windows: resolve Documents as a known folder (OneDrive redirection); retry atomic replaces.
 
-## 5. Open process decision: merging
+## 5. Merging (decided by the user)
 
-`goal.md` says to open a PR to `main` per task but does not say who merges. Later tasks depend on earlier ones being on `main`. Before starting, the implementation session must confirm with the user which one applies:
-
-- **A.** The user reviews and merges each PR before the next task starts.
-- **B.** The session merges its own PR once CI is green and the reviewer approved (`gh pr merge --squash`, or `--merge` to keep the conventional commit as-is).
-- **C.** Stacked PRs: each task branches from the previous task's branch, and the PRs are merged in order later.
+**The session merges its own PRs.** After step 6, once CI is green on the PR and the reviewer approved, run `gh pr merge <n> --merge --delete-branch` (a merge commit keeps the task's conventional commit unchanged on `main`). Then start the next task from the updated `main`. Never merge a PR with failing CI or unresolved reviewer findings.
