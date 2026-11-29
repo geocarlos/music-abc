@@ -30,7 +30,7 @@ Confirmed fine: scope (no AI calls, no authoring UI, no hosting), data flow (doc
 ## Decisions recorded (were open questions)
 - Node as dev/CI prerequisite: accepted (lint and grading need abcjs under Node regardless).
 - Placement test: not in v1.
-- `.abc` file association: skipped (wildcat owns it; dropping a file on the window imports it).
+- `.abc` file association: skipped (wildcat owns it; an explicit "Import..." button imports files; drag-and-drop was dropped because it is unreliable in WebView2).
 
 ## Left for the human
 - Nothing blocking. Optional to confirm: skip placement and file association (both easy to add later).

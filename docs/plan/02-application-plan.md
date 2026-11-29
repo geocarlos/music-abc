@@ -116,14 +116,14 @@ Build time only:  content/**/*.md --(tools/content-build.mjs)--> assets/content/
                   content lint (schema + abcjs parse + bar check) runs in the same step
 ```
 
-Data flow rules (from wildcat): documents never travel through the HTTP server; Python reads/writes files and hands text to JS through the bridge. The server only serves read-only assets and samples. Python calls into JS only via `window.mabc.<method>` (e.g. file dropped on the window).
+Data flow rules (from wildcat): documents never travel through the HTTP server; Python reads/writes files and hands text to JS through the bridge. The server only serves read-only assets and samples. Python calls into JS only via `window.mabc.<method>` (none are needed in v1).
 
 ### 3.2 Python backend modules (`src/music_abc/`)
 
 | Module | Responsibility | Origin |
 |---|---|---|
 | `__init__.py`, `__main__.py` | `__version__`, `main()` entry (`music_abc:main`, already in `pyproject.toml`); `main()` imports `.app` lazily so tests and tools can import the package without pywebview | skeleton; version handling from wildcat |
-| `app.py` | `AbcApp` window lifecycle (pywebview), close handler (native MessageBox save prompt only for an unsaved sandbox buffer), window size/maximized persistence (debounced), drop of `.abc` files, single-instance guard (named Windows mutex via `ctypes`, not a lock file, so a crash never leaves it stale), `--debug`, `--reset-progress` | adapt wildcat `app.py` (drop recent files, CLI file argument and single-document state; keep `_on_resized`/`_on_maximized` debounce, `_message_box`, `_on_loaded` DOM drop binding) |
+| `app.py` | `AbcApp` window lifecycle (pywebview), close handler (native MessageBox save prompt only for an unsaved sandbox buffer), window size/maximized persistence (debounced), the native open dialog behind the Import button, single-instance guard (named Windows mutex via `ctypes`, not a lock file, so a crash never leaves it stale), `--debug`, `--reset-progress` | adapt wildcat `app.py` (drop recent files, CLI file argument and single-document state; keep `_on_resized`/`_on_maximized` debounce, `_message_box`; the `_on_loaded` DOM drop binding is NOT kept, see 3.2) |
 | `api.py` | the `Api` bridge class (no `webview` import: dialog and window access are injected callables), so `test_api` runs on CI with a fake window | new; method shapes from wildcat `Api` |
 | `server.py` | token-prefixed loopback server, Host check, path-traversal-safe asset serving, `sf/` sample route, security headers, CSP | port wildcat `server.py`; changes in section 9 |
 | `soundbank.py` | GM names, `BUNDLED` 26 voices, aliases, `find_sample`, `is_complete` | port unchanged (the 26 programs match content plan 7.3). The Node lint cannot import Python, so `assets/instruments.json` (program, friendly name, family; hand-maintained) is the shared list and a Python unit test asserts its programs equal `BUNDLED` |
@@ -149,7 +149,7 @@ Bridge API (`Api`, all return JSON-able dicts; every argument type-checked, erro
 | `reveal(id)` | open Explorer on a workspace file |
 | `log_client_error(msg)` | write to a rotating local log in `local_dir` (no network) |
 
-Tunes are addressed by ids (workspace-relative POSIX path like `books/My Tune Book.abc`), not absolute paths. Python calls into JS only through `window.mabc.<method>`; v1 has one: `onImport({name, text})`, called when a `.abc` file is dropped on the window (Python reads the file, so JS never handles a native path; the page loads it into the sandbox as an unsaved tune).
+Tunes are addressed by ids (workspace-relative POSIX path like `books/My Tune Book.abc`), not absolute paths. Importing a `.abc` file is an explicit **"Import..." button** (sandbox and tune book screens) that calls `import_dialog()`: Python shows the native open dialog, reads the file and returns `{name, text}` (or copies it into the workspace), so JS never handles a native path and no Python-to-JS call is needed. Drag-and-drop of files onto the window is deliberately not supported: wildcat's README records it as unreliable in WebView2 and removed it. (`window.mabc.<method>` stays as a seam for future Python-to-JS calls; v1 defines none.)
 
 ### 3.3 Frontend modules (`src/music_abc/assets/js/`)
 
@@ -677,7 +677,7 @@ music-abc/
 **Former open questions, now decided (review)**
 1. Node as a contributor/CI prerequisite: **accepted.** The grading logic and the lint must run against abcjs under Node anyway, so a Python-only content pipeline would still need Node. Runtime and installer need no Node.
 2. Placement test in v1: **no.** It adds a content file, a flow, a progress field and a home entry for little value: modules already open freely after Module 3 and lessons are short. Revisit after real learners use v1.
-3. `.abc` file association: **skip.** Wildcat is the viewer that owns `.abc`; a tutorial that also claims the association fights it and adds registry code. Learners open work from the workspace folder inside the app, and drag-and-drop of a `.abc` file onto the window imports it.
+3. `.abc` file association: **skip.** Wildcat is the viewer that owns `.abc`; a tutorial that also claims the association fights it and adds registry code. Learners open work from the workspace folder inside the app, and the sandbox and tune book screens have an explicit "Import..." button (native file dialog); drag-and-drop of files onto the window is not used because it is unreliable in WebView2 (wildcat removed it).
 
 Nothing is left open for the human except the items in `02a-application-plan-review.md`.
 
@@ -694,7 +694,7 @@ Wildcat layout (checked): `src/wildcat_abc_notation/{app,server,soundbank,fileio
 | `fileio.py` (86 lines) | port unchanged | new `NEW_TUNE` |
 | `paths.py` (54 lines) | adapt | `MusicABC` names, `MUSICABC_SOUNDBANK`, `workspace_dir()` via known folder |
 | `settings.py` (104 lines) | adapt | new fields, `schema_version`, drop colours/recent |
-| `app.py` (313 lines) | split and adapt | window lifecycle stays in `app.py`; the bridge moves to `api.py` (new methods, no `webview` import). Reuse `_on_loaded`/`_on_drop` (send content, not a path, to JS), `_on_closing`, window-state handlers, `_message_box`, `_initial_size`, `webview.start(gui="edgechromium", storage_path=...)`. Drop recent files, `open_path`, document state except for the sandbox |
+| `app.py` (313 lines) | split and adapt | window lifecycle stays in `app.py`; the bridge moves to `api.py` (new methods, no `webview` import). Do not reuse `_on_loaded`/`_on_drop` (file drop was removed from wildcat; import goes through the Import button and `import_dialog()`). Reuse `_on_closing`, window-state handlers, `_message_box`, `_initial_size`, `webview.start(gui="edgechromium", storage_path=...)`. Drop recent files, `open_path`, document state except for the sandbox |
 | `assets/abcjs/*` | copy | to `assets/vendor/abcjs/`, add `SHA256` |
 | `assets/notation.js` (269) | port | factory per container, ES module, `highlightRange`, no colour pickers (details in 3.3) |
 | `assets/player.js` (278) | port | factory, ES module, `chordsOff`/`voicesOff` plumbing, drop `program`, audio manager; `snippet.js` and `metronome.js` are new files |
