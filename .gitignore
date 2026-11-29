@@ -11,3 +11,8 @@ wheels/
 
 # Other
 .reference_material/
+node_modules/
+src/music_abc/assets/content/
+src/music_abc/assets/soundbank/
+content-lint-report.json
+*.bak
