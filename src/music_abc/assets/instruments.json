@@ -1,0 +1,137 @@
+[
+  {
+    "program": 0,
+    "name": "Acoustic grand piano",
+    "family": "Piano"
+  },
+  {
+    "program": 4,
+    "name": "Electric piano",
+    "family": "Piano"
+  },
+  {
+    "program": 6,
+    "name": "Harpsichord",
+    "family": "Piano"
+  },
+  {
+    "program": 11,
+    "name": "Vibraphone",
+    "family": "Chromatic Percussion"
+  },
+  {
+    "program": 19,
+    "name": "Church organ",
+    "family": "Organ"
+  },
+  {
+    "program": 21,
+    "name": "Accordion",
+    "family": "Organ"
+  },
+  {
+    "program": 24,
+    "name": "Nylon guitar",
+    "family": "Guitar"
+  },
+  {
+    "program": 25,
+    "name": "Steel guitar",
+    "family": "Guitar"
+  },
+  {
+    "program": 32,
+    "name": "Acoustic bass",
+    "family": "Bass"
+  },
+  {
+    "program": 40,
+    "name": "Violin",
+    "family": "Strings"
+  },
+  {
+    "program": 42,
+    "name": "Cello",
+    "family": "Strings"
+  },
+  {
+    "program": 45,
+    "name": "Pizzicato strings",
+    "family": "Strings"
+  },
+  {
+    "program": 46,
+    "name": "Harp",
+    "family": "Strings"
+  },
+  {
+    "program": 48,
+    "name": "String ensemble",
+    "family": "Ensemble"
+  },
+  {
+    "program": 52,
+    "name": "Choir",
+    "family": "Ensemble"
+  },
+  {
+    "program": 56,
+    "name": "Trumpet",
+    "family": "Brass"
+  },
+  {
+    "program": 60,
+    "name": "French horn",
+    "family": "Brass"
+  },
+  {
+    "program": 65,
+    "name": "Alto sax",
+    "family": "Reed"
+  },
+  {
+    "program": 68,
+    "name": "Oboe",
+    "family": "Reed"
+  },
+  {
+    "program": 71,
+    "name": "Clarinet",
+    "family": "Reed"
+  },
+  {
+    "program": 73,
+    "name": "Flute",
+    "family": "Pipe"
+  },
+  {
+    "program": 78,
+    "name": "Whistle",
+    "family": "Pipe"
+  },
+  {
+    "program": 80,
+    "name": "Square lead",
+    "family": "Synth Lead"
+  },
+  {
+    "program": 89,
+    "name": "Warm pad",
+    "family": "Synth Pad"
+  },
+  {
+    "program": 105,
+    "name": "Banjo",
+    "family": "Ethnic"
+  },
+  {
+    "program": 109,
+    "name": "Bagpipe",
+    "family": "Ethnic"
+  },
+  {
+    "name": "Drum kit",
+    "family": "Percussion",
+    "drums": true
+  }
+]
