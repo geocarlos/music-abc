@@ -28,14 +28,15 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 16 ContentCompiler | merged | #25 |
 | 22 LessonRuntimeAndExerciseEngine | merged | #26 |
 | 17 ContentLint | merged | #27 |
+| docs: session 4 checkpoint | merged | #28 |
 | 23 to 45 | not started | |
 
 Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
 
 ## 2. Resume here
 
-1. On `main` (`5e3ef92`, after PR #27) the suites pass: Python 212 tests, `npm test` 615. There are no extra worktrees.
-2. Next: task 23 (ProgressWiringHomeAndSettings; needs 6 and 22). Check the dependency table in `03-task-plan.md` for what can run in parallel with it (task 24 and later widget tasks depend on 22).
+1. On `main` (`cfb15bb`, after docs PR #28) the suites pass: Python 212 tests, `npm test` 615. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+2. Next: tasks 23 (ProgressWiringHomeAndSettings), 24 (ExerciseTypesChoiceGroup) and 25 (ExerciseTypesEditingGroup) are all unblocked (each needs only merged tasks) and can run as parallel worktrees. Expect conflicts in `en.json`, `app.css` and `exercises/types/index.js` registrations; run the combined suite before merging. Then 26 (needs 23), then 27, the first content slice (needs 17, 24, 25 and 26).
 3. No manual checks are blocking. Optional owner checks for task 22, best done once task 23 or 24 gives a real lesson to click through:
    - screen-reader output of the feedback live region;
    - focus rings and contrast of the lesson CSS in both themes;
