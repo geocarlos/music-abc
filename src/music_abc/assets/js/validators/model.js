@@ -443,9 +443,18 @@ function buildTune(ctx, pt, headerCount) {
   // tempo
   const tp = abc.metaText && abc.metaText.tempo;
   if (tp && typeof tp.bpm === 'number') {
-    let beat = null;
-    if (tp.duration && tp.duration.length) beat = tp.duration.map((d) => fromFloat(d)).reduce((a, b) => add(a, b), ZERO);
-    tune.tempo = { beat, beatDen: beat && beat.n === 1 ? beat.d : null, bpm: tp.bpm };
+    try {
+      if (!Number.isFinite(tp.bpm) || tp.bpm <= 0 || tp.bpm > 100000) throw new RangeError('the tempo number is not a positive number');
+      let beat = null;
+      if (tp.duration && tp.duration.length) beat = tp.duration.map((d) => fromFloat(d)).reduce((a, b) => add(a, b), ZERO);
+      if (beat && beat.n <= 0) throw new RangeError('the beat length is not positive');
+      tune.tempo = { beat, beatDen: beat && beat.n === 1 ? beat.d : null, bpm: tp.bpm };
+    } catch (err) {
+      // an unusable Q: line (1/0=100, a huge number) means no tempo, plus a warning, never an exception
+      const f = fields.find((x) => x.key === 'Q');
+      tune.tempo = null;
+      tune.warnings.push({ code: 'MODEL_TEMPO_INVALID', line: f ? f.line : pt.startLine, col: 1, message: `The Q: tempo line cannot be used (${err && err.message ? err.message : err})`, context: '' });
+    }
   }
 
   // which voice id wrote each track

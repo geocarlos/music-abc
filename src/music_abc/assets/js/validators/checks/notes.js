@@ -2,28 +2,19 @@
 // Percussion voices are skipped (their letters are drum names, not pitches) except by `notes.onlyMappedDrums`.
 
 import {
-  issue, parsePitch, parsePc, pitchName, pcName, tonicPc, keyPcs, keyAccOf, scalePcs, pitchedEvents, voicesWithMusic, locate,
-  plural,
+  issue, parsePitch, parsePc, pitchName, pcName, tonicPc, keyPcs, keyAccOf, pitchedEvents, voicesWithMusic, locate,
+  plural, selectVoices,
 } from './util.js';
+import { scalePcs } from '../build.js';
 
 const VOICE = { type: 'string', doc: 'Voice id (V:); default: see the check.' };
 const PITCH = { type: 'string', required: true, doc: 'Pitch in ABC (C, c\') or scientific style (C3, F#4).' };
-
-// Voices with pitched notes: the named voice, else (all) every melodic voice or (first) the first one.
-function pick(tune, id, which) {
-  const melodic = voicesWithMusic(tune).filter((v) => !v.percussion);
-  if (id !== undefined) {
-    const v = tune.voices.find((x) => x.id === id && x.bars.length);
-    return v ? { voices: [v], problems: [] } : { voices: [], problems: [issue('check.voice_missing', { voice: id }, { tune: tune.index, line: tune.startLine })] };
-  }
-  return { voices: which === 'first' ? melodic.slice(0, 1) : melodic, problems: [] };
-}
 
 // Run `fn(tune, voice, notes)` for every voice in scope; no notes at all in a voice is an issue.
 function eachVoice(ctx, a, which, fn) {
   const out = [];
   for (const t of ctx.tunes) {
-    const { voices, problems } = pick(t, a.voice, which);
+    const { voices, problems } = selectVoices(t, a.voice, which);
     out.push(...problems);
     if (!voices.length && !problems.length) out.push(issue('check.notes.none', {}, { tune: t.index, line: t.startLine }));
     for (const v of voices) {
