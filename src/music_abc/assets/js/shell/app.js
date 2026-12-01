@@ -3,7 +3,7 @@
 import { waitForBridge, call } from '../bridge.js';
 import { createStore } from '../core/store.js';
 import { loadStrings, t, translateDom } from '../core/i18n.js';
-import { $, announce, clamp, debounce, focusElement, isTyping, Status } from '../core/util.js';
+import { $, announce, clamp, debounce, focusElement, isTyping, ownsSpace, Status } from '../core/util.js';
 import { createRouter } from './router.js';
 import { createNav } from './nav.js';
 import { renderView } from './views.js';
@@ -53,16 +53,7 @@ export function shortcutFor(e, typing) {
   return null;
 }
 
-/**
- * True when the focused element uses Space itself (text entry, buttons, links, sliders), so a global
- * Space shortcut must stay out of the way and keyboard activation keeps working.
- * @param {Element|null} el
- * @returns {boolean}
- */
-export function ownsSpace(el) {
-  return isTyping(el) || (!!el && !!el.matches && el.matches('button, a[href], summary, [role="button"], [role="separator"], input, '
-    + '[role="tab"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="radio"], [role="option"], [role="slider"]'));
-}
+export { ownsSpace };
 
 // Lesson-pane width state: a drag or a pending save owns the width, so settings echoes must not move it.
 let lessonWidth = 0;

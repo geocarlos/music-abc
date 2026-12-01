@@ -221,13 +221,14 @@ test('property: an accepted edit never changes a locked line and moves the numbe
   assert.ok(accepted > 300 && refused > 300, `${accepted} accepted, ${refused} refused`);
 });
 
-test('every editor, notation and dev string key used by the factories exists in en.json', () => {
+test('every editor, notation, workbench and dev string key used by the factories exists in en.json', () => {
   const root = new URL('../../src/music_abc/assets/', import.meta.url);
   setStrings(JSON.parse(fs.readFileSync(new URL('strings/en.json', root), 'utf8')));
-  const files = ['js/editor/editor.js', 'js/editor/editor-model.js', 'js/notation/notation.js', 'js/dev/dev-workbench.js'];
+  const files = ['js/editor/editor.js', 'js/editor/editor-model.js', 'js/notation/notation.js', 'js/dev/dev-workbench.js',
+    'js/components/workbench.js', 'js/components/example-block.js'];
   const keys = new Set(['editor.problemsOne', 'editor.problemsMany']);
   for (const f of files) {
-    for (const m of fs.readFileSync(new URL(f, root), 'utf8').matchAll(/\bt\('((?:editor|notation|dev)\.[\w.]+)'/g)) keys.add(m[1]);
+    for (const m of fs.readFileSync(new URL(f, root), 'utf8').matchAll(/\bt\('((?:editor|notation|dev|workbench|example)\.[\w.]+)'/g)) keys.add(m[1]);
   }
   assert.ok(keys.size >= 12, String(keys.size));
   for (const k of keys) assert.notEqual(t(k), k, `missing string ${k}`);

@@ -185,10 +185,27 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .nt-box--warn { stroke: var(--warning); stroke-dasharray: 1 3; stroke-linecap: round; }
 .nt-box--info, .nt-box--select { stroke: var(--accent); }
 
+/* ---- Workbench and example block ----------------------------------------------------------- */
+.wb { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wb:focus { outline: none; }
+.wb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wb-tempo, .wb-instrument { display: inline-flex; align-items: center; gap: 6px; }
+.wb-tempo input { width: 7rem; }
+.wb-tempo-out { min-width: 3.5ch; font-variant-numeric: tabular-nums; }
+.wb-instrument select { max-width: 12rem; }
+.wb-voices { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.wb-time { font-variant-numeric: tabular-nums; }
+.wb-loading { margin: 0; }
+.wb-banner, .wb-problem { margin: 0; }
+.wb-editor .ed-body { height: 12rem; flex: none; }
+.wb-score .nt-scroll { min-height: 10rem; }
+.ex { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ex-note { margin: 0; }
+
 /* ---- Development workbench ----------------------------------------------------------------- */
 .dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .dev-pair { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.dev-pair .ed-body { height: 13rem; }
-.dev-pair .nt-scroll { min-height: 10rem; }
+.dev-pair h2 { margin: 0; }
 .dev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 @media (max-width: 899px) { .dev-grid { grid-template-columns: 1fr; } }
