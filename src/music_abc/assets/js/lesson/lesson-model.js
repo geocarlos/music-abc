@@ -10,12 +10,18 @@ const TOKEN = /\{\{\s*(style|instrument)\s*\}\}/g;
 /**
  * Values for the tokens: the learner's personalization, else the course defaults, else the token name.
  * @param {{tokens?:Record<string,string>}|null} manifest compiled manifest
- * @param {{style?:string, instrument?:string}|null} [personalization] `progress.personalization`
+ * @param {{style?:string, instrument?:string|number}|null} [personalization] `progress.personalization`; the store keeps the
+ *   instrument as a General MIDI program number (0 to 127), which is shown by its name
+ * @param {Array<{program:number, name:string}>} [programs] the bundled instruments (`loadInstruments().programs`)
  * @returns {{style:string, instrument:string}}
  */
-export function tokenValues(manifest, personalization) {
+export function tokenValues(manifest, personalization, programs = []) {
   const defaults = (manifest && manifest.tokens) || {};
-  const mine = personalization || {};
+  const mine = { ...(personalization || {}) };
+  if (Number.isInteger(mine.instrument)) {
+    const hit = (Array.isArray(programs) ? programs : []).find((i) => i && i.program === mine.instrument);
+    mine.instrument = hit ? hit.name : ''; // unknown program: fall back to the course default
+  }
   const pick = (k) => {
     for (const v of [mine[k], defaults[k]]) if (typeof v === 'string' && v.trim()) return v.trim();
     return k;

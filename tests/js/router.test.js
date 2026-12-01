@@ -71,3 +71,17 @@ test('the development workbench route parses and formats (task 19)', () => {
   assert.equal(formatRoute({ name: 'dev', page: 'workbench' }), '#/dev/workbench');
   for (const h of ['#/dev', '#/dev/other', '#/dev/workbench/x']) assert.deepEqual(parseRoute(h), { name: 'home' });
 });
+
+test('replace rewrites the address without a new history entry and does not show the route again', () => {
+  const calls = []; const shown = [];
+  const win = {
+    location: { hash: '#/lesson/m1-l1/5', replace: (u) => calls.push(['location.replace', u]) },
+    history: { state: null, replaceState: (...a) => { calls.push(['replaceState', a[2]]); win.location.hash = a[2]; } },
+    addEventListener() {}, removeEventListener() {},
+  };
+  const router = createRouter(win, (r) => shown.push(r));
+  router.start();
+  router.replace({ name: 'lesson', id: 'm1-l1', step: 2 });
+  assert.deepEqual(calls, [['replaceState', '#/lesson/m1-l1/2']]);
+  assert.equal(shown.length, 1);
+});

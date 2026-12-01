@@ -7,26 +7,17 @@
 import { t } from '../core/i18n.js';
 import { h, setCompiledHtml } from '../core/dom.js';
 import { loadAbcjs } from '../core/abcjs-loader.js';
+import { loadInstruments } from '../instruments.js';
 import { createExampleBlock } from '../components/example-block.js';
 import { lessonState } from '../validators/progress-rules.js';
-import { createLoader, LoadError } from './loader.js';
+import { sharedLoader, LoadError } from './loader.js';
+import { getType } from '../exercises/types/index.js';
+import { advanceCheckpointRun, buildCourse, furthestStep, lockReason, nextAfter, overlayResults } from '../shell/home-model.js';
+import { clearSessions, sessionFor } from './sessions.js';
 import { createStepRunner } from './step-runner.js';
 import { buildSteps, clampStep, findLesson, substituteTokens, tokenValues } from './lesson-model.js';
 
-let loader = null;
-/** Per-lesson memory (engines and results) so moving between steps or routes keeps attempts and results. */
-const sessions = new Map();
-
-/** Forget all in-memory engines and results (after a progress reset). */
-export function clearSessions() {
-  sessions.clear();
-}
-
-/** @param {string} id @returns {{engines:Map<string,object>, results:Map<string,'passed'|'helped'>}} */
-function sessionFor(id) {
-  if (!sessions.has(id)) sessions.set(id, { engines: new Map(), results: new Map() });
-  return sessions.get(id);
-}
+export { clearSessions };
 
 /** Replace tokens in the text nodes under `root` (never touches markup). */
 function fillTokens(root, values) {
@@ -39,7 +30,10 @@ function fillTokens(root, values) {
 /**
  * @param {import('../shell/router.js').Route & {name:'lesson'}} route
  * @param {{lessonPane:HTMLElement, main:HTMLElement, store:{get:Function}, shortcuts:Record<string,Function>,
- *   onStepResult?:Function, loader?:object, heading?:HTMLElement}} ctx `heading`: an existing h1 to reuse `onStepResult` receives each completed step (task 23 records it)
+ *   onStepResult?:Function, onCheckpointResult?:Function, setPersonalization?:Function, replaceRoute?:Function,
+ *   loader?:object, heading?:HTMLElement}} ctx `heading`: an existing h1 to reuse. `onStepResult` receives each completed step
+ *   (with `contentVersion`), `onCheckpointResult` a finished checkpoint attempt `{id, score, passed, checks, contentVersion}`,
+ *   `replaceRoute(route)` rewrites the address without a history entry (deep-link clamping)
  * @returns {{title:string, layout:'split', heading:HTMLElement, dispose:()=>void}}
  */
 export function mountLesson(route, ctx) {
@@ -58,7 +52,7 @@ export function mountLesson(route, ctx) {
   };
 
   (async () => {
-    const ld = ctx.loader || (loader ||= createLoader());
+    const ld = ctx.loader || sharedLoader();
     let manifest; let lesson;
     try {
       [manifest, lesson] = await Promise.all([ld.manifest(), ld.lesson(route.id)]);
@@ -73,20 +67,40 @@ export function mountLesson(route, ctx) {
     try { await loadAbcjs(); } catch { abcjsOk = false; }
     if (ctx.store.get('version') === 'mock') (await import('../exercises/types/mock.js')).registerMockTypes();
     if (!alive) return;
-    render(manifest, lesson, found, abcjsOk);
+    let programs = [];
+    try { programs = (await loadInstruments()).programs; } catch { /* tokens fall back to the course default */ }
+    if (!alive) return;
+    render(manifest, lesson, found, abcjsOk, programs);
   })();
 
-  function render(manifest, lesson, found, abcjsOk) {
+  function render(manifest, lesson, found, abcjsOk, programs) {
     status.remove();
     const progress = ctx.store.get('progress') || {};
-    const values = tokenValues(manifest, progress.personalization);
+    const values = tokenValues(manifest, progress.personalization, programs);
     const { steps, reading, problems } = buildSteps(lesson, found.lesson);
     for (const p of problems) console.warn('lesson:', p);
-    const current = clampStep(route.step, steps.length);
     const session = sessionFor(lesson.id);
     const audioAvailable = !!ctx.store.get('offlineSound');
     document.title = `${lesson.title} - ${t('shell.appName')}`;
     heading.textContent = lesson.title;
+
+    // A locked lesson shows why instead of the lesson (it is never hidden or silently redirected).
+    const reason = lockReason(buildCourse(manifest, progress), lesson.id);
+    if (reason) {
+      const text = t(reason.kind === 'module' ? 'lesson.lockedModule' : 'lesson.lockedLesson', { title: reason.title });
+      lessonPane.append(h('div', { cls: 'notice lesson-locked', attrs: { role: 'status' } }, h('p', { text }),
+        h('p', null, h('a', { cls: 'btn primary', text: t('lesson.lockedGo', { title: reason.title }), attrs: { href: reason.href } }), ' ',
+          h('a', { text: t('lesson.backToCourse'), attrs: { href: '#/home' } }))));
+      main.replaceChildren(h('p', { cls: 'muted', text: t('lesson.lockedPractice') }));
+      return;
+    }
+
+    // Deep links reach at most the furthest step the runner would let the learner reach by pressing Next.
+    const storedAll = () => ((ctx.store.get('progress') || {}).lessons || {})[lesson.id]?.steps || {};
+    const isDone = (id) => session.results.has(id) || storedAll()[id]?.passed === true;
+    const furthest = furthestStep(steps.map((s) => ({ id: s.id, required: s.required, skippable: !getType(s.spec.type) })), isDone);
+    const current = Math.min(clampStep(route.step, steps.length), furthest);
+    if (steps.length && current !== route.step && ctx.replaceRoute) ctx.replaceRoute({ name: 'lesson', id: lesson.id, step: current });
 
     // breadcrumb
     const crumbs = h('ol', { cls: 'crumbs' },
@@ -152,7 +166,7 @@ export function mountLesson(route, ctx) {
     }
 
     const step = steps[current - 1];
-    const banner = h('p', { cls: 'notice lesson-complete', attrs: { role: 'status' } });
+    const banner = h('div', { cls: 'notice lesson-complete', attrs: { role: 'status' } });
     banner.hidden = true;
     const updateStatus = () => {
       for (const { badge, step: s } of badges.values()) badge.textContent = mark(s);
@@ -161,7 +175,14 @@ export function mountLesson(route, ctx) {
       for (const [id, kind] of session.results) record.steps[id] = { passed: true, helped: kind === 'helped' };
       const st = lessonState(found.lesson, record);
       banner.hidden = !(st.status === 'completed' || st.status === 'completed_with_help');
-      banner.textContent = st.status === 'completed_with_help' ? t('lesson.completeHelped') : t('lesson.complete');
+      if (banner.hidden) { banner.replaceChildren(); return; }
+      // The next lesson is worked out with this session's results laid over the saved progress.
+      const course = buildCourse(manifest, overlayResults(ctx.store.get('progress'), lesson.id, session.results));
+      const next = nextAfter(course, lesson.id);
+      banner.replaceChildren(
+        h('p', { text: st.status === 'completed_with_help' ? t('lesson.completeHelped') : t('lesson.complete') }),
+        next ? h('a', { cls: 'btn primary', text: t('lesson.nextLesson', { title: next.title }), attrs: { href: next.href } })
+          : h('a', { cls: 'btn', text: t('lesson.backToCourse'), attrs: { href: '#/home' } }));
     };
     const rec = storedSteps()[step.id];
     const done = session.results.get(step.id) || (rec && rec.passed ? (rec.helped ? 'helped' : 'passed') : null);
@@ -170,7 +191,21 @@ export function mountLesson(route, ctx) {
       main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done,
       fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },
-      onResult: (r) => { if (ctx.onStepResult) ctx.onStepResult({ ...r, lessonKind: lesson.kind }); },
+      onResult: (r) => {
+        const contentVersion = manifest.contentVersion;
+        if (ctx.onStepResult) ctx.onStepResult({ ...r, lessonKind: lesson.kind, contentVersion });
+        if (lesson.kind !== 'checkpoint' || !ctx.onCheckpointResult) return;
+        // One attempt per run-through (see `advanceCheckpointRun`). A run resumed from saved results starts with those,
+        // unless an attempt was already recorded: then the learner starts a fresh run.
+        if (!session.cpRun) {
+          session.cpRun = new Set();
+          const recorded = ((ctx.store.get('progress') || {}).checkpoints || {})[lesson.id]?.attempts?.length > 0;
+          if (!recorded) for (const [id, v] of Object.entries(storedSteps())) if (v && v.passed) session.cpRun.add(id);
+        }
+        const resultOf = (id) => session.results.get(id) || (storedSteps()[id]?.passed ? (storedSteps()[id].helped ? 'helped' : 'passed') : null);
+        const attempt = advanceCheckpointRun(session.cpRun, r.step, steps.map((s) => ({ id: s.id, required: s.required, points: s.spec.points })), resultOf);
+        if (attempt) ctx.onCheckpointResult({ id: lesson.id, score: attempt.ratio, passed: attempt.passed, checks: attempt.checks, contentVersion });
+      },
       onStatus: updateStatus,
     });
     parts.push(runner);

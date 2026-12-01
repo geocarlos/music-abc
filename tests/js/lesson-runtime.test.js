@@ -25,6 +25,17 @@ test('tokens: personalization wins, then defaults, then the token name', () => {
   assert.deepEqual(tokenValues({}, null), { style: 'style', instrument: 'instrument' });
 });
 
+test('tokens: a stored instrument program number shows as its name (unknown programs use the default)', () => {
+  const manifest = { tokens: { style: 'folk', instrument: 'piano' } };
+  const programs = instruments.filter((i) => Number.isInteger(i.program));
+  const violin = programs.find((i) => i.name.toLowerCase().includes('violin'));
+  assert.ok(violin);
+  assert.equal(tokenValues(manifest, { instrument: violin.program }, programs).instrument, violin.name);
+  assert.equal(tokenValues(manifest, { instrument: 127 }, programs.filter((i) => i.program !== 127)).instrument, 'piano');
+  assert.equal(tokenValues(manifest, { instrument: violin.program }).instrument, 'piano', 'no list given: default');
+  assert.equal(tokenValues(manifest, { instrument: 'flute' }, programs).instrument, 'flute', 'a text value still works');
+});
+
 test('substituteTokens returns text and never interprets markup', () => {
   const v = { style: '<b>x</b>', instrument: 'flute' };
   assert.equal(substituteTokens('A {{style}} tune for {{ instrument }}; {{other}}', v), 'A <b>x</b> tune for flute; {{other}}');
