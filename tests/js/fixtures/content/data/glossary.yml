@@ -1,0 +1,6 @@
+- id: pitch
+  term: Pitch
+  definition: How high or low a note sounds.
+- id: bar
+  term: Bar
+  definition: A group of beats between two bar lines.

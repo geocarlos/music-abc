@@ -1,0 +1,11 @@
+items:
+  - id: key
+    label: Names a key
+    regex: 'key'
+    hint: Say which key you want.
+    weight: 1
+  - id: meter
+    label: Names a meter
+    regex: '[0-9]/[0-9]'
+    hint: Say the meter.
+    weight: 1
