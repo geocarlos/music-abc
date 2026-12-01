@@ -21,15 +21,21 @@ export function interpolate(template, params) {
 }
 
 /**
- * Render one issue. `{line}` and `{col}` come from the issue, other placeholders
- * (`{bar}`, `{expected}`, `{found}`, ...) from `issue.params`. Never throws; an unknown
- * code falls back to the code itself.
- * @param {{code:string, line?:number, col?:number, params?:Record<string, unknown>}} issue
+ * Render one issue. The template is `issue.messageKey` when set (checks, compare), else the pre-scan key of
+ * `issue.code`. `{line}` and `{col}` come from the issue or its `location`; `{bar}` and `{voice}`
+ * from `location`; every other placeholder (`{expected}`, `{found}`, ...) from `issue.params`, which wins.
+ * Never throws; an unknown key falls back to the code itself.
+ * @param {{code:string, messageKey?:string, line?:number, col?:number, location?:object, params?:Record<string, unknown>}} issue
  * @param {Record<string, string>} strings the loaded en.json table
  * @returns {string}
  */
 export function render(issue, strings) {
-  const tpl = strings && strings[messageKey(issue && issue.code)];
+  const key = (issue && issue.messageKey) || messageKey(issue && issue.code);
+  const tpl = strings && strings[key];
   if (typeof tpl !== 'string') return String((issue && issue.code) || '');
-  return interpolate(tpl, { line: issue.line, col: issue.col, ...(issue.params || {}) });
+  const loc = issue.location || {};
+  return interpolate(tpl, {
+    line: issue.line ?? loc.line, col: issue.col ?? loc.col, bar: loc.bar, voice: loc.voice,
+    ...(issue.params || {}),
+  });
 }

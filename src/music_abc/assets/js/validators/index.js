@@ -1,0 +1,69 @@
+// Public API of the validators: `createEngine(abcjs)` returns `analyze`, `check` and `compare`.
+// Pure: the abcjs instance is injected, nothing here touches the DOM or a global.
+
+import { buildModel } from './model.js';
+import { compare as compareModels } from './compare.js';
+import { runCheck, listChecks } from './checks/index.js';
+import { render } from './messages.js';
+
+export { compare, COMPARE_CODES, LEVELS } from './compare.js';
+export { listChecks, runCheck, register, getCheck, validateArgs } from './checks/index.js';
+export { render } from './messages.js';
+
+/**
+ * Create the validator engine.
+ * @param {object} abcjs the abcjs API object (`ABCJS` in the browser, the vendored bundle in Node tests)
+ * @param {{strings?: Record<string,string>, settings?: object}} [opts] `strings`: the en.json table; when given,
+ *   check results and issues carry rendered English `message`s. `settings`: passed to checks as `ctx.settings`.
+ * @returns {{
+ *   analyze: (text:string) => object,
+ *   check: (text:(string|object), checks:Array<{name:string}>) => {pass:boolean, results:object[], issues:object[]},
+ *   compare: (text:(string|object), target:(string|object), opts?:object) => object[],
+ *   listChecks: typeof listChecks,
+ *   render: (issue:object) => string
+ * }}
+ */
+export function createEngine(abcjs, opts = {}) {
+  const strings = opts.strings || null;
+
+  /**
+   * Analyse a text: pre-scan plus note model. The result is the context checks run against.
+   * @param {string} text ABC text (one tune or a whole file)
+   * @returns {{text:string, prescan:object, model:object, tunes:object[], tune:null, scoped:boolean, settings:object, strings:(object|null)}}
+   */
+  function analyze(text) {
+    const model = buildModel(text, { abcjs });
+    return { text: model.text, prescan: model.prescan, model, tunes: model.tunes, tune: null, scoped: false, settings: opts.settings || {}, strings };
+  }
+
+  const ctxOf = (x) => (typeof x === 'string' ? analyze(x) : x);
+
+  return {
+    analyze,
+    /**
+     * Run checks against a text (or an already analysed context).
+     * @param {string|object} text ABC text or the result of `analyze`
+     * @param {Array<{name:string}>} checks check specs `{name, ...args}`
+     * @returns {{pass:boolean, results:object[], issues:object[]}} `pass` when every check passes; `issues` is
+     *   every failing issue of every result in order
+     */
+    check(text, checks) {
+      const ctx = ctxOf(text);
+      const results = checks.map((c) => runCheck(ctx, c));
+      return { pass: results.every((r) => r.pass), results, issues: results.flatMap((r) => r.issues) };
+    },
+    /**
+     * Compare two texts (see compare.js).
+     * @param {string|object} text the learner's text or its analysis
+     * @param {string|object} target the expected text or its analysis
+     * @param {object} [o] compare options
+     * @returns {object[]} differences, with `message` rendered when strings were given
+     */
+    compare(text, target, o) {
+      const diffs = compareModels(ctxOf(text).model, ctxOf(target).model, o);
+      return strings ? diffs.map((d) => ({ ...d, message: render(d, strings) })) : diffs;
+    },
+    listChecks,
+    render: (issue) => render(issue, strings || {}),
+  };
+}
