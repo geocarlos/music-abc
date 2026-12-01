@@ -21,7 +21,7 @@ test.after(() => { for (const d of tmpDirs) fs.rmSync(d, { recursive: true, forc
 const fixture = () => readSource(FIXTURE); // LF text even when the checkout has CRLF (autocrlf on Windows)
 const compile = (files) => compileContent(files, { instruments });
 const withFile = (name, fn) => { const f = fixture(); f.set(name, fn(f.get(name))); return f; };
-const build = (...args) => spawnSync(process.execPath, [BUILD, ...args], { encoding: 'utf8' });
+const build = (...args) => spawnSync(process.execPath, [BUILD, '--report', path.join(tmp(), 'report.json'), ...args], { encoding: 'utf8' }); // keep the repo's report out of the tests
 const listFiles = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join('/')).sort();
 const copyDir = (from, to) => { fs.cpSync(from, to, { recursive: true }); };
@@ -36,13 +36,13 @@ test('the fixture compiles to the documented files', () => {
   const r = compile(fixture());
   assert.equal(r.ok, true, messages(r));
   assert.deepEqual([...r.outputs.keys()].sort(), [
-    'cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json',
+    'cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'lessons/m2-l3.json',
     'manifest.json', 'prompt-checklist.json', 'samples/sample-one.json', 'tunebooks/messy.abc',
   ]);
   const m = r.manifest;
   assert.equal(m.contentVersion.length, 64);
   assert.deepEqual(m.glossary, ['bar', 'pitch']);
-  assert.deepEqual(m.modules[0].lessons.map((l) => l.id), ['m2-l1', 'm2-l2']);
+  assert.deepEqual(m.modules[0].lessons.map((l) => l.id), ['m2-l1', 'm2-l2', 'm2-l3']);
   assert.deepEqual(m.modules[0].lessons[1].steps, [{ id: 'm2-l2-s1', required: true }, { id: 'm2-l2-s2', required: false }]);
   assert.deepEqual(m.modules[0].checkpoint.steps, [{ id: 'm2-cp-s1', points: 2, required: true }]);
   const lesson = JSON.parse(r.outputs.get('lessons/m2-l1.json'));
@@ -147,7 +147,7 @@ test('external, javascript:, data:, mailto: and relative links are rejected', ()
 });
 
 test('internal routes are accepted, including reference style; bare URLs are not linkified', () => {
-  const r = compile(appendTo('[ok](#/lesson/m2-l2/1) and [ref][r]\n\n[r]: #/sandbox\n\nplain https://example.com text'));
+  const r = compileContent(appendTo('[ok](#/lesson/m2-l2/1) and [ref][r]\n\n[r]: #/sandbox\n\nplain https://example.com text'), { instruments, lint: () => [] }); // the lint (content.test.js) rejects the bare address
   assert.equal(r.ok, true, messages(r));
   const html = textHtml(r);
   assert.match(html, /<a href="#\/sandbox">ref<\/a>/);
@@ -208,7 +208,7 @@ test('the CLI writes the documented files, twice byte-identically, and replaces 
   const r1 = build('--src', FIXTURE, '--out', out);
   assert.equal(r1.status, 0, r1.stderr);
   const files = listFiles(out);
-  assert.deepEqual(files, ['cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'manifest.json', 'prompt-checklist.json', 'samples/sample-one.json', 'tunebooks/messy.abc']);
+  assert.deepEqual(files, ['cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'lessons/m2-l3.json', 'manifest.json', 'prompt-checklist.json', 'samples/sample-one.json', 'tunebooks/messy.abc']);
   const snapshot = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(out, f))]));
   fs.writeFileSync(path.join(out, 'lessons', 'stale.json'), '{}');
   const r2 = build(`--src=${FIXTURE}`, `--out=${out}`);
@@ -254,7 +254,7 @@ test('the lint stage runs after validation, can fail the build, and sees the par
   const ok = compileContent(fixture(), { instruments, lint: (ctx) => { seen = ctx; return [{ severity: 'warning', code: 'w', file: null, line: null, message: 'careful' }]; } });
   assert.equal(ok.ok, true);
   assert.equal(ok.warnings.length, 1);
-  assert.deepEqual(seen.lessons.map((l) => l.meta.id), ['m2-l1', 'm2-l2', 'm2-cp']);
+  assert.deepEqual(seen.lessons.map((l) => l.meta.id), ['m2-l1', 'm2-l2', 'm2-l3', 'm2-cp']);
   assert.equal(seen.course.modules.length, 1);
   const fail = compileContent(fixture(), { instruments, lint: () => [{ severity: 'error', code: 'x', file: 'f', line: 1, message: 'f:1: broken' }] });
   assert.equal(fail.ok, false);
@@ -336,7 +336,7 @@ ${extra}
 });
 
 test('output names must be lowercase, not reserved and unique', () => {
-  const add = (name) => { const f = fixture(); f.set(`data/tunebooks/${name}.abc`, 'X:1\n'); return compile(f); };
+  const add = (name) => { const f = fixture(); f.set(`data/tunebooks/${name}.abc`, 'X:1\nT:t\nM:4/4\nL:1/4\nK:C\nC D E F |]\n'); return compile(f); };
   for (const n of ['Messy2', 'con', 'NUL', 'com1', 'lpt9', 'a_b', 'a.b']) assert.ok(codes(add(n)).includes('file_name'), n);
   assert.equal(add('fine-2').ok, true);
   const f = fixture(); f.set('data/cheatsheets/Upper.md', '# x\n');

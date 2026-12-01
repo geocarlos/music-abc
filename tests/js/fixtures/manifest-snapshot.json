@@ -1,0 +1,26 @@
+{
+  "lessons": {
+    "m2-cp": [
+      "m2-cp-s1"
+    ],
+    "m2-l1": [
+      "m2-l1-s1"
+    ],
+    "m2-l2": [
+      "m2-l2-s1",
+      "m2-l2-s2"
+    ],
+    "m2-l3": [
+      "m2-l3-s1",
+      "m2-l3-s2",
+      "m2-l3-s3",
+      "m2-l3-s4",
+      "m2-l3-s5",
+      "m2-l3-s6",
+      "m2-l3-s7",
+      "m2-l3-s8"
+    ]
+  },
+  "schema": 1,
+  "src": "tests/js/fixtures/content"
+}

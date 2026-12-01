@@ -40,8 +40,8 @@ export const TYPES = Object.freeze(['qc', 'listen', 'live', 'fill', 'fix', 'staf
 export const KINDS = Object.freeze(['lesson', 'checkpoint', 'capstone']);
 /** Personalization tokens that may appear in content. */
 export const TOKENS = Object.freeze(['style', 'instrument']);
-/** Codes a block may declare in `expect`: the pre-scan codes plus `ABCJS_WARNING` (a deliberate abcjs warning). */
-export const EXPECT_CODES = Object.freeze([...PRESCAN_CODES, 'ABCJS_WARNING']);
+/** Codes a block may declare in `expect`: the pre-scan codes, `ABCJS_WARNING` (a deliberate abcjs warning) and `BAR_LENGTH` (bars that do not add up). */
+export const EXPECT_CODES = Object.freeze([...PRESCAN_CODES, 'ABCJS_WARNING', 'BAR_LENGTH']);
 /** Types whose steps need audio, so they need an `audioAlt`. */
 export const AUDIO_TYPES = Object.freeze(['listen', 'ear', 'rhythm']);
 /** Tunebook tools a `book` step may offer. */
