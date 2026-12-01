@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-01 (session 2).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-01 (session 3).
 
 ## 1. Status
 
@@ -19,17 +19,29 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 11 CompareAndCoreChecks | merged | #14 |
 | 18 FrontendShellFoundation | merged | #12 |
 | 12 ExtendedChecks | merged | #16 |
-| 13 to 17, 19 to 45 | not started | |
+| 13 BookOperationsAndBookChecks | merged | #18 |
+| 19 EditorAndNotationFactories | merged | #19 |
+| 20 PlayerFactoryAudioManagerSnippet | merged (listening check pending) | #20 |
+| 14 RubricFeedbackAndMessages | merged | #21 |
+| 21 WorkbenchComponent | merged (listening check pending) | #22 |
+| 15 ProgressRulesAndSpec | in progress (session 3) | |
+| 16, 17, 22 to 45 | not started | |
 
+Tasks 8 and 18: the user confirmed their manual window checks in session 3 (all fine).
 
 ## 2. Resume here
 
-1. All session-2 PRs are merged. On `main` the suites pass with Python 212 tests and `npm test` 306. There are no extra worktrees.
-2. Next tasks: 13 and 14 (each needs 11), then 15 (needs 12, 13 and 14), plus 19 and 20 (they need 10 and 18). These can run as two parallel chains in a sibling worktree: validators 13 to 17 and frontend 19 to 21.
-3. **Manual checks no human has done yet** (the user was given these steps):
-   - Task 8 needs the real window opened. Until task 16 builds the content, a temporary `src/music_abc/assets/content/manifest.json` containing `{}` is needed to launch it; delete it afterwards. Check that the window shows the shell, that a second launch shows "already running", and that closing exits cleanly.
-   - Task 18 needs these checked in that window: the theme switch from Settings, Back and Forward, splitter drag and arrow keys on a lesson route, stacking below 900 px, and Ctrl +/−/0 zoom persisting across a restart.
-   - If the user reports a problem with any of these, fix it before task 19 builds on the shell.
+1. On `main` (`0de4050`, after PR #22) the suites pass: Python 212 tests, `npm test` 461.
+2. Next: 15 (validators chain), then 16 and 17. The frontend chain waits: task 22 needs 14, 15, 16 and 21. After 16 lands, 22 can run in parallel with 17.
+3. **Manual listening check no human has done yet** (covers tasks 20 and 21). With `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`), serve the assets, e.g. `uv run python -c "import time; from music_abc.server import AppServer; s=AppServer(); s.start(); print(s.page_url()); time.sleep(36000)"`, and open the printed URL plus `?mock=1#/dev/workbench`. Check:
+   - play, pause (resume in place), stop, loop, and tempo 50 %/200 % (the pitch stays the same);
+   - Chords off removes the harmony;
+   - muting a voice mid-play continues at the same position;
+   - the default instrument changes only voices without their own `%%MIDI program`;
+   - a second workbench stops the first, and the example block plays without moving a paused workbench;
+   - without a bank, the banner shows and nothing throws.
+
+   Kill the server afterwards. If something is wrong, fix it before task 22 builds on the workbench.
 
 ## 3. Facts later tasks must know (from reviews)
 
@@ -61,6 +73,47 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
   - `midi.programs.inBank` needs `createEngine(abcjs, {settings: {instruments}})`; `tempo.faster` and `source.changed` need `settings.original` or an `original` arg (tasks 17 and 22).
   - `has.decoration`'s argument is `decoration`, not the `name` written in plan 5.4.
 
+**Session 3 (tasks 13, 14, 19 to 21)**
+- **abcjs `%%MIDI program` per voice (pinned by golden tests in `player-options.test.js`):**
+  - **Header** placement is global: a `%%MIDI program` before `K:` makes the last one win for every voice, and it overrides the player's `defaultProgram`.
+  - **Per-voice** programs work only when each `V:n` is repeated as a plain line in the **body**, followed by `%%MIDI program N`.
+  - **Not supported:** the bracket forms (`[V:1]` plus a program line, or `[V:1]%%MIDI program`) and a `program=` attribute on `V:`.
+  - A voice with no program of its own gets `defaultProgram`.
+
+  All content (especially Module 7) must use the body pattern. Task 17's lint should flag a header `%%MIDI program` in a multi-voice tune.
+- **Task 13** (`validators/book.js`, `checks/book.js`):
+  - `parseBook`/`joinBook` round-trips any text byte for byte.
+  - Operations keep the header, the EOL style and tune bodies unchanged. `mergeBooks` converts later books to the first book's EOL.
+  - Stray comment blocks that sit between two blank lines are dropped by split, delete, normalise and merge.
+  - Spec shapes:
+    - `book.sorted.by` is a list;
+    - `book.preserved.originals` takes book texts;
+    - `book.required.fields` takes letters like `R|G`;
+    - `book.indexMatches` reads a `% INDEX` block, which `writeIndex` produces.
+  - `engine.analyze()` ctx now carries `abcjs`.
+  - Task 32 should call `renumber` after merge or duplicate, warn about header scope and EOL on merge, and take a `.abc.bak` backup.
+- **Task 14** (`rubric.js`, `feedback.js`):
+  - **Rubric pass rule:** with no `passAt`, every non-stretch item must pass (stricter than the plan's literal "100% of required"). With `passAt`, `required:true` items gate and the weighted ratio must reach `passAt`; checkpoints use `0.7`. `stretch:true` or `required:false` items are bonus only, and an empty or all-stretch rubric never passes. `percent` is floored to one decimal.
+  - **Show solution (decided, following plan 4.5 literally):** `solutionState(n)` → `{offered (from 3 failed checks), requestable: true}`. Any reveal before a pass makes that pass `completed_with_help`, and skip needs 3 failed checks.
+  - **i18n:** `t()` throws on a missing key under `node --test` (`NODE_TEST_CONTEXT`/`NODE_ENV=test`, `setStrict`) and returns the key in the browser. The key-coverage test in `i18n.test.js` scans the registry, the prescan, compare and feedback codes, and key literals under `validators/**`.
+  - **For tasks 22 and 25:** a `failMessage` replaces the check message, so render `details`/`issues` locations too. The `fix` pass rule (all defects fixed, plus `parse.noWarnings`, plus no new defect) must be combined by the caller.
+- **Task 19:**
+  - `createEditor` and `createNotation` are factories. `notation.render(text)` returns `{visualObj, warnings, lineOffset}`; pass these to `editor.setWarnings`. Editing clears markers.
+  - In the editor, Esc then Tab, or Ctrl+M, makes Tab move focus (WCAG 2.1.2).
+  - `core/abcjs-loader.js` (`loadAbcjs()`) loads the vendored bundle on demand.
+  - Fixed in `abc-engine.js`: warnings for tunes after the first were numbered as tune 0.
+- **Task 20:**
+  - `createPlayer({abcjs, audioAvailable})` with `configure({warp, loop, chordsOff, voicesOff, defaultProgram})`.
+  - The shared `audioManager` makes one playback at a time. `playSnippet` returns `{stop}` and calls `onEnd` exactly once.
+  - Loads are token-cancelled. Async continuations must compare against the current load before writing state; reviews caught two stale-write bugs here.
+  - Real `CreateSynth` cannot run in Node, so the transport tests use a fake synth.
+- **Task 21:**
+  - `createWorkbench(root, opts)`: voice mute buttons map to the model's `trackIndex`, mute state is kept per `V:` id, and the last audible voice cannot be muted.
+  - Shortcuts are scoped to the workbench root and call `stopPropagation`. Lesson and exercise workbenches **must** pass `ctrlEnterPlays: false`, or the shell's Ctrl+Enter "check" shortcut never fires.
+  - Pass `audioAvailable` from `offline_sound`, otherwise each workbench probes the bank itself.
+  - Only the first tune of a multi-tune text renders and plays.
+  - The mock-gated `#/dev/workbench` demo stays until task 26, which removes it (noted in the task plan).
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -70,6 +123,22 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 - `workspace.py`: replace `f"...{e.strerror or e}"` with a fixed fallback string (avoid path leak).
 - `api.py`: friendlier OSError messages in `_safe`; length cap on ids in `_id_in`.
 - `progress.py`: optionally expose `unavailable` in the snapshot; no fsync; orphaned `.tmp` files are not swept.
+- `book.js`: `renumber` keeps a non-numeric `X:` suffix, but stray comment blocks are dropped by split, delete and merge (consider a UI note). `book.required` wording for `R|G` is awkward.
+- `editor.js` and `notation.js`:
+  - Enter at the end of a locked line is refused.
+  - Reverting a refused edit wipes native undo.
+  - `selectionColor` is read only at render time.
+  - `stripTags` strips learner-typed tags in warning text.
+  - Mode names in the aria summary come from abcjs untranslated.
+- `rubric.js` and `feedback.js`:
+  - the `percent` floor and the pass test use tolerances in different places (they disagree only within 1e-9);
+  - `check.crashed` shows a technical `{problem}`;
+  - `parse.noWarnings` renders "column :" if `col` is missing;
+  - the wording-style test regexes are loose.
+- `workbench.js`:
+  - the instrument-picker hint is screen-reader-only (consider a visible hint, or disabling the picker when every voice has its own program);
+  - the `lastVoice` alert lingers until the next toggle;
+  - there are no DOM-level lifecycle tests (no fake DOM in the project).
 
 ## 4. Process notes learned
 
@@ -86,3 +155,8 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 - Re-reviews after fixes caught regressions twice (task 10's tie carry, task 11's no-music gate), so keep re-reviewing.
 - Branch names: use the task's **Branch** field exactly (task 5's is `feat/python-workspace`).
 - Local Node is 26; CI and `.nvmrc` pin 24 (`engines: >=24`). Python suite count is printed by `uv run python -m unittest discover -s tests`.
+- **Session 3: merges.** The classifier again blocked `gh pr merge` until the user named the PRs ("merge 18, 19 and 20"). That approval covers only the PRs named, so ask again for later ones.
+- **Session 3: hook and `gh pr create`.** The `block-coauthor` hook mis-parses `--body-file "<path>"` when more commands follow it on the same line (it reads `path";` as the file name). Run `gh pr create` as the last command of its call.
+- **Session 3: stray servers.** Implementers driving headless Chrome left `python -m http.server 8765` running twice. One of them locked a worktree folder, so `gh pr merge --delete-branch` could not remove it. Tell agents to kill exactly the PIDs they start, and check with `Get-CimInstance Win32_Process | ? CommandLine -match 'http\.server'` before removing worktrees.
+- **Session 3: parallel PRs.** Parallel PRs from separate worktrees tend to conflict in `strings/en.json` (both append keys). Merge one, rebase the other onto `origin/main`, keep both key sets, run the full suite, then force-push with lease so CI runs on the combined code. Rebase even when GitHub says MERGEABLE if the first PR added a cross-cutting test (task 14's key-coverage test).
+- **Session 3: re-reviews.** Re-reviews caught a regression again: task 20's first fix round introduced a stale-write that left audio unstoppable. Keep re-reviewing non-trivial fix rounds.

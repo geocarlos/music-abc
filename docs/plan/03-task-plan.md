@@ -31,7 +31,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
-**Status legend** (updated 2026-12-01): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+**Status legend** (updated 2026-12-01, session 3): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
 
 | # | Task | Depends on | Area |
 |---|---|---|---|
@@ -42,20 +42,20 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 5 | PythonWorkspaceStore ✅ | 3 | backend |
 | 6 | PythonProgressStore ✅ | 3 | backend |
 | 7 | PythonApiBridge ✅ | 3, 5, 6 | backend |
-| 8 | PythonAppWindowAndLauncher ☑️ | 4, 7 | backend |
+| 8 | PythonAppWindowAndLauncher ✅ | 4, 7 | backend |
 | 9 | FractionAndPrescan ✅ | 2 | validators |
 | 10 | NoteModelAndAbcEngine ✅ | 9 | validators |
 | 11 | CompareAndCoreChecks ✅ | 10 | validators |
 | 12 | ExtendedChecks ✅ | 11 | validators |
-| 13 | BookOperationsAndBookChecks | 11 | validators |
-| 14 | RubricFeedbackAndMessages | 11 | validators |
+| 13 | BookOperationsAndBookChecks ✅ | 11 | validators |
+| 14 | RubricFeedbackAndMessages ✅ | 11 | validators |
 | 15 | ProgressRulesAndSpec | 12, 13, 14 | validators |
 | 16 | ContentCompiler | 15 | content pipeline |
 | 17 | ContentLint | 16 | content pipeline |
-| 18 | FrontendShellFoundation ☑️ | 4, 7 | frontend |
-| 19 | EditorAndNotationFactories | 10, 18 | frontend |
-| 20 | PlayerFactoryAudioManagerSnippet | 18, 10 | frontend |
-| 21 | WorkbenchComponent | 19, 20 | frontend |
+| 18 | FrontendShellFoundation ✅ | 4, 7 | frontend |
+| 19 | EditorAndNotationFactories ✅ | 10, 18 | frontend |
+| 20 | PlayerFactoryAudioManagerSnippet ☑️ | 18, 10 | frontend |
+| 21 | WorkbenchComponent ☑️ | 19, 20 | frontend |
 | 22 | LessonRuntimeAndExerciseEngine | 14, 15, 16, 21 | frontend |
 | 23 | ProgressWiringHomeAndSettings | 6, 22 | frontend |
 | 24 | ExerciseTypesChoiceGroup | 22 | exercises |
@@ -209,7 +209,7 @@ The `Api` class exposed to JS, free of any `webview` import.
   - Python suite green.
 - **Review focus**: the public surface equals the plan; error shape consistent; no Python-to-JS channel needed (no drop handler).
 
-## 8. PythonAppWindowAndLauncher ☑️
+## 8. PythonAppWindowAndLauncher ✅
 Window lifecycle, navigation guard, single-instance mutex, entry point and launcher.
 
 - **Depends on**: 4, 7
@@ -299,7 +299,7 @@ Harmony, constructs, lyrics, playback and structure checks.
   - `npm test` green.
 - **Review focus**: vocabulary covers every checkpoint criterion (reviewer cross-checks content plan checkpoints 2 to 9 against the registry list).
 
-## 13. BookOperationsAndBookChecks
+## 13. BookOperationsAndBookChecks ✅
 Pure tune-book operations and the book-level checks.
 
 - **Depends on**: 11
@@ -316,7 +316,7 @@ Pure tune-book operations and the book-level checks.
   - `npm test` green.
 - **Review focus**: operations never alter tune bodies; CRLF/LF preserved.
 
-## 14. RubricFeedbackAndMessages
+## 14. RubricFeedbackAndMessages ✅
 Rubric engine and the feedback assembly used by all widgets.
 
 - **Depends on**: 11
@@ -386,7 +386,7 @@ Generalize `docs/plan/tools/check-abc-snippets.js` into the full content lint an
   - CI uploads `content-lint-report.json`.
 - **Review focus**: lint and runtime share validators; each failure message names file, block and line; no false positives on the 15 plan snippets.
 
-## 18. FrontendShellFoundation ☑️
+## 18. FrontendShellFoundation ✅
 HTML shell, design tokens, core modules, bridge with mock, router and a navigable empty shell.
 
 - **Depends on**: 4, 7
@@ -404,7 +404,7 @@ HTML shell, design tokens, core modules, bridge with mock, router and a navigabl
   - Zero inline `style=` attributes in `index.html` (test greps).
 - **Review focus**: CSP compliance (no inline scripts), mock and real bridge share one method set, no wildcat globals (`WC`).
 
-## 19. EditorAndNotationFactories
+## 19. EditorAndNotationFactories ✅
 Per-container editor and notation factories ported from wildcat.
 
 - **Depends on**: 10, 18
@@ -422,7 +422,7 @@ Per-container editor and notation factories ported from wildcat.
   - `grep` shows no `document.getElementById('editor'|'paper'...)` singletons.
 - **Review focus**: factory isolation, destroy cleanup of listeners, learner text only via `textContent`.
 
-## 20. PlayerFactoryAudioManagerSnippet
+## 20. PlayerFactoryAudioManagerSnippet ☑️
 Player factory with chords/voices options, shared audio manager and snippet playback.
 
 - **Depends on**: 10, 18
@@ -439,7 +439,7 @@ Player factory with chords/voices options, shared audio manager and snippet play
   - Manual with a sound bank (note in PR; reuse wildcat's via `MUSICABC_SOUNDBANK`): play/pause/stop/loop, tempo warp, starting a second player stops the first, snippet plays without touching the main tune; without a bank the player shows the disabled banner text, no exception.
 - **Review focus**: no global singletons; AudioContext resumed on user gesture; no network fetch of samples.
 
-## 21. WorkbenchComponent
+## 21. WorkbenchComponent ☑️
 Editor + notation + player bar wired together, reusable by lessons, widgets and the sandbox.
 
 - **Depends on**: 19, 20
@@ -536,6 +536,7 @@ Free playground, My Tunes library, explicit Import button, cheat sheet panel.
   - create `A/js/tools/sandbox.js` (workbench plus New tune, Save, Save as, tune/book list from `workspace_list`, Reveal in Explorer, Export via `export_dialog`, unsaved-changes prompt on route change and (via `app.py` callback) on window close, optional "default instrument" for voices without `%%MIDI program`), **"Import..." button** calling `import_dialog()` then saving the returned text into the workspace through `tune_save` (name collision handled by the bridge), `components/dialog.js`, `components/toast.js`, `tools/cheatsheet.js` (Ctrl+/ panel, content from `cheatsheets/*.html` when present).
   - modify `P/app.py` only if the unsaved-buffer close prompt needs a JS callback hook (`window.mabc.hasUnsaved()` query before close); keep it minimal and covered in `tests/test_app_pure.py`.
   - tests: `tests/js/sandbox-model.test.js` (dirty tracking, suggested-name from `T:` title), extend `tests/test_api.py` if a method needs adjusting.
+  - remove the temporary mock-gated `#/dev/workbench` demo kept by task 21 (`js/dev/dev-workbench.js`, the `dev` route in `shell/router.js`/`shell/views.js` and its router test, `dev.*` strings, `.dev-*` CSS); keep `core/abcjs-loader.js`.
 - **Steps**: implement; verify the flow `Import... -> list shows it -> open -> edit -> save` in the real app.
 - **Acceptance criteria**
   - Node tests green; Python suite green.
