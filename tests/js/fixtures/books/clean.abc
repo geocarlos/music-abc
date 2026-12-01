@@ -1,0 +1,33 @@
+%abc-2.1
+% Practice book, original tunes for the tests
+%%MIDI program 0
+
+X:1
+T:Morning Steps
+C:Test Author
+R:march
+M:4/4
+L:1/4
+Q:1/4=100
+K:C
+C D E F | G A B c | c B A G | F E D C |]
+
+X:2
+T:Lantern Waltz
+C:Test Author
+R:waltz
+M:3/4
+L:1/4
+Q:1/4=90
+K:G
+G A B | d B G | A B c | d3 |]
+
+X:3
+T:River Jig
+C:Test Author
+R:jig
+M:6/8
+L:1/8
+Q:3/8=120
+K:D
+D E F A F D | F A d f d A | d f a f d A | D3 D3 |]
