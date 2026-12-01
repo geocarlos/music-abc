@@ -92,6 +92,21 @@ export function renderView(route, ctx) {
     main.append(heading('h2', t('view.lesson.practice')), el('p', t('shell.comingSoon'), 'muted'));
     return { title, layout: 'split', heading: h, dispose() {} };
   }
+  if (route.name === 'dev') {
+    const title = t('dev.title');
+    const h = heading('h1', title);
+    main.append(h);
+    if (ctx.store.get('version') !== 'mock') {
+      main.appendChild(el('p', t('dev.mockOnly'), 'notice'));
+      return { title, layout: 'single', heading: h, dispose() {} };
+    }
+    // The workbench is development-only code: load it on demand, and drop it if the route changes meanwhile.
+    let disposed = false;
+    let stop = () => {};
+    import('../dev/dev-workbench.js').then((m) => { if (!disposed) stop = m.mountDevWorkbench(main); })
+      .catch(() => { if (!disposed) main.appendChild(el('p', t('dev.loadFailed'), 'notice error')); });
+    return { title, layout: 'single', heading: h, dispose() { disposed = true; stop(); } };
+  }
   if (route.name === 'settings') {
     const dispose = renderSettings(main, ctx);
     return { title: t('settings.title'), layout: 'single', heading: main.querySelector('h1'), dispose };

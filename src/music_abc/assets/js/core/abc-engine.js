@@ -65,9 +65,10 @@ function xLines(text) {
   return out;
 }
 
-function annotate(tunes, text) {
+function annotate(tunes, text, first = 0) {
   const starts = xLines(text);
-  return tunes.map((tune, index) => {
+  return tunes.map((tune, i) => {
+    const index = first + i;
     const startLine = starts.length ? starts[Math.min(index, starts.length - 1)] : 1;
     const warnings = (tune.warnings || []).map((w) => ({ ...normalizeWarning(w, startLine), tune: index }));
     return { index, startLine, tune, warnings };
@@ -102,6 +103,7 @@ export function renderAbc(target, text, opts = {}) {
   const abcjs = override || getAbcjs();
   const src = typeof text === 'string' ? text : '';
   const tunes = abcjs.renderAbc(target, src, abcOpts) || [];
-  const annotated = annotate(tunes, src);
+  // With `startingTune` abcjs returns only that tune, so its index in the text is not 0.
+  const annotated = annotate(tunes, src, Number(abcOpts.startingTune) || 0);
   return { tunes, warnings: annotated.flatMap((a) => a.warnings) };
 }
