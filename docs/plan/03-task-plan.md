@@ -31,7 +31,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
-**Status legend** (updated 2026-12-01, session 3): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+**Status legend** (updated 2026-12-01, session 4): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
 
 | # | Task | Depends on | Area |
 |---|---|---|---|
@@ -49,14 +49,14 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 12 | ExtendedChecks ✅ | 11 | validators |
 | 13 | BookOperationsAndBookChecks ✅ | 11 | validators |
 | 14 | RubricFeedbackAndMessages ✅ | 11 | validators |
-| 15 | ProgressRulesAndSpec | 12, 13, 14 | validators |
-| 16 | ContentCompiler | 15 | content pipeline |
-| 17 | ContentLint | 16 | content pipeline |
+| 15 | ProgressRulesAndSpec ✅ | 12, 13, 14 | validators |
+| 16 | ContentCompiler ✅ | 15 | content pipeline |
+| 17 | ContentLint ✅ | 16 | content pipeline |
 | 18 | FrontendShellFoundation ✅ | 4, 7 | frontend |
 | 19 | EditorAndNotationFactories ✅ | 10, 18 | frontend |
 | 20 | PlayerFactoryAudioManagerSnippet ✅ | 18, 10 | frontend |
 | 21 | WorkbenchComponent ✅ | 19, 20 | frontend |
-| 22 | LessonRuntimeAndExerciseEngine | 14, 15, 16, 21 | frontend |
+| 22 | LessonRuntimeAndExerciseEngine ✅ | 14, 15, 16, 21 | frontend |
 | 23 | ProgressWiringHomeAndSettings | 6, 22 | frontend |
 | 24 | ExerciseTypesChoiceGroup | 22 | exercises |
 | 25 | ExerciseTypesEditingGroup | 12, 22 | exercises |
@@ -334,7 +334,7 @@ Rubric engine and the feedback assembly used by all widgets.
   - `npm test` green.
 - **Review focus**: messages concise, plain language, always name a location and an expectation.
 
-## 15. ProgressRulesAndSpec
+## 15. ProgressRulesAndSpec ✅
 Completion/unlock rules and build-time content spec validation.
 
 - **Depends on**: 12, 13, 14
@@ -351,7 +351,7 @@ Completion/unlock rules and build-time content spec validation.
   - `npm test` green.
 - **Review focus**: spec table matches app plan 4.5 field-for-field; no JSON-schema dependency.
 
-## 16. ContentCompiler
+## 16. ContentCompiler ✅
 Markdown + YAML to compiled JSON (`content:build`).
 
 - **Depends on**: 15
@@ -368,7 +368,7 @@ Markdown + YAML to compiled JSON (`content:build`).
   - `npm test` green.
 - **Review focus**: output matches app plan 4.4; no runtime Markdown/YAML parser needed; sanitization at build time.
 
-## 17. ContentLint
+## 17. ContentLint ✅
 Generalize `docs/plan/tools/check-abc-snippets.js` into the full content lint and wire the snapshot test.
 
 - **Depends on**: 16
@@ -457,7 +457,7 @@ Editor + notation + player bar wired together, reusable by lessons, widgets and 
   - `npm test` green.
 - **Review focus**: lifecycle (`destroy`), debouncing, accessibility names on every control.
 
-## 22. LessonRuntimeAndExerciseEngine
+## 22. LessonRuntimeAndExerciseEngine ✅
 Lesson loading and rendering, the step runner and the exercise state machine.
 
 - **Depends on**: 14, 15, 16, 21
