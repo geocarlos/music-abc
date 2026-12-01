@@ -78,3 +78,8 @@ export function createEngine(abcjs, opts = {}) {
     render: (issue) => render(issue, strings || {}),
   };
 }
+export {
+  evaluateProgress, reviewQueue, lessonState, checkpointState, checkpointScore, checkpointPassed, normalizeManifest,
+  isModuleId, isLessonId, isCheckpointId, isStepId, parseId, isComplete, CHECKPOINT_PASS, FREE_AFTER_MODULE, LESSON_STATUSES,
+} from './progress-rules.js';
+export { validateExercise, validateFrontMatter, validateLesson, validateCourse, validateProse, findTokens, TYPES, TYPE_TABLE, COMMON_FIELDS } from './spec.js';
