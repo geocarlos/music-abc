@@ -430,7 +430,7 @@ test('pitches in messages are quoted and warnings do not end in a double period'
   fail(tune('CDEF|GABc|]'), { name: 'notes.inRange', low: 'D,', high: 'B' }, 'is higher than “B”, the highest');
   const r = fail(tune('CDEF|Q'), { name: 'parse.noWarnings' }, 'Line 6');
   assert.ok(!/\.\./.test(r.message), r.message);
-  assert.match(r.message, /: Unknown character ignored\.$/);
+  assert.match(r.message, /: Unknown character ignored\. Fix this before checking again\.$/);
 });
 
 test('header checks and parse.noWarnings accept a header-only tune; the registry declares requiresMusic', () => {

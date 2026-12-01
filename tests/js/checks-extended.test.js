@@ -524,7 +524,7 @@ test('parse.noWarnings words model warnings in plain English', () => {
     'Line 1: part of this tune could not be read. Check it for typing mistakes.',
   ]);
   // abcjs's own warnings keep their wording
-  fail(tune('CDEF|Q'), { name: 'parse.noWarnings' }, 'abcjs reports a problem here');
+  fail(tune('CDEF|Q'), { name: 'parse.noWarnings' }, 'Fix this before checking again');
 });
 
 test('structure.form: standalone P: starts a part in every voice, [V:n][P:x] only in voice n', () => {

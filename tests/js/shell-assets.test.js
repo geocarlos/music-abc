@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setStrings, t, translateDom } from '../../src/music_abc/assets/js/core/i18n.js';
+import { setStrings, t, translateDom, setStrict } from '../../src/music_abc/assets/js/core/i18n.js';
 
 const assetsDir = fileURLToPath(new URL('../../src/music_abc/assets/', import.meta.url));
 const read = (p) => fs.readFileSync(path.join(assetsDir, p), 'utf8');
@@ -70,8 +70,11 @@ test('every string key used in the shell exists in en.json', () => {
 test('t() fills placeholders and returns the key for a gap', () => {
   setStrings({ a: { b: 'Hi {name}, {n} left, {x}' } });
   assert.equal(t('a.b', { name: 'Ann', n: 3 }), 'Hi Ann, 3 left, {x}');
-  assert.equal(t('a.missing'), 'a.missing');
-  assert.equal(t('a'), 'a');
+  setStrict(false);
+  try {
+    assert.equal(t('a.missing'), 'a.missing');
+    assert.equal(t('a'), 'a');
+  } finally { setStrict(null); }
 });
 
 test('translateDom fills text and aria-label', () => {

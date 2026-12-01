@@ -9,6 +9,11 @@ import { render } from './messages.js';
 export { compare, COMPARE_CODES, LEVELS } from './compare.js';
 export { listChecks, runCheck, register, getCheck, validateArgs } from './checks/index.js';
 export { render } from './messages.js';
+export { runRubric, dedupeIssues } from './rubric.js';
+export {
+  feedbackForFix, feedbackForBlanks, feedbackForNotes, feedbackForRubric, hintLadder, nextHint, solutionState, helpMarking,
+  MAX_HINTS, SOLUTION_AFTER,
+} from './feedback.js';
 
 /**
  * Create the validator engine.

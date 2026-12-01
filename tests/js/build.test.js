@@ -93,7 +93,7 @@ test('enharmonic spelling: rejected by default, accepted on request', () => {
   assert.equal(gradeBuild(t, ['D#', 'F', 'G', 'G#', 'A#', 'C', 'D']).ok, false);
   // pitches written in ABC, octave agnostic by default; ascending is required only when octaves matter
   assert.equal(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], { octaveAgnostic: false }).ok, false);
-  assert.deepEqual(say(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], { octaveAgnostic: false })), ['Note 8 (C) is not higher than B; a scale goes up.']);
+  assert.deepEqual(say(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], { octaveAgnostic: false })), ['Note 8 (C) is not higher than B; a scale goes up. Write a higher note.']);
   assert.equal(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'c'], { octaveAgnostic: false }).ok, true);
 });
 
@@ -119,7 +119,7 @@ test('triads and the dominant seventh', () => {
   assert.equal(grade('G7', ['F', 'D', 'B', 'G']).ok, true, 'order and octave do not matter');
   assert.equal(grade('G7', ['G,', 'B,', 'D', 'F', 'G']).ok, true, 'doubling is fine');
   assert.deepEqual(say(grade('G7', ['G', 'B', 'D'])), ['G7 chord needs F, which is missing.']);
-  assert.deepEqual(say(grade('Am', ['A', 'C', 'F'])), ['Am chord needs E, which is missing.', 'F is not part of Am chord.']);
+  assert.deepEqual(say(grade('Am', ['A', 'C', 'F'])), ['Am chord needs E, which is missing.', 'F is not part of Am chord. Remove it.']);
   // spelling: Gaug with Eb instead of D#
   assert.deepEqual(say(grade('Gaug', ['G', 'B', 'Eb'])), ['Eb sounds right, but Gaug chord spells it D#; write D# instead.']);
   assert.equal(grade('Gaug', ['G', 'B', 'Eb'], { acceptEnharmonic: true }).ok, true);
@@ -185,7 +185,7 @@ test('bad targets and unreadable notes fail with a message', () => {
   assert.equal(expectedBuild({ kind: 'blob', root: 'C' }), null);
   assert.equal(expectedBuild(null), null);
   assert.deepEqual(say(gradeBuild({ kind: 'blob', root: 'C' }, ['C'])), ['This exercise has no valid target (blob).']);
-  assert.deepEqual(say(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'H'])), ['Note 2 (“H”) is not a note name I can read.']);
+  assert.deepEqual(say(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, ['C', 'H'])), ['Note 2 (“H”) is not a note name I can read. Write a note name such as C, F# or Bb.']);
   assert.equal(gradeBuild({ kind: 'scale', root: 'C', quality: 'major' }, []).ok, false);
   assert.equal(expectedBuild({ kind: 'scale', root: 'F#', quality: 'major' }).label, 'F# major');
   assert.equal(expectedBuild({ kind: 'chord', root: 'G', quality: '7' }).label, 'G7 chord');
