@@ -261,7 +261,7 @@ export async function boot() {
   const router = createRouter(window, (route) => {
     store.set('route', route);
     dispose();
-    const shown = renderView(route, { lessonPane, main, store, updateSettings });
+    const shown = renderView(route, { lessonPane, main, store, updateSettings, shortcuts });
     dispose = shown.dispose;
     panes.dataset.layout = shown.layout;
     nav.setActive(route.name);

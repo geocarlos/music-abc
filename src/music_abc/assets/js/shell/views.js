@@ -76,7 +76,8 @@ function renderSettings(main, ctx) {
 /**
  * Render a route into the two panes.
  * @param {import('./router.js').Route} route
- * @param {{lessonPane: HTMLElement, main: HTMLElement, store: object, updateSettings: Function}} ctx
+ * @param {{lessonPane: HTMLElement, main: HTMLElement, store: object, updateSettings: Function,
+ *   shortcuts?: Record<string, Function>, onStepResult?: Function}} ctx
  * @returns {{title: string, layout: 'single'|'split', heading: HTMLElement, dispose: () => void}} what was shown;
  *   call `dispose` before rendering the next route
  */
@@ -86,11 +87,21 @@ export function renderView(route, ctx) {
   main.replaceChildren();
 
   if (route.name === 'lesson') {
+    // Lesson code is loaded on demand; the route's heading exists at once (focus and title) and the view fills it in.
     const title = t('view.lesson.title', { id: route.id });
     const h = heading('h1', title, 'lesson-title');
-    lessonPane.append(h, el('p', t('view.lesson.step', { step: route.step }), 'muted'), el('p', t('view.lesson.body')));
-    main.append(heading('h2', t('view.lesson.practice')), el('p', t('shell.comingSoon'), 'muted'));
-    return { title, layout: 'split', heading: h, dispose() {} };
+    let disposed = false;
+    let stop = () => {};
+    import('../lesson/lesson-view.js').then((m) => {
+      if (disposed) return;
+      const view = m.mountLesson(route, { ...ctx, heading: h });
+      stop = view.dispose;
+    }).catch((e) => {
+      console.error(e);
+      if (!disposed) lessonPane.append(Object.assign(el('p', t('lesson.loadFailed'), 'notice error'), { role: 'alert' }));
+    });
+    lessonPane.append(h);
+    return { title, layout: 'split', heading: h, dispose() { disposed = true; stop(); } };
   }
   if (route.name === 'dev') {
     const title = t('dev.title');
