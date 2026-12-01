@@ -13,6 +13,9 @@ For: the implementation session (an orchestrating Claude session that spawns imp
 | [`02a-application-plan-review.md`](02a-application-plan-review.md) | Review record; corrected port notes and abcjs findings. |
 | [`03-task-plan.md`](03-task-plan.md) | **The work list: 45 tasks in dependency order.** Each has Depends on, Branch, Commit, Files, Steps, Acceptance criteria, Review focus. |
 | [`tools/check-abc-snippets.js`](tools/check-abc-snippets.js) | Planning-time abcjs parse checker; task 2 / 17 generalize it. |
+| [`05-implementation-checkpoint.md`](05-implementation-checkpoint.md) | **Current progress**: which tasks are merged, where to resume, facts from reviews that later tasks need, process notes. Read it after this file and update it when stopping. |
+
+**Status (2026-12-01):** tasks 1 to 7 merged; task 9 implemented but not reviewed (sibling worktree); task 8 not started. Details in the checkpoint.
 
 Planning decisions already made (do not reopen unless a task proves them wrong): pywebview desktop app on Windows reusing wildcat's architecture; vanilla JS ES modules, no bundler/framework; abcjs 6.7.2 vendored; offline sound bank; lessons authored as Markdown + YAML exercise blocks compiled to JSON by Node; validators are pure JS tested with `node:test`; English only (i18n-ready); AI is paste-only, no API calls; no placement test in v1; no `.abc` file association; files enter only through an **Import…** button (no drag-and-drop).
 
@@ -32,7 +35,7 @@ For task N in order (1 → 45), only after its **Depends on** tasks are on `main
 3. **Reviewer agent** (fresh, not anchored on the implementer's summary): give it the task text and the diff (`git diff main...HEAD`). It checks Acceptance criteria and Review focus, runs the tests itself, and returns approve / request changes with concrete findings.
 4. Loop implementer ↔ reviewer until approved. Deferred findings go in the PR body as follow-ups.
 5. Commit with the task's conventional-commit subject (body: what and why). **Do not add `Co-Authored-By: Claude…` trailers or "Generated with Claude Code" lines: a local hook blocks them.**
-6. `git push -u origin <branch>`; `gh pr create --base main --title "<commit subject>" --body <summary, commands run + results, reviewer verdict, follow-ups>`. Confirm CI runs green on the PR (from task 1 on).
+6. `git push -u origin <branch>`; `gh pr create --base main --title "<commit subject>" --body-file <literal path>` (body: summary, commands run + results, reviewer verdict, follow-ups; the attribution hook must be able to read the file, so never pass the path through a shell variable). Confirm CI runs green on the PR (from task 1 on).
 7. Stop and report if a task's acceptance criteria cannot be met; do not silently weaken them.
 
 ## 4. Things that will bite (collected from reviews)
