@@ -68,6 +68,40 @@ export function isTyping(el) {
 }
 
 /**
+ * True when the focused element uses Space itself (text entry, buttons, links, sliders), so a global
+ * Space shortcut must stay out of the way and keyboard activation keeps working.
+ * @param {Element|null} el
+ * @returns {boolean}
+ */
+export function ownsSpace(el) {
+  return isTyping(el) || (!!el && !!el.matches && el.matches('button, a[href], summary, [role="button"], [role="separator"], input, '
+    + '[role="tab"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="radio"], [role="option"], [role="slider"]'));
+}
+
+/**
+ * Call `fn` (debounced) when the width of `el` changes; height-only changes are ignored. Does nothing where
+ * `ResizeObserver` is missing.
+ * @param {Element} el
+ * @param {(width: number) => void} fn
+ * @param {number} [ms=150]
+ * @returns {() => void} stop watching
+ */
+export function onWidthChange(el, fn, ms = 150) {
+  if (typeof ResizeObserver !== 'function') return () => {};
+  let last = -1;
+  const later = debounce(() => fn(last), ms);
+  const ro = new ResizeObserver((entries) => {
+    const w = Math.round(entries[entries.length - 1].contentRect.width);
+    if (last < 0) { last = w; return; } // the first callback only reports the initial size
+    if (w === last) return;
+    last = w;
+    later();
+  });
+  ro.observe(el);
+  return () => { later.cancel(); ro.disconnect(); };
+}
+
+/**
  * Move keyboard focus to an element that is not normally focusable (a heading, a region).
  * @param {HTMLElement|null} el
  */

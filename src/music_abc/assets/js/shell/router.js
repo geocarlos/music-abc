@@ -7,7 +7,7 @@ const SIMPLE = ['home', 'sandbox', 'books', 'prompts', 'settings'];
 /**
  * @typedef {{name: 'home'|'sandbox'|'books'|'prompts'|'settings'}
  *   | {name: 'lesson', id: string, step: number}
- *   | {name: 'dev', page: 'workbench'}} Route (`dev` is the development workbench of task 19)
+ *   | {name: 'dev', page: 'workbench'}} Route (`dev` is the development workbench demo, `?mock=1` only)
  */
 
 /**
