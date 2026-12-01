@@ -18,16 +18,17 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 10 NoteModelAndAbcEngine | reviewed, **stacked on #11** | #13 |
 | 11 CompareAndCoreChecks | reviewed, **stacked on #13** | #14 |
 | 18 FrontendShellFoundation | reviewed, **stacked on #10** | #12 |
-| 12 to 17, 19 to 45 | not started | |
+| 12 ExtendedChecks | reviewed, **stacked on #14** | #16 |
+| 13 to 17, 19 to 45 | not started | |
 
 `main` at `77a8694`. The session's `gh pr merge` was denied by the Claude Code auto-mode classifier, so reviewed PRs pile up as a stack. CI runs only on PRs that target `main`, so a stacked PR gets CI after its base merges and GitHub retargets it.
 
 ## 2. Resume here
 
-1. **Merge in order**: #10, #11, then #12 (retargets to `main` after #10), #13 (after #11), #14 (after #13). Use `gh pr merge <n> --merge --delete-branch`, and wait for green CI on each retargeted PR before merging it.
+1. **Merge in order**: #10, #11, then #12 (retargets to `main` after #10), #13 (after #11), #14 (after #13), #16 (after #14). Use `gh pr merge <n> --merge --delete-branch`, and wait for green CI on each retargeted PR before merging it.
    - Expected conflict: #12 (task 18) and #11 (task 9) both **create** `src/music_abc/assets/strings/en.json`. Union the keys: `shell.*`, `nav.*`, `view.*` and `settings.*` come from task 18; `prescan.*`, `check.*` and `compare.*` come from tasks 9 and 11.
-2. Next tasks: 12, 13 and 14 each need 11; 15 needs 12, 13 and 14; 19 and 20 need 10 and 18.
-3. Worktrees: the validators chain lives in `C:\Users\geocarlos\workspace\music-abc-validators`, currently on `feat/validators-compare-checks`. The main checkout holds the backend and frontend chain. Run `git worktree remove ../music-abc-validators` once its branches are merged.
+2. Next tasks: 13 and 14 (each needs 11), then 15 (needs 12, 13 and 14); 19 and 20 need 10 and 18. Prefer merging the stack before adding more to it.
+3. Worktrees: the validators chain lives in `C:\Users\geocarlos\workspace\music-abc-validators`, currently on `feat/validators-extended-checks`. The main checkout holds the backend and frontend chain. Run `git worktree remove ../music-abc-validators` once its branches are merged.
 
 ## 3. Facts later tasks must know (from reviews)
 
@@ -53,6 +54,11 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
   - Results are `{name, pass, issues, message}`; issues carry `messageKey`, `params` and `location`.
   - Bar lengths count the meter's denominator note. Bar positions are physical, so a pickup is bar 1, while `bars.count` counts musically.
   - No vacuous passes: each check declares a `requiresMusic` flag in the registry.
+- Task 12:
+  - abcjs rewrites `b`/`#` in chord text to `♭`/`♯`; `build.parseChordSymbol` normalises them.
+  - abcjs silently drops `!staccato!`, so content must write `.C`.
+  - `midi.programs.inBank` needs `createEngine(abcjs, {settings: {instruments}})`; `tempo.faster` and `source.changed` need `settings.original` or an `original` arg (tasks 17 and 22).
+  - `has.decoration`'s argument is `decoration`, not the `name` written in plan 5.4.
 
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
