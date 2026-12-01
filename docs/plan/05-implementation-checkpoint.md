@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-01 (session 3).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-01 (session 4).
 
 ## 1. Status
 
@@ -24,16 +24,28 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 20 PlayerFactoryAudioManagerSnippet | merged | #20 |
 | 14 RubricFeedbackAndMessages | merged | #21 |
 | 21 WorkbenchComponent | merged | #22 |
-| 15 ProgressRulesAndSpec | PR open, approved (merge pending) | #23 |
-| 16, 17, 22 to 45 | not started | |
+| 15 ProgressRulesAndSpec | merged | #23 |
+| 16 ContentCompiler | merged | #25 |
+| 22 LessonRuntimeAndExerciseEngine | merged | #26 |
+| 17 ContentLint | merged | #27 |
+| 23 to 45 | not started | |
 
 Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
 
 ## 2. Resume here
 
-1. On `main` (`0de4050`, after PR #22) the suites pass: Python 212 tests, `npm test` 461.
-2. Next: merge PR #23 (task 15) if it is still open, then 16, then 17. The frontend chain waits: task 22 needs 14, 15, 16 and 21. After 16 lands, 22 can run in parallel with 17.
-3. No manual checks are pending.
+1. On `main` (`5e3ef92`, after PR #27) the suites pass: Python 212 tests, `npm test` 615. There are no extra worktrees.
+2. Next: task 23 (ProgressWiringHomeAndSettings; needs 6 and 22). Check the dependency table in `03-task-plan.md` for what can run in parallel with it (task 24 and later widget tasks depend on 22).
+3. No manual checks are blocking. Optional owner checks for task 22, best done once task 23 or 24 gives a real lesson to click through:
+   - screen-reader output of the feedback live region;
+   - focus rings and contrast of the lesson CSS in both themes;
+   - the narrow layout with a collapsed step that contains an example;
+   - Alt+N, Alt+P and Alt+H in the real WebView2 window.
+4. **Open product question for the owner:** checkpoint steps currently allow hints, Show solution and Skip like lesson steps, because the plans make no distinction (content plan: "retry allowed ... no penalty"). Confirm or change this when task 23 wires `record_checkpoint`.
+5. **Trying lessons with fixture content:**
+   - Build the fixture content: `node tools/content-build.mjs --src tests/js/fixtures/content`.
+   - Start the server (command below) and open `<url>?mock=1#/lesson/m2-l1/1`.
+   - Afterwards run `npm run content:build` to restore the empty build. The output folder is git-ignored.
    - **How to rerun a listening check.** The orchestrator can start the server itself for the user (for later audio tasks 27, 36 and 38). Run it in the background from the main checkout with `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`):
 
      `uv run python -u -c "import time; from music_abc.server import AppServer; s=AppServer(); s.start(); print(s.page_url()); time.sleep(36000)"`
@@ -122,6 +134,52 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
     - Defects use `check: {name, ...args}`.
   - The spec does no ABC inspection. Task 17 owns: `expect` exact matching, solutions pass and starts fail, `fill` substitution, the header `%%MIDI program` warning, and the content rules (`optional` only for 4.5 and 7.5, objectives present, cross-module prereqs).
 
+**Session 4 (tasks 15 to 17, 22)**
+- **Task 16** (`tools/lib/compile.mjs`, `tools/content-build.mjs`; the formats are documented in the `compile.mjs` header):
+  - **Source formats:**
+    - `course.yml` is `{title?, tokens: {style: {default}, instrument: {default}}, modules: [{id, title, color?, icon?, estimatedMinutes?}]}`. Module folders match by number (`m02-pitch` is `m2`).
+    - `glossary.yml` is a list of `{id, term, definition}`.
+    - `prompt-checklist.yml` is `{items: [...]}`.
+  - **Outputs:**
+    - `manifest.json` holds `{schema, contentVersion, title, tokens, modules, glossary}`.
+    - `lessons/<id>.json` has blocks `text {html, keyPoint?}`, `example {abc}` and `exercise {spec, promptHtml?}`.
+    - Also `glossary.json`, `prompt-checklist.json`, `cheatsheets/*.html`, `samples/*.json` and `tunebooks/*.abc`.
+  - **Plain-text contract:** every string except `blocks[].html`, `promptHtml` and the cheat sheets is plain text and must be set with `textContent`. The build rejects raw HTML in those fields.
+  - **Rejected by the build:**
+    - raw HTML in Markdown;
+    - images;
+    - links that are not `#/...`;
+    - YAML aliases, custom tags and duplicate keys.
+  - **Writes are atomic:** the build stages into `<out>.tmp-<pid>`, then swaps it in. It refuses when `--out` overlaps `--src` or holds files it did not write. An explicit `--src` that is missing is an error; only the default `content/` may be absent.
+  - **Output names:** file stems must match `[a-z0-9][a-z0-9-]*`, with Windows reserved names rejected.
+- **Task 17** (`tools/lib/lint.mjs`, `run-lint.mjs`, `load-abcjs.mjs`):
+  - **Shared validators:** the lint uses the runtime's validators (`createEngine` with `settings.original`, `runRubric`, `gradeBuild`). The report is `content-lint-report.json` in the repo root, git-ignored and uploaded by CI.
+  - **`expect`:** matching is exact and by code only. It applies only to a step's start text. The new code `BAR_LENGTH` covers bars that don't add up.
+  - **Seeded defects in data files:** tunebooks and AI-output samples declare them with `%lint-expect: CODE ...` lines. These apply to the whole file and are stripped from the compiled output.
+  - **Snapshot of published step ids:** `tests/js/fixtures/manifest-snapshot.json` (`{schema, src, lessons}`) guards against a published step id disappearing.
+    - Its `src` is the fixture course for now.
+    - **Task 27 must run** `node tools/content-lint.mjs --src content --write-snapshot --allow-removal` once to switch it to real content.
+    - Without `--allow-removal` the command refuses to drop ids.
+  - **Content URL scan:** content has no allowlist and also flags `www.` and `//host`. The XML-namespace allowlist applies to assets only.
+  - **Fixtures:** the 15 content-plan snippets are fixture lesson `m2-l3`.
+- **Task 22** (`js/lesson/`, `js/exercises/`, `core/dom.js`):
+  - **Widget contract:** `registerType(type, {mount, grade})`, where `mount(el, spec, ctx) -> {getAnswer, reset, destroy, showSolution?, onResult?, focus?}`.
+    - `grade(spec, answer, ctx) -> {passed, items?, summary?}` is an addition to the plan.
+    - `ctx` carries `ctrlEnterPlays: false`, `audioAvailable`, tokens, `fill()`, `announce()` and `setPersonalization(key, value)`. The last is a no-op until the shell supplies it.
+    - `onResult(grade, {attempts, failedChecks})`.
+  - **Engine** (`exercises/engine.js`):
+    - States: idle, editing, checking, failed, passed and helped. Passed and helped are terminal until reset.
+    - A check token plus `abort` guard against stale async grades.
+    - A grader that throws or returns garbage gives a neutral error, not a failed attempt.
+    - Callbacks go through `setHandlers`/`clearHandlers`, so a remounted view gets them.
+  - **Never blocks:** Next is enabled for passed or helped steps, unknown types, failed mounts, and `required: false` stretch steps.
+  - **Hooks for task 23:**
+    - The render ctx `onStepResult({lesson, step, passed, helped, kind, lessonKind, points})`. A skip arrives as `passed: true, helped: true`.
+    - `clearSessions()` (exported from `lesson-view.js`) must be called after a progress reset.
+  - **Tokens:** substituted at text-node level from personalization, then `manifest.tokens`.
+  - **No `innerHTML`:** the shell test bans it. Use `core/dom.js` `setCompiledHtml` (DOMParser plus `importNode`) for compiled HTML.
+  - **Mock widget:** the `?mock=1` demo `qc` widget is registered with `ifMissing`, so task 24's real `qc` replaces it automatically.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -147,6 +205,23 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - the instrument-picker hint is screen-reader-only (consider a visible hint, or disabling the picker when every voice has its own program);
   - the `lastVoice` alert lingers until the next toggle;
   - there are no DOM-level lifecycle tests (no fake DOM in the project).
+- **Content pipeline (tasks 16 and 17):**
+  - `readSource` normalises CRLF in tunebooks too, so a module 8 fixture that tests CRLF needs another route (task 38).
+  - Prompt-checklist regexes are syntax-checked only.
+  - There is no input size cap.
+  - If `--out` is a junction, the build replaces it with a real folder.
+  - `expect` does not count occurrences.
+  - ABC inside check arguments (for example `book.preserved` originals) is not linted.
+  - Re-check `fill` substitution against the fill widget's normalisation (task 24).
+- **Lesson runtime (task 22):**
+  - **Task 23:**
+    - wire `onStepResult` to `record_step` with `manifest.contentVersion`, and `checkpointScore` to `record_checkpoint`;
+    - clamp deep links to the furthest reachable step, using `history.replaceState`;
+    - add a "next lesson" link.
+  - Escape on the stage also cancels the Show solution confirm, so check it against widgets that use Escape (task 24).
+  - `#/cheatsheet/...` links fall back to home until task 26.
+  - Tokens split across elements are not substituted.
+  - There are no DOM tests for `step-runner`, `lesson-view` or `feedback-panel`.
 
 ## 4. Process notes learned
 
@@ -168,3 +243,10 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
 - **Session 3: stray servers.** Implementers driving headless Chrome left `python -m http.server 8765` running twice. One of them locked a worktree folder, so `gh pr merge --delete-branch` could not remove it. Tell agents to kill exactly the PIDs they start, and check with `Get-CimInstance Win32_Process | ? CommandLine -match 'http\.server'` before removing worktrees.
 - **Session 3: parallel PRs.** Parallel PRs from separate worktrees tend to conflict in `strings/en.json` (both append keys). Merge one, rebase the other onto `origin/main`, keep both key sets, run the full suite, then force-push with lease so CI runs on the combined code. Rebase even when GitHub says MERGEABLE if the first PR added a cross-cutting test (task 14's key-coverage test).
 - **Session 3: re-reviews.** Re-reviews caught a regression again: task 20's first fix round introduced a stale-write that left audio unstoppable. Keep re-reviewing non-trivial fix rounds.
+- **Session 4: what reviews caught.**
+  - Task 16: `--out` cleanup deleted files the compiler had not written, and a mistyped `--src` wiped the output.
+  - Task 22: a step wedged when the learner left it mid-check, and a widget mount failure disabled Next.
+  - Task 17: `--write-snapshot` could silently drop ids.
+
+  Keep asking reviewers for destructive-path and async-race probes.
+- **Session 4: combined test before merging parallel PRs.** Before merging parallel PRs, merge both branches into a detached HEAD in one worktree and run the full suite. Task 17's asset URL scan and task 22's i18n coverage test both reach across folders the other PR touched.
