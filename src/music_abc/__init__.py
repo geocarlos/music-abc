@@ -8,6 +8,17 @@ except PackageNotFoundError:  # running from a source tree without installation
     __version__ = "0.0.0+unknown"
 
 
-def main() -> None:
-    """Entry point; will import `.app` lazily once it exists."""
-    print("Hello from music-abc!")
+def main(argv: "list[str] | None" = None) -> int:
+    """Entry point. ``.app`` (and with it pywebview) is imported lazily, only when the window starts."""
+    import sys
+
+    from .appcore import parse_args
+    from .paths import assets_dir
+
+    args = parse_args(argv)
+    if not (assets_dir() / "content" / "manifest.json").is_file():
+        print("The lesson content has not been built yet. Run `npm run content:build` first.",
+              file=sys.stderr)
+        return 1
+    from .app import run_app
+    return run_app(args)
