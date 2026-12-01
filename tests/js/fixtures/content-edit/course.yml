@@ -1,0 +1,12 @@
+title: Editing exercises (dev fixture)
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Editing practice
+    color: "#2f6f4f"
+    icon: pencil
+    estimatedMinutes: 20
