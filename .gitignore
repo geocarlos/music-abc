@@ -16,3 +16,5 @@ src/music_abc/assets/content/
 src/music_abc/assets/soundbank/
 content-lint-report.json
 *.bak
+src/music_abc/assets/content.tmp-*/
+src/music_abc/assets/content.old-*/

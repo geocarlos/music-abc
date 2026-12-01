@@ -1,0 +1,12 @@
+title: Fixture course
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m2
+    title: Pitch
+    color: "#3366aa"
+    icon: note
+    estimatedMinutes: 20
