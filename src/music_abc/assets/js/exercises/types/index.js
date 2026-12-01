@@ -79,3 +79,5 @@ export const knownTypes = () => [...types.keys()].sort();
 export function unregisterType(name) { types.delete(name); }
 
 // Built-in widgets are registered here by the tasks that add them; none exist yet.
+import { editingTypes } from './edit-types.js'; // task 25: live, fill, fix, write
+for (const [name, def] of Object.entries(editingTypes)) registerType(name, def);

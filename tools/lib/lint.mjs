@@ -28,6 +28,7 @@ import { createEngine, runRubric, render } from '../../src/music_abc/assets/js/v
 import { PRESCAN_SEVERITY } from '../../src/music_abc/assets/js/validators/prescan.js';
 import { EXPECT_CODES } from '../../src/music_abc/assets/js/validators/spec.js';
 import { gradeBuild, expectedBuild } from '../../src/music_abc/assets/js/validators/build.js';
+import { fillTemplate, gradeFix, hasNestedQuantifier } from '../../src/music_abc/assets/js/validators/grade-edit.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** Lessons that may be `optional: true` (content plan 4.5 and 7.5). */
@@ -207,13 +208,16 @@ function lintStep(rep, l, b, ctx, engineFor, fileExpect) {
   if (Array.isArray(spec.fallbackOptions)) spec.fallbackOptions.forEach((o, i) => { if (isObj(o) && typeof o.abc === 'string') check(`fallbackOptions[${i + 1}].abc`, o.abc); });
 
   if (type === 'fill' && typeof spec.abc === 'string' && isObj(spec.blanks)) {
+    for (const [k, bl] of Object.entries(spec.blanks)) if (isObj(bl) && typeof bl.regex === 'string' && hasNestedQuantifier(bl.regex)) rep.err('fill_regex_nested', l.file, b._line, `step ${spec.id}: blank ${k} has a regex with a nested quantifier (such as (a+)+), which can run very slowly; rewrite it without repeating a repeated group`);
     const first = (k) => (Array.isArray(spec.blanks[k].accept) && spec.blanks[k].accept.length ? spec.blanks[k].accept[0] : null);
     const texts = new Map();
     for (const [k, bl] of Object.entries(spec.blanks)) {
       if (!isObj(bl) || !Array.isArray(bl.accept)) { rep.warn('fill_unchecked', l.file, b._line, `step ${spec.id}: blank ${k} has a regex but no accept list, so no filled-in answer can be parsed; add the answers you expect to accept`); continue; }
       for (const v of bl.accept) {
         // a regex-only blank has no known answer: leave it empty while the blanks with accept values are checked
-        texts.set(spec.abc.replace(/@\{([^}]*)\}/g, (_, n) => (n === k ? v : first(n) ?? '')), ` with blank ${k} = ${JSON.stringify(v)}`);
+        // the runtime's substitution (normalised values), so the lint parses exactly what the fill widget grades
+        const others = Object.fromEntries(Object.keys(spec.blanks).map((n) => [n, first(n) ?? '']));
+        texts.set(fillTemplate(spec.abc, spec.blanks, { ...others, [k]: v }), ` with blank ${k} = ${JSON.stringify(v)}`);
       }
     }
     for (const [text, extra] of texts) check('abc', text, undefined, undefined, extra);
@@ -223,7 +227,11 @@ function lintStep(rep, l, b, ctx, engineFor, fileExpect) {
     const checks = spec.defects.map((d) => normCheck(d.check));
     const sol = eng.check(spec.solution, checks);
     sol.results.forEach((r, i) => { if (!r.pass) rep.err('solution_fails', l.file, at('solution').lineOf(), `step ${spec.id}: the solution still fails the defect "${spec.defects[i].id}" (${spec.defects[i].label}): ${failedText(r)}`); });
+    // the whole runtime rule (defects, no warnings, no new defect, compareToSolution), not only the defect checks
+    if (sol.pass) { const g = gradeFix(eng, spec, spec.solution); if (!g.passed) rep.err('solution_fails', l.file, at('solution').lineOf(), `step ${spec.id}: the solution does not pass the fix grading: ${g.extra.map((e) => e.message).join('; ')}`); }
     const start = eng.check(spec.abc, checks);
+    const coversBars = checks.some((c) => /^(?:bar|bars|voices)\./.test(c.name));
+    if (!coversBars && !eng.check(spec.abc, ['bars.match', 'voices.aligned', 'voices.barCountEqual'].map((name) => ({ name }))).pass) rep.warn('start_unlisted_issue', l.file, at('abc').lineOf(), `step ${spec.id}: the starting ABC has bar-length or voice problems that no defect covers; list one as a defect, or the learner cannot know to fix it`);
     if (start.results.every((r) => r.pass)) rep.err('start_passes', l.file, at('abc').lineOf(), `step ${spec.id}: the starting ABC already passes every defect check, so there is nothing to fix`);
     else start.results.forEach((r, i) => { if (r.pass) rep.warn('defect_absent', l.file, at('abc').lineOf(), `step ${spec.id}: the defect "${spec.defects[i].id}" does not show in the starting ABC (its check already passes)`); });
   }
