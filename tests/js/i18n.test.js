@@ -159,3 +159,22 @@ test('strings: every message names a place and says what to do or expect', () =>
     assert.match(v, action, `${k} states no expectation: ${v}`);
   }
 });
+
+// ---- UI keys used by the lesson runtime, exercise widgets and shell resolve in en.json ----------------------
+
+test('every t() key literal under lesson/, exercises/, components/ and shell/ exists in en.json', () => {
+  const strings = JSON.parse(readFileSync(stringsUrl, 'utf8'));
+  setStrings(strings);
+  const jsRoot = fileURLToPath(new URL('../../src/music_abc/assets/js/', import.meta.url));
+  const T_CALL = /\bt\(\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]/g;
+  let seen = 0;
+  for (const dir of ['lesson', 'exercises', 'components', 'shell']) {
+    for (const file of jsFiles(path.join(jsRoot, dir))) {
+      for (const m of readFileSync(file, 'utf8').matchAll(T_CALL)) {
+        seen += 1;
+        assert.doesNotThrow(() => t(m[1]), `${m[1]} (${path.relative(jsRoot, file)})`);
+      }
+    }
+  }
+  assert.ok(seen > 50, `scan found only ${seen} keys`);
+});

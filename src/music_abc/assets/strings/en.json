@@ -48,10 +48,7 @@
       "body": "Learn music theory by writing ABC notation. Your lessons will appear here."
     },
     "lesson": {
-      "title": "Lesson {id}",
-      "step": "Step {step}",
-      "body": "The lesson text will appear here.",
-      "practice": "The practice area will appear here."
+      "title": "Lesson {id}"
     },
     "sandbox": {
       "title": "Sandbox",
@@ -144,6 +141,54 @@
     "clearMarks": "Clear marks",
     "failed": "The development page hit an error. See the console.",
     "abcjsMissing": "The music engine could not be loaded."
+  },
+  "lesson": {
+    "loading": "Loading the lesson...",
+    "notFound": "This lesson is not available. The lesson files may be missing; try rebuilding the content.",
+    "invalid": "This lesson could not be read. Its file looks damaged.",
+    "loadFailed": "The lesson view could not be loaded.",
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "objectives": "In this lesson",
+    "keyPoint": "Key point",
+    "stepOf": "Step {n} of {total}",
+    "stepNav": "Step navigation",
+    "stepDone": "completed",
+    "stepHelped": "completed with help",
+    "stepOpen": "not done yet",
+    "previous": "Previous step",
+    "next": "Next step",
+    "noPractice": "This lesson has no practice steps. Read it, then go on.",
+    "complete": "Lesson complete. Well done.",
+    "completeHelped": "Lesson complete, with some help. It is added to your review list.",
+    "exampleLabel": "Example tune",
+    "abcjsMissing": "The music display could not be loaded, so this example cannot be shown."
+  },
+  "exercise": {
+    "controls": "Exercise controls",
+    "check": "Check",
+    "hint": "Hint",
+    "hintN": "Hint ({shown} of {total})",
+    "showSolution": "Show solution",
+    "cancel": "Cancel",
+    "solutionConfirm": "Show anyway? This step will count as completed with help.",
+    "solution": "Solution",
+    "solutionShown": "Solution shown. If you finish now, this step counts as completed with help.",
+    "skip": "Skip with help",
+    "tryAgain": "Try again",
+    "hints": "Hints",
+    "passed": "Correct. Well done.",
+    "helped": "Finished with help. This step is added to your review list.",
+    "failed": "Not yet. Have a look at the points below and try again.",
+    "fixed": "Fixed",
+    "remaining": "Still to do",
+    "unknownType": "This kind of exercise ({type}) is not available yet. You can go on to the next step.",
+    "mountFailed": "This exercise could not be shown. You can go on to the next step.",
+    "gradeFailed": "The answer could not be checked. Please try again.",
+    "mock": {
+      "pick": "Choose an answer",
+      "wrong": "That is not the answer. Try another one."
+    }
   },
   "check.unknown": "There is no check called {name}. This is a problem with the exercise, not with your music. Report it so it can be fixed.",
   "check.bad_args": "The check {name} cannot run: its argument {arg} {problem}. This is a problem with the exercise, not with your music. Report it so it can be fixed.",

@@ -203,6 +203,29 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ex-note { margin: 0; }
 
+/* ---- Lessons and exercises ------------------------------------------------------------------ */
+.crumbs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.9rem; }
+.crumbs li + li::before { content: "\203A"; margin-right: 8px; color: var(--text-muted); }
+.lesson-step { margin: 16px 0; }
+.lesson-step h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.lesson-step.past { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; }
+.lesson-step.past summary { cursor: pointer; }
+.key-point { border-left: 4px solid var(--accent); padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
+.key-point-label { margin: 0; font-weight: 600; }
+.lesson-example { margin: 12px 0; }
+.step-title { margin-top: 0; font-size: 1.2rem; }
+.step-controls, .step-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.step-nav { border-top: 1px solid var(--border-ui); padding-top: 12px; }
+.btn.primary { border-color: var(--accent); font-weight: 600; }
+.fb { margin: 12px 0; }
+.fb[data-kind="fail"] .fb-live, .fb[data-kind="success"] .fb-live, .fb[data-kind="info"] .fb-live { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; background: var(--surface); }
+.fb[data-kind="fail"] .fb-live { border-left: 4px solid var(--danger); }
+.fb[data-kind="success"] .fb-live { border-left: 4px solid var(--success); }
+.fb-list { margin: 4px 0; padding-left: 20px; }
+.fb-solution { overflow: auto; padding: 8px; border: 1px solid var(--border-ui); border-radius: var(--radius); }
+.ex-mock-opt { display: block; padding: 4px 0; }
+.lesson-complete { margin-top: 12px; }
+
 /* ---- Development workbench ----------------------------------------------------------------- */
 .dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .dev-pair { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
