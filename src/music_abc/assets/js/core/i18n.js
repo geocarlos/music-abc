@@ -1,6 +1,27 @@
 /** UI strings: `t('nav.settings')` or `t('shell.routeChanged', {title})`. Strings live in `strings/en.json`. */
 
 let strings = {};
+/** @type {boolean|null} null = decide from the environment */
+let strictOverride = null;
+
+/**
+ * Force strict mode (a missing key throws) on or off; `null` goes back to the automatic choice.
+ * @param {boolean|null} value
+ */
+export function setStrict(value) {
+  strictOverride = value === null || value === undefined ? null : !!value;
+}
+
+/**
+ * Whether a missing key throws. Automatic: true under the Node test runner (`NODE_ENV=test` or `node --test`),
+ * false everywhere else, so a gap in the browser shows the key instead of breaking the page.
+ * @returns {boolean}
+ */
+export function isStrict() {
+  if (strictOverride !== null) return strictOverride;
+  const env = typeof process !== 'undefined' && process && process.env ? process.env : null;
+  return !!(env && (env.NODE_ENV === 'test' || env.NODE_TEST_CONTEXT));
+}
 
 /**
  * Replace the string table (used by tests and by `loadStrings`).
@@ -22,11 +43,12 @@ export async function loadStrings(fetchFn = fetch) {
 }
 
 /**
- * Look up a string by dotted key and fill `{name}` placeholders. A missing key returns the key itself,
- * so a gap stays visible and never throws.
+ * Look up a string by dotted key and fill `{name}` placeholders. A missing key throws in strict mode (tests)
+ * and returns the key itself otherwise (production), so a gap stays visible without breaking the page.
  * @param {string} key
  * @param {Record<string, string|number>} [params]
  * @returns {string}
+ * @throws {Error} when the key is missing and strict mode is on
  */
 export function t(key, params) {
   // Flat dotted keys (e.g. "prescan.x_missing", used by validators/messages.js) win over nested lookup.
@@ -36,7 +58,10 @@ export function t(key, params) {
       value = value && typeof value === 'object' && Object.hasOwn(value, part) ? value[part] : undefined;
     }
   }
-  if (typeof value !== 'string') return String(key);
+  if (typeof value !== 'string') {
+    if (isStrict()) throw new Error(`missing string: ${String(key)}`);
+    return String(key);
+  }
   if (!params) return value;
   return value.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
 }
