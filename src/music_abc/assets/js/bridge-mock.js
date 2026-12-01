@@ -3,8 +3,10 @@
  * `tests/js/fixtures/api-methods.json`) and mirrors the validation, stored shapes and error cases of
  * `settings.py`, `progress.py` and `workspace.py`. State lives in this object only.
  *
- * Query flags (all optional): `theme=light|dark|auto`, `zoom=1.2`, `readonly=1` (settings are read-only:
- * `settings_read_only` true and `settings_saved` false), `cancel=1` (every native dialog is cancelled). */
+ * Query flags (all optional): `theme=light|dark|auto`, `zoom=1.2`, `readonly=1` (settings and progress are read-only,
+ * as when a newer app wrote the files: `settings_read_only` true, `settings_saved` false, progress `read_only` true
+ * and every progress write refused), `cancel=1` (every native dialog is cancelled), `progressfail=1` (every progress
+ * write fails, to see the error handling), `notice=1` (starts with a corrupt-file notice). */
 
 const NEW_TUNE = 'X:1\nT:Untitled\nM:4/4\nL:1/8\nK:C\n|: C2 E2 G2 c2 | B2 G2 D2 G2 | A2 F2 E2 D2 | C8 :|\n';
 const SAMPLE_BOOK = 'X:1\nT:First tune\nM:3/4\nL:1/8\nK:D\n|: d2 A2 F2 | G2 E2 C2 | D6 :|\n';
@@ -284,6 +286,7 @@ export function createMockApi(search = '') {
   const q = new URLSearchParams(search);
   const readOnly = q.get('readonly') === '1';
   const cancelDialogs = q.get('cancel') === '1';
+  const failWrites = q.get('progressfail') === '1';
   const settings = {
     theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
     editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
@@ -291,7 +294,7 @@ export function createMockApi(search = '') {
   applyUserSettings(settings, { theme: q.get('theme'), zoom: q.has('zoom') ? Number(q.get('zoom')) : undefined });
 
   let doc = emptyDoc();
-  let notice = '';
+  let notice = q.get('notice') === '1' ? 'Your progress file was damaged. It was set aside and a fresh one started.' : '';
   const files = new Map([['tunes/untitled.abc', NEW_TUNE], ['books/sample-book.abc', SAMPLE_BOOK]]);
 
   const kindOf = (id) => (id.startsWith('books/') ? 'book' : 'tune');
@@ -299,7 +302,7 @@ export function createMockApi(search = '') {
     { id, name: id.split('/')[1].slice(0, -4), kind: kindOf(id), size: text.length, mtime: Date.now() / 1000 }))
     .sort((a, b) => (a.kind === b.kind ? a.name.toLowerCase().localeCompare(b.name.toLowerCase()) : a.kind === 'tune' ? -1 : 1));
   const workspace = () => ({ tunes: items().filter((i) => i.kind === 'tune'), books: items().filter((i) => i.kind === 'book') });
-  const snap = () => ({ ...JSON.parse(JSON.stringify(doc)), notice, read_only: false });
+  const snap = () => ({ ...JSON.parse(JSON.stringify(doc)), notice, read_only: readOnly });
   // NTFS is case-insensitive: find the stored key for an id ignoring case.
   const keyFor = (id) => [...files.keys()].find((k) => k.toLowerCase() === id.toLowerCase());
   const freeId = (folder, stem) => {
@@ -326,6 +329,8 @@ export function createMockApi(search = '') {
     return key;
   };
   const commit = (mutate) => {
+    if (readOnly) throw new MockError('Progress was saved by a newer version of the app and cannot be changed.');
+    if (failWrites) throw new MockError('Progress could not be saved: the disk is not available (mock).');
     const work = JSON.parse(JSON.stringify(doc));
     mutate(work);
     work.updated = nowIso();
@@ -436,6 +441,7 @@ export function createMockApi(search = '') {
     }),
     choose_workspace: safe(async () => {
       if (cancelDialogs) return CANCELLED('No folder was chosen.');
+      settings.workspace_dir = 'C:/Users/mock/Music ABC (mock)';
       return OK({ settings: { ...settings }, settings_saved: !readOnly, workspace: workspace() });
     }),
     reveal: safe(async (id) => {

@@ -50,3 +50,9 @@ export function createLoader({ fetchFn = (...a) => fetch(...a), base = 'content/
     clear: () => cache.clear(),
   };
 }
+
+let shared = null;
+/** The loader the shell views share (one cache for the home screen and the lessons). */
+export function sharedLoader() {
+  return (shared ||= createLoader());
+}

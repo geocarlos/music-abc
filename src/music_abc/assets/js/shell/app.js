@@ -7,6 +7,9 @@ import { $, announce, clamp, debounce, focusElement, isTyping, ownsSpace, Status
 import { createRouter } from './router.js';
 import { createNav } from './nav.js';
 import { renderView } from './views.js';
+import { createProgressClient } from './progress-client.js';
+import { mountProgressNotice } from './progress-notice.js';
+import { clearSessions } from '../lesson/sessions.js';
 
 const LESSON_WIDTH_RANGE = [200, 2000];
 const SPLITTER_STEP = 24;
@@ -242,6 +245,21 @@ export async function boot() {
     updateSettings({ zoom: delta === 0 ? 1 : clamp(Math.round((z + delta) * 10) / 10, 0.8, 1.5) });
   };
 
+  // Progress: queued, debounced writes (flushed on route change and when the page closes), the notice bar,
+  // and in-memory lesson sessions forgotten after any reset.
+  const progress = createProgressClient({ api, store, onError: (msg) => Status.flash(t('progress.saveFailed', { error: msg }), 'error') });
+  progress.onReset(() => clearSessions());
+  // Flush whenever the page may go away; a send already in flight at that moment may not complete (see progress-client.js).
+  const flushNow = () => { progress.flush(); };
+  window.addEventListener('beforeunload', flushNow);
+  window.addEventListener('pagehide', flushNow);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow(); });
+  const noticeBar = document.createElement('div');
+  noticeBar.className = 'notice-bar';
+  noticeBar.hidden = true;
+  $('#topbar').after(noticeBar);
+  mountProgressNotice(noticeBar, { store, client: progress });
+
   const nav = createNav($('#nav'), {
     onCheatSheet: () => (shortcuts.cheatsheet ? shortcuts.cheatsheet() : Status.flash(t('shell.comingSoon'))),
   });
@@ -260,8 +278,15 @@ export async function boot() {
   let dispose = () => {};
   const router = createRouter(window, (route) => {
     store.set('route', route);
+    progress.flush(); // nothing the learner just did may wait for the debounce
     dispose();
-    const shown = renderView(route, { lessonPane, main, store, updateSettings, shortcuts });
+    const shown = renderView(route, {
+      lessonPane, main, store, updateSettings, shortcuts, api, progress,
+      onStepResult: (r) => progress.recordStep({ step: r.step, passed: r.passed, helped: r.helped, contentVersion: r.contentVersion }),
+      onCheckpointResult: (r) => progress.recordCheckpoint(r),
+      setPersonalization: (key, value) => progress.setPersonalization(key, value),
+      replaceRoute: (r) => router.replace(r),
+    });
     dispose = shown.dispose;
     panes.dataset.layout = shown.layout;
     nav.setActive(route.name);

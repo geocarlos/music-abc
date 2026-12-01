@@ -19,7 +19,7 @@
  * @property {(text:string)=>string} fill substitutes the tokens in PLAIN text; the result must be set with `textContent`
  * @property {()=>void} onEdit call after every learner change (moves the step to `editing`)
  * @property {(message:string)=>void} announce say something through the polite live region
- * @property {(key:'style'|'instrument', value:string)=>void} setPersonalization store a learner choice (the `stores:` field of `qc`);
+ * @property {(key:'style'|'instrument', value:string|number)=>void} setPersonalization store a learner choice (the `stores:` field of `qc`);
  *   a no-op until the shell provides it (task 23 persists it through `set_personalization`)
  */
 

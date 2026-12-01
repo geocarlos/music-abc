@@ -40,9 +40,9 @@ export function formatRoute(route) {
 
 /**
  * Connect the router to a window-like object (`location`, `addEventListener`).
- * @param {{location: {hash: string, replace?: (url: string) => void}, addEventListener: Function, removeEventListener: Function}} win
+ * @param {{location: {hash: string, replace?: (url: string) => void}, history?: {state: any, replaceState: Function}, addEventListener: Function, removeEventListener: Function}} win
  * @param {(route: Route) => void} onRoute called on start and after every change
- * @returns {{start(): void, navigate(route: Route): void, current(): Route, stop(): void}}
+ * @returns {{start(): void, navigate(route: Route): void, replace(route: Route): void, current(): Route, stop(): void}}
  */
 export function createRouter(win, onRoute) {
   const read = () => parseRoute(win.location.hash);
@@ -63,6 +63,13 @@ export function createRouter(win, onRoute) {
       handler();
     },
     navigate(route) { win.location.hash = formatRoute(route); },
+    /** Rewrite the address to `route` without a history entry and without showing it again (deep-link clamping). */
+    replace(route) {
+      const hash = formatRoute(route);
+      last = hash;
+      if (win.history && win.history.replaceState) win.history.replaceState(win.history.state, '', hash);
+      else if (win.location.replace) win.location.replace(hash);
+    },
     current: read,
     stop() { win.removeEventListener('hashchange', handler); },
   };

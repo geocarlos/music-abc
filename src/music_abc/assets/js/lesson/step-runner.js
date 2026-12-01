@@ -28,7 +28,7 @@ import { substituteTokens } from './lesson-model.js';
  * @param {'passed'|'helped'|null} [opts.done] the step is already recorded as done
  * @param {Record<string, Function>} opts.shortcuts the shell's shortcut table
  * @param {(stepId:string)=>void} [opts.onStatus] a step's status changed (the lesson view updates its badges)
- * @param {(key:string, value:string)=>void} [opts.setPersonalization] passed to widgets as `ctx.setPersonalization`
+ * @param {(key:string, value:string|number)=>void} [opts.setPersonalization] passed to widgets as `ctx.setPersonalization`
  * @returns {{focusTitle:()=>void, destroy:()=>void}}
  */
 export function createStepRunner(opts) {

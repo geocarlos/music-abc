@@ -166,3 +166,53 @@ test('suggested names are sanitised and numbered like the real workspace', async
   assert.equal((await api.tune_save(null, 'x', 'n'.repeat(201))).ok, false);
   assert.equal((await api.book_append('books/sample-book.abc', '  \n')).error, 'There is no tune to add.');
 });
+
+test('reset all clears every progress section; a module reset keeps other modules and the personal choices', async () => {
+  const api = createMockApi();
+  const seed = async () => {
+    for (const s of ['m1-l1-s1', 'm1-cp-s1', 'm2-l1-s1', 'm10-l1-s1']) await api.progress_update('record_step', { step: s, passed: true });
+    await api.progress_update('record_checkpoint', { id: 'm1-cp', score: 0.9, passed: true });
+    await api.progress_update('record_checkpoint', { id: 'm2-cp', score: 0.5, passed: false });
+    await api.progress_update('set_personalization', { style: 'folk', instrument: 40 });
+    await api.progress_update('record_ear', { kind: 'interval', asked: 4, correct: 3 });
+    await api.progress_update('set_capstone', { status: 'in_progress' });
+  };
+  await seed();
+  const mod = (await api.progress_reset('m1')).progress;
+  assert.deepEqual(Object.keys(mod.lessons).sort(), ['m10-l1', 'm2-l1'], 'm1 goes, m10 is not mistaken for m1');
+  assert.deepEqual(Object.keys(mod.checkpoints), ['m2-cp']);
+  assert.deepEqual([mod.personalization.style, mod.ear.interval.asked, mod.capstone.status], ['folk', 4, 'in_progress']);
+  const all = (await api.progress_reset('all')).progress;
+  assert.deepEqual([all.lessons, all.checkpoints, all.personalization, all.ear, all.capstone], [{}, {}, {}, {}, {}]);
+  assert.equal(all.schema_version, 1);
+  await seed();
+  assert.deepEqual(Object.keys((await api.progress_reset('m1-cp')).progress.checkpoints), ['m2-cp']);
+  assert.equal((await api.get_state()).progress.lessons['m1-cp'], undefined);
+});
+
+test('flags: readonly refuses every progress write, progressfail fails them, notice starts with a notice that dismisses', async () => {
+  const ro = createMockApi('?readonly=1');
+  assert.equal((await ro.get_state()).progress.read_only, true);
+  for (const res of [await ro.progress_update('record_step', { step: 'm1-l1-s1', passed: true }), await ro.progress_reset('all')]) {
+    assert.equal(res.ok, false);
+    assert.match(res.error, /newer version/);
+  }
+  assert.equal((await ro.progress_update('record_step', { step: 'bad', passed: true })).ok, false);
+  const fail = createMockApi('?progressfail=1');
+  assert.equal((await fail.progress_update('record_step', { step: 'm1-l1-s1', passed: true })).ok, false);
+  assert.deepEqual((await fail.get_state()).progress.lessons, {});
+
+  const n = createMockApi('?notice=1');
+  assert.ok((await n.get_state()).progress.notice);
+  assert.equal((await n.progress_dismiss_notice()).progress.notice, '');
+  assert.equal((await n.get_state()).progress.notice, '');
+});
+
+test('choose_workspace changes the folder shown in settings', async () => {
+  const api = createMockApi();
+  assert.equal((await api.get_state()).settings.workspace_dir, '');
+  const res = await api.choose_workspace();
+  assert.equal(res.ok, true);
+  assert.match(res.settings.workspace_dir, /Music ABC/);
+  assert.equal((await api.settings_update({ workspace_dir: 'C:/other' })).settings.workspace_dir, res.settings.workspace_dir);
+});
