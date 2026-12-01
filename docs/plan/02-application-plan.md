@@ -245,7 +245,7 @@ abc: |
   K:C
   C D E F | G A B |]
 defects:
-  - {id: bar2, label: "Bar 2 has 4 beats", check: {bar: {voice: 1, bar: 2, beats: 4}}}
+  - {id: bar2, label: "Bar 2 has 4 beats", check: {name: bar.duration, voice: "1", bar: 2, beats: 4}}
 solution: |
   X:1
   ...
