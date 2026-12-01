@@ -23,9 +23,9 @@
 //   data/prompt-checklist.yml        {items: [{id, label, regex?, hint?, weight?, ...}]}
 //   data/cheatsheets/<name>.md       Markdown, compiled to HTML
 //   data/ai-output-samples/<id>.abc  compiled to samples/<id>.json {id, abc}
-//   data/tunebooks/<name>.abc        copied
+//   data/tunebooks/<name>.abc        copied (without `%lint-expect:` directive lines)
 //
-// The lint stage (task 17) hooks in through `options.lint` (see `lintContent`).
+// The lint stage (task 17, `lint.mjs`) hooks in through `options.lint` (default `lintContent`).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +33,7 @@ import yaml from 'js-yaml';
 import MarkdownIt from 'markdown-it';
 import { validateCourse, validateProse, TOKENS } from '../../src/music_abc/assets/js/validators/spec.js';
 import { isModuleId, isLessonId, isCheckpointId } from '../../src/music_abc/assets/js/validators/progress-rules.js';
+import { lintLessons, LINT_EXPECT } from './lint.mjs';
 
 /** Version of the manifest layout. */
 export const SCHEMA = 1;
@@ -200,14 +201,14 @@ const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 // ---- lint hook --------------------------------------------------------------------------------------------
 
 /**
- * Lint stage placeholder (task 17 replaces the body). `compileContent` calls it once the spec validation is clean and
+ * The lint stage (task 17, `tools/lib/lint.mjs`). `compileContent` calls it once the spec validation is clean and
  * writes nothing when it returns an error.
- * @param {{course:object, lessons:Array<{file:string, meta:object, exercises:object[], blocks:object[]}>, files:Map<string,string>, instruments:object[]}} ctx
- *   `course`: the parsed `course.yml`; `lessons`: parsed lessons in course order, with their compiled `blocks`; `files`: every source file (LF text)
+ * @param {{course:object, lessons:Array<{file:string, meta:object, exercises:object[], blocks:object[], lines:Map<string,number>}>, files:Map<string,string>, instruments:object[]}} ctx
+ *   `course`: the parsed `course.yml`; `lessons`: parsed lessons in course order (a module's checkpoint last), with their compiled `blocks`; `files`: every source file (LF text)
  * @returns {Problem[]} problems with `severity` `error` or `warning`
  */
-export function lintContent(ctx) { // eslint-disable-line no-unused-vars
-  return [];
+export function lintContent(ctx) {
+  return lintLessons(ctx);
 }
 
 // ---- reading and writing ----------------------------------------------------------------------------------
@@ -421,6 +422,9 @@ function dataFiles(files, dir, ext, problems) {
   return out;
 }
 
+/** Drop the `%lint-expect:` lines (lint directives, see lint.mjs): they are not shipped to learners and do not change the content version. */
+const stripDirectives = (text) => text.split('\n').filter((l) => !LINT_EXPECT.test(l)).join('\n');
+
 // ---- lessons ----------------------------------------------------------------------------------------------
 
 const FRONT = /^---\n([\s\S]*?)\n---(?:\n|$)/;
@@ -467,7 +471,7 @@ function parseLesson(file, text, problems) {
       if (kind === 'exercise' || kind === 'abc') {
         flush();
         const line = bodyStart + t.map[0] + 1;
-        if (kind === 'abc') { blocks.push({ kind: 'example', abc: t.content }); continue; }
+        if (kind === 'abc') { blocks.push({ kind: 'example', abc: t.content, _line: line }); continue; }
         const y = parseYaml(t.content, file, line, problems);
         if (!y.ok) continue;
         if (!isObj(y.value)) { problems.push(problem('error', 'exercise', file, line, 'an exercise block must be a map of fields (type, id, prompt, ...)')); continue; }
@@ -541,8 +545,8 @@ export function compileContent(files, options) {
 
   const cheatsheets = []; const samples = []; const tunebooks = [];
   for (const [stem, text, rel] of dataFiles(files, 'cheatsheets', '.md', problems)) cheatsheets.push([stem, markdownToHtml(text, rel, problems)]);
-  for (const [stem, text] of dataFiles(files, 'ai-output-samples', '.abc', problems)) samples.push([stem, text]);
-  for (const [stem, text] of dataFiles(files, 'tunebooks', '.abc', problems)) tunebooks.push([`${stem}.abc`, text]);
+  for (const [stem, text] of dataFiles(files, 'ai-output-samples', '.abc', problems)) samples.push([stem, stripDirectives(text)]);
+  for (const [stem, text] of dataFiles(files, 'tunebooks', '.abc', problems)) tunebooks.push([`${stem}.abc`, stripDirectives(text)]);
 
   // module directories (matched by number) and lessons
   const moduleNumbers = new Map(course.modules.map((m) => [Number(m.id.slice(1)), m.id]));

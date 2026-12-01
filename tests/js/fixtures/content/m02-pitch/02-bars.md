@@ -15,6 +15,7 @@ A 4/4 bar holds four quarter notes. Use `<` freely in code like `a < b`.
 type: fix
 id: m2-l2-s1
 prompt: "Bar 2 is one beat short."
+expect: [BAR_LENGTH]
 abc: |
   X:1
   T:Short
