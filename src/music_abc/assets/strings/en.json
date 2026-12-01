@@ -17,5 +17,66 @@
   "prescan.missing_final_bar": "Line {line}: the last line does not end with a bar line. End the tune with |] or |.",
   "prescan.encoding_glitch": "Line {line}, column {col}: the text contains garbled characters. Re-type them or re-save the file as UTF-8.",
   "prescan.voice_not_declared": "Line {line}: voice {found} is used in the music but not declared in the header. Add a V:{found} line before K:.",
-  "prescan.perc_needs_k_clef": "Line {line}: drum voice {found} needs K:clef=perc inside the voice before its notes, or the drum map is ignored."
+  "prescan.perc_needs_k_clef": "Line {line}: drum voice {found} needs K:clef=perc inside the voice before its notes, or the drum map is ignored.",
+  "shell": {
+    "appName": "Music ABC",
+    "skip": "Skip to content",
+    "loading": "Loading...",
+    "ready": "Ready.",
+    "mockBanner": "Development mock: nothing is saved.",
+    "bridgeMissing": "Music ABC could not reach its backend. Open this page inside the app, or add ?mock=1 to the address for development.",
+    "startFailed": "The app could not start.",
+    "comingSoon": "This part is not built yet.",
+    "lessonPane": "Lesson",
+    "interactivePane": "Practice area",
+    "splitter": "Resize the lesson pane",
+    "settingsNotSaved": "Your settings could not be saved. They will apply until you close the app.",
+    "routeChanged": "{title}"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "course": "Course",
+    "sandbox": "Sandbox",
+    "books": "Tune Books",
+    "prompts": "Prompt Workshop",
+    "cheatsheet": "Cheat sheet",
+    "settings": "Settings"
+  },
+  "view": {
+    "home": {
+      "title": "Welcome to Music ABC",
+      "body": "Learn music theory by writing ABC notation. Your lessons will appear here."
+    },
+    "lesson": {
+      "title": "Lesson {id}",
+      "step": "Step {step}",
+      "body": "The lesson text will appear here.",
+      "practice": "The practice area will appear here."
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "body": "A free place to write and play your own tunes."
+    },
+    "books": {
+      "title": "Tune Books",
+      "body": "Organise your tunes into books."
+    },
+    "prompts": {
+      "title": "Prompt Workshop",
+      "body": "Practise writing prompts for an AI helper."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "theme": "Theme",
+    "themeAuto": "Follow system",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "scale": "Interface size",
+    "motion": "Reduced motion",
+    "motionAuto": "Follow system",
+    "motionOn": "On",
+    "motionOff": "Off",
+    "readOnly": "These settings were saved by a newer version of the app and cannot be changed here."
+  }
 }

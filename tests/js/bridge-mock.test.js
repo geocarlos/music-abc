@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createMockApi } from '../../src/music_abc/assets/js/bridge-mock.js';
+import { call } from '../../src/music_abc/assets/js/bridge.js';
+
+const methods = JSON.parse(fs.readFileSync(new URL('./fixtures/api-methods.json', import.meta.url), 'utf8'));
+
+test('the fixture is sorted and has no duplicates', () => {
+  assert.deepEqual(methods, [...new Set(methods)].sort());
+});
+
+test('mock method set equals the Python public method list', () => {
+  assert.deepEqual(Object.keys(createMockApi()).sort(), methods);
+});
+
+test('every method returns an ok-shaped result', async () => {
+  const samples = {
+    progress_update: ['record_step', { step: 'm1-l1-s1', passed: true }], progress_reset: ['all'],
+    tune_read: ['tunes/untitled.abc'], tune_save: [null, 'X:1\nK:C\nC\n', 'My tune'], tune_delete: ['tunes/untitled.abc'],
+    book_read: ['books/sample-book.abc'], book_save: ['books/sample-book.abc', 'X:1\nK:C\nC\n'],
+    book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'],
+    export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
+    log_client_error: ['lesson.load_failed'],
+  };
+  for (const m of methods) {
+    const api = createMockApi(); // fresh state per method
+    const res = await call(api, m, ...(samples[m] || []));
+    assert.equal(typeof res.ok, 'boolean', m);
+    assert.equal(res.ok, true, `${m}: ${res.error}`);
+  }
+});
+
+test('get_state has the documented shape', async () => {
+  const s = await createMockApi('?mock=1&theme=dark').get_state();
+  assert.equal(s.ok, true);
+  for (const k of ['version', 'settings', 'settings_read_only', 'progress', 'workspace', 'offline_sound', 'content_hash']) {
+    assert.ok(k in s, k);
+  }
+  assert.equal(s.settings.theme, 'dark');
+  assert.deepEqual(Object.keys(s.workspace).sort(), ['books', 'tunes']);
+  assert.ok('notice' in s.progress && 'read_only' in s.progress);
+});
+
+test('bad input returns {ok:false,error} and never throws', async () => {
+  const api = createMockApi();
+  for (const [m, args] of [['tune_read', ['books/x.abc']], ['tune_read', [5]], ['book_save', ['tunes/x.abc', 'a']],
+    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']]]) {
+    const res = await api[m](...args);
+    assert.equal(res.ok, false, m);
+    assert.equal(typeof res.error, 'string');
+  }
+});
+
+test('save, append and delete behave like the real workspace', async () => {
+  const api = createMockApi();
+  const { id } = await api.tune_save(null, 'X:1\nK:C\nC\n', 'Hello World');
+  assert.equal(id, 'tunes/Hello World.abc');
+  assert.equal((await api.tune_save(null, 'x', 'Hello World')).id, 'tunes/Hello World (2).abc');
+  const { id: book } = await api.book_create('Reels');
+  await api.book_append(book, 'T:A\nK:C\nC\n');
+  const second = await api.book_append(book, 'X:9\nT:B\nK:C\nD\n');
+  assert.equal(second.x, 2);
+  assert.match((await api.book_read(book)).text, /X:2\nT:B/);
+  await api.tune_delete(id);
+  assert.equal((await api.tune_read(id)).ok, false);
+});
+
+test('call() turns a throwing or malformed bridge into a failed result', async () => {
+  assert.equal((await call({ a() { throw new Error('x'); } }, 'a')).ok, false);
+  assert.equal((await call({ a: async () => 5 }, 'a')).ok, false);
+});

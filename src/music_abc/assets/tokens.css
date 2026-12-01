@@ -1,0 +1,70 @@
+/* Design tokens. Light is the default; dark applies with data-theme="dark", or with data-theme="auto"
+ * when the system prefers dark. Text pairs are >= 4.5:1 and UI/focus colours >= 3:1 against --bg and
+ * --surface (checked by tests/js/tokens.test.js). The dark block appears twice and the test keeps the
+ * two copies identical. */
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f3f5f8;
+  --surface-2: #e6eaf0;
+  --text: #1b1f24;
+  --text-muted: #4a5260;
+  --accent: #1f5fbf;
+  --on-accent: #ffffff;
+  --border-ui: #7d8696;
+  --border-soft: #cfd5df;
+  --focus: #1f5fbf;
+  --danger: #b3261e;
+  --success: #1b6e3a;
+  --warning: #8a5a00;
+  --paper: #ffffff;
+  --ink: #111111;
+
+  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", monospace;
+  --radius: 6px;
+  --gap: 12px;
+  --target: 32px;
+  --ui-scale: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --bg: #14171c;
+    --surface: #1c2027;
+    --surface-2: #272d37;
+    --text: #e8ebf0;
+    --text-muted: #aab2c0;
+    --accent: #7fb0ff;
+    --on-accent: #0b1220;
+    --border-ui: #6b7587;
+    --border-soft: #353c48;
+    --focus: #7fb0ff;
+    --danger: #ff8a80;
+    --success: #6fd08c;
+    --warning: #f0b955;
+    --paper: #1c2027;
+    --ink: #e8ebf0;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14171c;
+  --surface: #1c2027;
+  --surface-2: #272d37;
+  --text: #e8ebf0;
+  --text-muted: #aab2c0;
+  --accent: #7fb0ff;
+  --on-accent: #0b1220;
+  --border-ui: #6b7587;
+  --border-soft: #353c48;
+  --focus: #7fb0ff;
+  --danger: #ff8a80;
+  --success: #6fd08c;
+  --warning: #f0b955;
+  --paper: #1c2027;
+  --ink: #e8ebf0;
+}

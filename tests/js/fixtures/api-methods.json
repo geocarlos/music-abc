@@ -1,0 +1,21 @@
+[
+  "book_append",
+  "book_create",
+  "book_list",
+  "book_read",
+  "book_save",
+  "choose_workspace",
+  "export_dialog",
+  "get_state",
+  "import_dialog",
+  "log_client_error",
+  "progress_dismiss_notice",
+  "progress_reset",
+  "progress_update",
+  "reveal",
+  "settings_update",
+  "tune_delete",
+  "tune_read",
+  "tune_save",
+  "workspace_list"
+]

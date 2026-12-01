@@ -17,13 +17,9 @@ from music_abc.workspace import Workspace
 TUNE = "X:1\nT:Test\nM:4/4\nL:1/4\nK:C\nCDEF|\n"
 CAFE = "X:1\nT:Caf\u00e9\nK:C\nC|\n"
 
-DOCUMENTED = {
-    "get_state", "progress_update", "progress_reset", "progress_dismiss_notice",
-    "workspace_list", "tune_read", "tune_save", "tune_delete",
-    "book_list", "book_read", "book_save", "book_append", "book_create",
-    "import_dialog", "export_dialog", "settings_update", "choose_workspace", "reveal",
-    "log_client_error",
-}
+# The bridge contract shared with the JS mock (tests/js/bridge-mock.test.js reads the same file).
+FIXTURE = Path(__file__).parent / "js" / "fixtures" / "api-methods.json"
+DOCUMENTED = set(json.loads(FIXTURE.read_text(encoding="utf-8")))
 
 
 class Fake:
