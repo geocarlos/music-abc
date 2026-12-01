@@ -25,6 +25,7 @@ import { registerConstructs } from './constructs.js';
 import { registerLyrics } from './lyrics.js';
 import { registerPlayback } from './playback.js';
 import { registerStructure } from './structure.js';
+import { registerBook } from './book.js';
 
 const TYPES = new Set(['string', 'int', 'number', 'bool', 'ratio', 'fraction', 'string[]']);
 const TUNE_ARG = Object.freeze({ type: 'int', min: 0, doc: '0-based index of the tune to check; default: every tune of the file.' });
@@ -195,3 +196,4 @@ registerConstructs(register);
 registerLyrics(register);
 registerPlayback(register);
 registerStructure(register);
+registerBook(register);

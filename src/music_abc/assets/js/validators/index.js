@@ -29,7 +29,7 @@ export function createEngine(abcjs, opts = {}) {
   /**
    * Analyse a text: pre-scan plus note model. The result is the context checks run against.
    * @param {string} text ABC text (one tune or a whole file)
-   * @returns {{text:string, prescan:object, model:object, tunes:object[], tune:null, scoped:boolean, settings:object, strings:(object|null)}}
+   * @returns {{text:string, prescan:object, model:object, tunes:object[], tune:null, scoped:boolean, settings:object, strings:(object|null), abcjs:object}}
    */
   function analyze(text) {
     let model;
@@ -39,7 +39,7 @@ export function createEngine(abcjs, opts = {}) {
       // the engine never throws: an input the model cannot digest is a file without tunes
       model = { text: String(text ?? ''), prescan: { tunes: [], issues: [] }, fileHeader: {}, tunes: [], error: String(err && err.message ? err.message : err) };
     }
-    return { text: model.text, prescan: model.prescan, model, tunes: model.tunes, tune: null, scoped: false, settings: opts.settings || {}, strings };
+    return { text: model.text, prescan: model.prescan, model, tunes: model.tunes, tune: null, scoped: false, settings: opts.settings || {}, strings, abcjs };
   }
 
   const ctxOf = (x) => (typeof x === 'string' ? analyze(x) : x);
