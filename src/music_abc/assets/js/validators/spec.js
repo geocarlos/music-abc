@@ -487,6 +487,7 @@ const RULES = {
     if (!Array.isArray(s.categories)) return;
     const seen = new Set();
     for (const c of s.categories) for (const it of isObj(c) && Array.isArray(c.items) ? c.items : []) { if (seen.has(it)) env.r.err('categories', 'duplicate', `item ${show(it)} appears in more than one place`); seen.add(it); }
+    for (const d of Array.isArray(s.distractors) ? s.distractors : []) if (seen.has(d)) env.r.err('distractors', 'duplicate', `distractor ${show(d)} is also a category item, so the step could not be solved`);
   },
   orderRefs(s, env) {
     const { err } = env.r;

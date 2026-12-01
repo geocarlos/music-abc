@@ -15,6 +15,7 @@ import { getType } from '../exercises/types/index.js';
 import { advanceCheckpointRun, buildCourse, furthestStep, lockReason, nextAfter, overlayResults } from '../shell/home-model.js';
 import { clearSessions, sessionFor } from './sessions.js';
 import { createStepRunner } from './step-runner.js';
+import '../exercises/types/builtin.js'; // registers the built-in exercise widgets
 import { buildSteps, clampStep, findLesson, substituteTokens, tokenValues } from './lesson-model.js';
 
 export { clearSessions };

@@ -256,6 +256,8 @@ test('type rules: qc, fill, order, match, rhythm, ear, build, book details', () 
   const cat = (id, items) => ({ id, label: id, items });
   assert.deepEqual(codes({ ...without(VALID.match, 'pairs'), categories: [cat('x', ['1']), cat('y', ['2'])] }), []);
   assert.ok(codes({ ...without(VALID.match, 'pairs'), categories: [cat('x', ['1']), cat('y', ['1'])] }).includes('duplicate'));
+  assert.ok(codes({ ...without(VALID.match, 'pairs'), categories: [cat('x', ['1']), cat('y', ['2'])], distractors: ['1'] }).includes('duplicate'), 'a distractor equal to a category item');
+  assert.deepEqual(codes({ ...without(VALID.match, 'pairs'), categories: [cat('x', ['1']), cat('y', ['2'])], distractors: ['3'] }), []);
   // rhythm, ear, build, staff, book, prompt, write
   assert.ok(codes({ ...VALID.rhythm, abc: ABC }).includes('conflict'));
   assert.ok(codes(without(VALID.rhythm, 'pattern')).includes('missing_field'));
