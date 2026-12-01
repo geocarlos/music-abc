@@ -31,26 +31,28 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
+**Status legend** (updated 2026-12-01): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+
 | # | Task | Depends on | Area |
 |---|---|---|---|
-| 1 | RepoScaffoldingAndCi | none | tooling |
-| 2 | VendoredAbcjsAndInstruments | 1 | tooling |
-| 3 | PythonPathsSettingsFileio | 1 | backend |
-| 4 | PythonSoundbankAndServer | 2, 3 | backend |
-| 5 | PythonWorkspaceStore | 3 | backend |
-| 6 | PythonProgressStore | 3 | backend |
-| 7 | PythonApiBridge | 3, 5, 6 | backend |
-| 8 | PythonAppWindowAndLauncher | 4, 7 | backend |
-| 9 | FractionAndPrescan | 2 | validators |
-| 10 | NoteModelAndAbcEngine | 9 | validators |
-| 11 | CompareAndCoreChecks | 10 | validators |
-| 12 | ExtendedChecks | 11 | validators |
+| 1 | RepoScaffoldingAndCi ✅ | none | tooling |
+| 2 | VendoredAbcjsAndInstruments ✅ | 1 | tooling |
+| 3 | PythonPathsSettingsFileio ✅ | 1 | backend |
+| 4 | PythonSoundbankAndServer ✅ | 2, 3 | backend |
+| 5 | PythonWorkspaceStore ✅ | 3 | backend |
+| 6 | PythonProgressStore ✅ | 3 | backend |
+| 7 | PythonApiBridge ✅ | 3, 5, 6 | backend |
+| 8 | PythonAppWindowAndLauncher ☑️ | 4, 7 | backend |
+| 9 | FractionAndPrescan ✅ | 2 | validators |
+| 10 | NoteModelAndAbcEngine ✅ | 9 | validators |
+| 11 | CompareAndCoreChecks ✅ | 10 | validators |
+| 12 | ExtendedChecks ✅ | 11 | validators |
 | 13 | BookOperationsAndBookChecks | 11 | validators |
 | 14 | RubricFeedbackAndMessages | 11 | validators |
 | 15 | ProgressRulesAndSpec | 12, 13, 14 | validators |
 | 16 | ContentCompiler | 15 | content pipeline |
 | 17 | ContentLint | 16 | content pipeline |
-| 18 | FrontendShellFoundation | 4, 7 | frontend |
+| 18 | FrontendShellFoundation ☑️ | 4, 7 | frontend |
 | 19 | EditorAndNotationFactories | 10, 18 | frontend |
 | 20 | PlayerFactoryAudioManagerSnippet | 18, 10 | frontend |
 | 21 | WorkbenchComponent | 19, 20 | frontend |
@@ -83,7 +85,7 @@ Tasks 3 to 8 (backend), 9 to 17 (validators and pipeline) and 18 to 21 (frontend
 
 ---
 
-## 1. RepoScaffoldingAndCi
+## 1. RepoScaffoldingAndCi ✅
 Set up dependencies, tooling scripts, directory skeleton and the CI workflow so every later PR is gated.
 
 Make the repo build and test from day one: Python dependencies via uv, `package.json` with the three scripts, placeholder tests that pass, and one GitHub Actions job.
@@ -107,7 +109,7 @@ Make the repo build and test from day one: Python dependencies via uv, `package.
   - `pywebview` and `pyinstaller` appear in `uv.lock`; `node_modules` is not tracked.
 - **Review focus**: lock files committed and consistent; glob quoting in `npm test` works on Windows; CI has no network use beyond installs; scripts named exactly as the app plan requires.
 
-## 2. VendoredAbcjsAndInstruments
+## 2. VendoredAbcjsAndInstruments ✅
 Vendor abcjs 6.7.2, record its hash, add the Node abcjs loader and the shared instrument list.
 
 Everything that parses or plays ABC depends on one pinned abcjs and on one instrument list shared by Python, Node and the UI.
@@ -128,7 +130,7 @@ Everything that parses or plays ABC depends on one pinned abcjs and on one instr
   - `npm test` green.
 - **Review focus**: abcjs file byte-identical to wildcat's; loader has no network access; list equals content plan 7.3.
 
-## 3. PythonPathsSettingsFileio
+## 3. PythonPathsSettingsFileio ✅
 Port paths, settings and atomic ABC file IO from wildcat with the new names and fields.
 
 - **Depends on**: 1
@@ -145,7 +147,7 @@ Port paths, settings and atomic ABC file IO from wildcat with the new names and 
   - No import of `webview` anywhere; no wildcat names (`wildcat`, `WC`) left (`grep` in review).
 - **Review focus**: diff against wildcat only where listed; path functions OS-neutral except known-folder lookup; no network paths accepted for the sound bank.
 
-## 4. PythonSoundbankAndServer
+## 4. PythonSoundbankAndServer ✅
 Port the sound-bank mapping and the hardened loopback server (no online fallback).
 
 - **Depends on**: 2, 3
@@ -162,7 +164,7 @@ Port the sound-bank mapping and the hardened loopback server (no online fallback
   - Python suite green.
 - **Review focus**: security controls identical or stricter than wildcat; no new dependencies.
 
-## 5. PythonWorkspaceStore
+## 5. PythonWorkspaceStore ✅
 Learner tunes and tune books as confined, safely named `.abc` files.
 
 - **Depends on**: 3
@@ -177,7 +179,7 @@ Learner tunes and tune books as confined, safely named `.abc` files.
   - Python suite green.
 - **Review focus**: no API accepts a raw path; atomic writes through `fileio`; trash collision handling.
 
-## 6. PythonProgressStore
+## 6. PythonProgressStore ✅
 Versioned, corruption-tolerant progress persistence.
 
 - **Depends on**: 3
@@ -192,7 +194,7 @@ Versioned, corruption-tolerant progress persistence.
   - Python suite green.
 - **Review focus**: no data loss paths; `notice` surfaced rather than silent discard.
 
-## 7. PythonApiBridge
+## 7. PythonApiBridge ✅
 The `Api` class exposed to JS, free of any `webview` import.
 
 - **Depends on**: 3, 5, 6
@@ -207,7 +209,7 @@ The `Api` class exposed to JS, free of any `webview` import.
   - Python suite green.
 - **Review focus**: the public surface equals the plan; error shape consistent; no Python-to-JS channel needed (no drop handler).
 
-## 8. PythonAppWindowAndLauncher
+## 8. PythonAppWindowAndLauncher ☑️
 Window lifecycle, navigation guard, single-instance mutex, entry point and launcher.
 
 - **Depends on**: 4, 7
@@ -226,7 +228,7 @@ Window lifecycle, navigation guard, single-instance mutex, entry point and launc
   - `grep -n "drop" P/app.py` finds no file-drop code.
 - **Review focus**: lazy import of `.app`; guard blocks external URLs; mutex not a lock file; flush on close.
 
-## 9. FractionAndPrescan
+## 9. FractionAndPrescan ✅
 Exact rational arithmetic and the line-based ABC pre-scan.
 
 - **Depends on**: 2
@@ -244,7 +246,7 @@ Exact rational arithmetic and the line-based ABC pre-scan.
   - `npm test` green.
 - **Review focus**: false positives on valid ABC (run against the 15 content-plan snippets: zero issues); message keys all exist in `en.json`.
 
-## 10. NoteModelAndAbcEngine
+## 10. NoteModelAndAbcEngine ✅
 Normalized note model from abcjs plus the injectable engine accessor.
 
 - **Depends on**: 9
@@ -261,7 +263,7 @@ Normalized note model from abcjs plus the injectable engine accessor.
   - `npm test` green.
 - **Review focus**: no DOM or global use; fractions never floats in comparisons; golden JSON readable.
 
-## 11. CompareAndCoreChecks
+## 11. CompareAndCoreChecks ✅
 Model comparison and the first half of the check registry.
 
 - **Depends on**: 10
@@ -280,7 +282,7 @@ Model comparison and the first half of the check registry.
   - `npm test` green.
 - **Review focus**: registry is the single vocabulary source; messages keyed in `en.json`; no content-specific logic in code.
 
-## 12. ExtendedChecks
+## 12. ExtendedChecks ✅
 Harmony, constructs, lyrics, playback and structure checks.
 
 - **Depends on**: 11
@@ -384,7 +386,7 @@ Generalize `docs/plan/tools/check-abc-snippets.js` into the full content lint an
   - CI uploads `content-lint-report.json`.
 - **Review focus**: lint and runtime share validators; each failure message names file, block and line; no false positives on the 15 plan snippets.
 
-## 18. FrontendShellFoundation
+## 18. FrontendShellFoundation ☑️
 HTML shell, design tokens, core modules, bridge with mock, router and a navigable empty shell.
 
 - **Depends on**: 4, 7
