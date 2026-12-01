@@ -1,14 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto" data-motion="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Music ABC</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/shell/app.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Music ABC</h1>
-    <p>The app shell is loading. This placeholder page is replaced by the real interface.</p>
-  </main>
+  <a class="skip-link" id="skip-link" href="#main" data-i18n="shell.skip"></a>
+
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+      <symbol id="i-sandbox" viewBox="0 0 24 24"><path d="M4 20l1-5 11-11 4 4L9 19z"/><path d="M14 6l4 4"/></symbol>
+      <symbol id="i-books" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3 15-3.8 1z"/></symbol>
+      <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header id="topbar">
+      <span class="brand" data-i18n="shell.appName"></span>
+      <nav id="nav" data-i18n-label="nav.label"></nav>
+    </header>
+
+    <div id="panes" data-layout="single">
+      <aside id="lesson-pane" data-i18n-label="shell.lessonPane"></aside>
+      <div id="splitter" role="separator" aria-orientation="vertical" tabindex="0"
+           data-i18n-label="shell.splitter" aria-valuemin="200" aria-valuemax="2000" aria-valuenow="440"></div>
+      <main id="main" data-i18n-label="shell.interactivePane"></main>
+    </div>
+
+    <footer id="statusbar"><span id="status-text"></span></footer>
+  </div>
+
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
