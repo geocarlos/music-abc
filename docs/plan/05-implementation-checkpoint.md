@@ -13,22 +13,23 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 5 PythonWorkspaceStore | merged | #6 |
 | 6 PythonProgressStore | merged | #7 |
 | 7 PythonApiBridge | merged | #8 |
-| 8 PythonAppWindowAndLauncher | reviewed, CI green, **awaiting merge** | #10 |
-| 9 FractionAndPrescan | reviewed, CI green, **awaiting merge** | #11 |
-| 10 NoteModelAndAbcEngine | reviewed, **stacked on #11** | #13 |
-| 11 CompareAndCoreChecks | reviewed, **stacked on #13** | #14 |
-| 18 FrontendShellFoundation | reviewed, **stacked on #10** | #12 |
-| 12 ExtendedChecks | reviewed, **stacked on #14** | #16 |
+| 8 PythonAppWindowAndLauncher | merged | #10 |
+| 9 FractionAndPrescan | merged | #11 |
+| 10 NoteModelAndAbcEngine | merged | #13 |
+| 11 CompareAndCoreChecks | merged | #14 |
+| 18 FrontendShellFoundation | merged | #12 |
+| 12 ExtendedChecks | merged | #16 |
 | 13 to 17, 19 to 45 | not started | |
 
-`main` at `77a8694`. The session's `gh pr merge` was denied by the Claude Code auto-mode classifier, so reviewed PRs pile up as a stack. CI runs only on PRs that target `main`, so a stacked PR gets CI after its base merges and GitHub retargets it.
 
 ## 2. Resume here
 
-1. **Merge in order**: #10, #11, then #12 (retargets to `main` after #10), #13 (after #11), #14 (after #13), #16 (after #14). Use `gh pr merge <n> --merge --delete-branch`, and wait for green CI on each retargeted PR before merging it.
-   - Expected conflict: #12 (task 18) and #11 (task 9) both **create** `src/music_abc/assets/strings/en.json`. Union the keys: `shell.*`, `nav.*`, `view.*` and `settings.*` come from task 18; `prescan.*`, `check.*` and `compare.*` come from tasks 9 and 11.
-2. Next tasks: 13 and 14 (each needs 11), then 15 (needs 12, 13 and 14); 19 and 20 need 10 and 18. Prefer merging the stack before adding more to it.
-3. Worktrees: the validators chain lives in `C:\Users\geocarlos\workspace\music-abc-validators`, currently on `feat/validators-extended-checks`. The main checkout holds the backend and frontend chain. Run `git worktree remove ../music-abc-validators` once its branches are merged.
+1. All session-2 PRs are merged. On `main` the suites pass with Python 212 tests and `npm test` 306. There are no extra worktrees.
+2. Next tasks: 13 and 14 (each needs 11), then 15 (needs 12, 13 and 14), plus 19 and 20 (they need 10 and 18). These can run as two parallel chains in a sibling worktree: validators 13 to 17 and frontend 19 to 21.
+3. **Manual checks no human has done yet** (the user was given these steps):
+   - Task 8 needs the real window opened. Until task 16 builds the content, a temporary `src/music_abc/assets/content/manifest.json` containing `{}` is needed to launch it; delete it afterwards. Check that the window shows the shell, that a second launch shows "already running", and that closing exits cleanly.
+   - Task 18 needs these checked in that window: the theme switch from Settings, Back and Forward, splitter drag and arrow keys on a lesson route, stacking below 900 px, and Ctrl +/−/0 zoom persisting across a restart.
+   - If the user reports a problem with any of these, fix it before task 19 builds on the shell.
 
 ## 3. Facts later tasks must know (from reviews)
 
@@ -76,7 +77,11 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 - **Parallel chains**: the Agent tool's `isolation: "worktree"` fails in this repo (`c:` vs `C:` drive-case mismatch) and leaves a locked worktree under `.claude/worktrees` (remove it with `git worktree remove --force --force` and delete its branch). Use a manual sibling worktree instead: `git worktree add -b <branch> ../music-abc-validators main`, `npm ci` there, and tell the agent to `cd` into it in every command.
 - **Loop that worked**: implementer commits ONE commit with the task subject and amends on fix rounds; reviewer is read-only and runs all four commands itself; after a fix round either the same reviewer re-checks (via SendMessage) or, for trivial fixes, the orchestrator re-runs the tests. PR body: What / Commands run / Review / Follow-ups (+ CI run link for task 1). Then `gh pr checks --watch`, `gh pr merge <n> --merge --delete-branch`.
 - Reviewers found real bugs in 4 of 7 tasks (mostly data-loss and validation edge cases): keep asking them to try adversarial inputs with scratch scripts.
-- Session 2: the auto-mode classifier blocked `gh pr merge`. Ask the user to merge, or to add an allow rule.
+- Session 2: the auto-mode classifier blocked `gh pr merge` until the user explicitly asked for the merges.
+- Stacked PRs: `gh pr merge --delete-branch` on a base branch **closes** the stacked PR instead of retargeting it. Before merging a base, run `gh pr edit <child> --base main`. If a PR was already closed, restore the branch with `git push origin <sha>:refs/heads/<branch>`, run `gh pr reopen`, then retarget. After the base merges, rebase the child onto `origin/main` with `git rebase --skip` for already-merged commits, then force-push with lease (a retarget alone does not trigger CI).
+- `gh pr merge --delete-branch` also removes a worktree that has the merged branch checked out.
+- Tests that rewrite line endings must normalise fixtures first: autocrlf checks fixtures out as CRLF on Windows.
+- `en.json` mixes flat dotted keys (validators) and nested objects (shell); `core/i18n.js` `t()` resolves both.
 - PR bodies must not contain the "Generated with" line either, even when a system attribution reminder asks for it: the hook blocks it.
 - Re-reviews after fixes caught regressions twice (task 10's tie carry, task 11's no-music gate), so keep re-reviewing.
 - Branch names: use the task's **Branch** field exactly (task 5's is `feat/python-workspace`).
