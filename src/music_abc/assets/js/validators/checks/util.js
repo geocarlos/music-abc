@@ -153,23 +153,7 @@ export function pitchName(p, o = {}) {
   return `${pre}${p.letter}${','.repeat(4 - p.octave)}`;
 }
 
-// ---- scales ---------------------------------------------------------------------------------------------
-
-/** Semitone patterns above the tonic of the scales the checks know about. */
-export const SCALES = Object.freeze({
-  major: [0, 2, 4, 5, 7, 9, 11],
-  minor: [0, 2, 3, 5, 7, 8, 10],
-  harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
-  melodicMinor: [0, 2, 3, 5, 7, 9, 11],
-});
-
-/**
- * Pitch-class set of a scale.
- * @param {number} tonic 0..11
- * @param {keyof SCALES} name
- * @returns {Set<number>}
- */
-export function scalePcs(tonic, name) { return new Set(SCALES[name].map((i) => (tonic + i) % 12)); }
+// ---- keys -----------------------------------------------------------------------------------------------
 
 /**
  * Pitch class of a model key's tonic (`F#` gives 6).
@@ -260,4 +244,21 @@ export function scopeText(model, tuneIndex, voiceId) {
   if (tune && voiceId && voicesWithMusic(tune).length > 1) s += ` of voice ${voiceId}`;
   if (model && model.tunes.length > 1 && tune) s += ` in tune ${tune.x ?? tune.index + 1}`;
   return s;
+}
+
+/**
+ * Voices of a tune that a check looks at: the one named by `id`, else every melodic voice (`which: 'all'`) or the
+ * first one (`which: 'first'`). A named voice that has no music gives a `check.voice_missing` problem.
+ * @param {object} tune model tune
+ * @param {string|undefined} id voice id given to the check
+ * @param {'all'|'first'} which
+ * @returns {{voices:object[], problems:object[]}}
+ */
+export function selectVoices(tune, id, which) {
+  const melodic = voicesWithMusic(tune).filter((v) => !v.percussion);
+  if (id !== undefined) {
+    const v = tune.voices.find((x) => x.id === id && x.bars.length);
+    return v ? { voices: [v], problems: [] } : { voices: [], problems: [issue('check.voice_missing', { voice: id }, { tune: tune.index, line: tune.startLine })] };
+  }
+  return { voices: which === 'first' ? melodic.slice(0, 1) : melodic, problems: [] };
 }

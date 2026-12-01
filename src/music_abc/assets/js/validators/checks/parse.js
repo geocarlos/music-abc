@@ -7,7 +7,8 @@ import { issue, plural } from './util.js';
 const RANK = { info: 0, warn: 1, error: 2 };
 
 // Pre-scan issues of the tunes in scope (all issues when the check is not scoped to one tune), as check issues.
-function prescanIssues(ctx, keep) {
+/** Pre-scan issues of the tunes in scope as check issues (shared with the constructs checks). */
+export function prescanIssues(ctx, keep) {
   const tunes = ctx.model.tunes;
   const out = [];
   for (const pi of ctx.prescan.issues) {
@@ -32,13 +33,19 @@ export function registerParse(register) {
   register('parse.noWarnings', {}, (ctx) => {
     const out = [];
     for (const t of ctx.tunes) {
-      for (const w of t.warnings) out.push(issue('check.parse.noWarnings.warning', { message: String(w.message).replace(/[.\s]+$/, '') }, { tune: t.index, line: w.line, col: w.col }));
+      for (const w of t.warnings) {
+        // warnings the model itself raised (not abcjs) get plain wording of their own
+        const own = { MODEL_TEMPO_INVALID: 'tempo', MODEL_INPUT_TOO_LARGE: 'too_large' };
+        const loc = { tune: t.index, line: w.line, col: w.col };
+        if (typeof w.code === 'string' && w.code.startsWith('MODEL_')) out.push(issue(`check.parse.noWarnings.${own[w.code] || 'model'}`, {}, loc));
+        else out.push(issue('check.parse.noWarnings.warning', { message: String(w.message).replace(/[.\s]+$/, '') }, loc));
+      }
     }
     return out;
   }, {
     requiresMusic: false,
     summary: 'abcjs reads every tune without warnings.',
-    messages: ['check.parse.noWarnings.warning'],
+    messages: ['check.parse.noWarnings.warning', 'check.parse.noWarnings.tempo', 'check.parse.noWarnings.too_large', 'check.parse.noWarnings.model'],
   });
 
   register('parse.noPrescanErrors', {

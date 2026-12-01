@@ -32,7 +32,13 @@ export function createEngine(abcjs, opts = {}) {
    * @returns {{text:string, prescan:object, model:object, tunes:object[], tune:null, scoped:boolean, settings:object, strings:(object|null)}}
    */
   function analyze(text) {
-    const model = buildModel(text, { abcjs });
+    let model;
+    try {
+      model = buildModel(text, { abcjs });
+    } catch (err) {
+      // the engine never throws: an input the model cannot digest is a file without tunes
+      model = { text: String(text ?? ''), prescan: { tunes: [], issues: [] }, fileHeader: {}, tunes: [], error: String(err && err.message ? err.message : err) };
+    }
     return { text: model.text, prescan: model.prescan, model, tunes: model.tunes, tune: null, scoped: false, settings: opts.settings || {}, strings };
   }
 

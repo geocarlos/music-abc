@@ -20,6 +20,11 @@ import { registerParse } from './parse.js';
 import { registerHeader } from './header.js';
 import { registerBars } from './bars.js';
 import { registerNotes } from './notes.js';
+import { registerHarmony } from './harmony.js';
+import { registerConstructs } from './constructs.js';
+import { registerLyrics } from './lyrics.js';
+import { registerPlayback } from './playback.js';
+import { registerStructure } from './structure.js';
 
 const TYPES = new Set(['string', 'int', 'number', 'bool', 'ratio', 'fraction', 'string[]']);
 const TUNE_ARG = Object.freeze({ type: 'int', min: 0, doc: '0-based index of the tune to check; default: every tune of the file.' });
@@ -40,7 +45,7 @@ const registry = new Map();
  * @throws {Error} on a duplicate name or a malformed schema (programmer errors)
  */
 export function register(name, argSchema, fn, meta = {}) {
-  if (!/^[a-z]+\.[A-Za-z]+$/.test(name)) throw new Error(`bad check name: ${name}`);
+  if (!/^[a-z]+(\.[A-Za-z]+)+$/.test(name)) throw new Error(`bad check name: ${name}`);
   if (registry.has(name)) throw new Error(`duplicate check: ${name}`);
   for (const [k, s] of Object.entries(argSchema)) {
     if (!TYPES.has(s.type)) throw new Error(`check ${name}: argument ${k} has unknown type ${s.type}`);
@@ -149,6 +154,8 @@ export function runCheck(ctx, spec) {
   const { name, ...args } = spec || {};
   const c = registry.get(name);
   if (!c) return finish(ctx, String(name), [issue('check.unknown', { name })]);
+  // the model could not be built: no check can say anything about the text, not even a file-level one
+  if (ctx.model && ctx.model.error) return finish(ctx, name, [issue('check.crashed', { name, problem: ctx.model.error })]);
   const bad = validateArgs(name, args);
   if (bad.length) return finish(ctx, name, bad.map((b) => issue('check.bad_args', { name, arg: b.arg, problem: b.problem })));
   let tunes = ctx.model.tunes;
@@ -183,3 +190,8 @@ registerParse(register);
 registerHeader(register);
 registerBars(register);
 registerNotes(register);
+registerHarmony(register);
+registerConstructs(register);
+registerLyrics(register);
+registerPlayback(register);
+registerStructure(register);
