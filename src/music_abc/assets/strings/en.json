@@ -261,5 +261,8 @@
   "check.book.tunesDiffer.few": "The book has {found} {unit}; at least two are needed to compare them.",
   "check.book.tunesDiffer.same": "The tunes differ in {found} of {fields}{which}; at least {expected} must differ. Change the key, meter, tempo or mood of a tune.",
   "check.source.hasComment.none": "No comment block{scope} starting with “% {prefix}” found. Write it as comment lines, one % at the start of each line.",
-  "check.source.hasComment.few": "The comment block starting with “% {prefix}” has {found} {unit}; expected at least {expected}. Keep the lines together, without a blank line between them."
+  "check.source.hasComment.few": "The comment block starting with “% {prefix}” has {found} {unit}; expected at least {expected}. Keep the lines together, without a blank line between them.",
+  "player.noBank": "Sound is turned off because the offline sound bank was not found. You can still read and edit the music.",
+  "player.loadFailed": "The sound could not be loaded ({detail}). Try again.",
+  "player.tuneUnavailable": "Playback is not available for this tune: {detail}"
 }
