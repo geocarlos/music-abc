@@ -1,0 +1,18 @@
+X:1
+T:Groove
+M:4/4
+L:1/8
+Q:1/4=100
+%%MIDI drummap C 36
+%%MIDI drummap c 38
+%%MIDI drummap ^g 42
+%%score 1 2
+V:1 clef=treble name="Keys"
+V:2 clef=perc name="Drums"
+K:C
+V:1
+%%MIDI program 0
+"C"c2 e2 g2 e2 | "G"B2 d2 g2 d2 |]
+V:2
+%%MIDI channel 10
+[C^g] ^g [c^g] ^g [C^g] ^g [c^g] ^g | [C^g] ^g [c^g] ^g [C^g] ^g [c^g] ^g |]

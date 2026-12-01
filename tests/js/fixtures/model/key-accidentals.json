@@ -1,0 +1,162 @@
+{
+  "fileHeader": {},
+  "tunes": [
+    {
+      "index": 0,
+      "x": "1",
+      "startLine": 1,
+      "endLine": 6,
+      "header": {"X": "1", "T": ["Accidentals"], "M": "4/4", "L": "1/4", "K": "C"},
+      "fields": [
+        {"key": "X", "value": "1", "line": 1},
+        {"key": "T", "value": "Accidentals", "line": 2},
+        {"key": "M", "value": "4/4", "line": 3},
+        {"key": "L", "value": "1/4", "line": 4},
+        {"key": "K", "value": "C", "line": 5}
+      ],
+      "meter": {"num": 4, "den": 4, "text": "4/4", "beatLength": "1/4"},
+      "meterKind": "specified",
+      "unitLength": "1/4",
+      "key": {"tonic": "C", "mode": "major", "none": false, "accidentals": []},
+      "tempo": null,
+      "voices": [
+        {
+          "id": "",
+          "name": null,
+          "shortName": null,
+          "clef": "treble",
+          "percussion": false,
+          "program": null,
+          "programSource": null,
+          "channel": null,
+          "drummap": {},
+          "trackIndex": 0,
+          "bars": [
+            {
+              "index": 0,
+              "number": 1,
+              "startChar": 34,
+              "endChar": 42,
+              "line": 6,
+              "duration": "1",
+              "beats": "4",
+              "kind": "normal",
+              "key": {"tonic": "C", "mode": "major", "none": false, "accidentals": []},
+              "meter": {"num": 4, "den": 4, "text": "4/4", "beatLength": "1/4"},
+              "repeatStart": false,
+              "repeatEnd": false,
+              "ending": null,
+              "closing": "bar_thin",
+              "events": [
+                {
+                  "type": "note",
+                  "onset": "0",
+                  "dur": "1/4",
+                  "pitches": [{"midi": 64, "letter": "E", "octave": 4, "acc": 0, "pc": 4, "tieNext": false, "tiePrev": false, "explicitAcc": false}],
+                  "chordSymbols": [],
+                  "annotations": [],
+                  "decorations": [],
+                  "slurStart": 0,
+                  "slurEnd": 0,
+                  "lyrics": [],
+                  "line": 6,
+                  "col": 1,
+                  "srcStart": 34,
+                  "srcEnd": 35
+                },
+                {
+                  "type": "note",
+                  "onset": "1/4",
+                  "dur": "1/4",
+                  "pitches": [{"midi": 66, "letter": "F", "octave": 4, "acc": 1, "pc": 6, "tieNext": false, "tiePrev": false, "explicitAcc": true}],
+                  "chordSymbols": [],
+                  "annotations": [],
+                  "decorations": [],
+                  "slurStart": 0,
+                  "slurEnd": 0,
+                  "lyrics": [],
+                  "line": 6,
+                  "col": 3,
+                  "srcStart": 36,
+                  "srcEnd": 38
+                },
+                {
+                  "type": "note",
+                  "onset": "1/2",
+                  "dur": "1/4",
+                  "pitches": [{"midi": 66, "letter": "F", "octave": 4, "acc": 1, "pc": 6, "tieNext": false, "tiePrev": false, "explicitAcc": false}],
+                  "chordSymbols": [],
+                  "annotations": [],
+                  "decorations": [],
+                  "slurStart": 0,
+                  "slurEnd": 0,
+                  "lyrics": [],
+                  "line": 6,
+                  "col": 6,
+                  "srcStart": 39,
+                  "srcEnd": 40
+                },
+                {
+                  "type": "note",
+                  "onset": "3/4",
+                  "dur": "1/4",
+                  "pitches": [{"midi": 67, "letter": "G", "octave": 4, "acc": 0, "pc": 7, "tieNext": false, "tiePrev": false, "explicitAcc": false}],
+                  "chordSymbols": [],
+                  "annotations": [],
+                  "decorations": [],
+                  "slurStart": 0,
+                  "slurEnd": 0,
+                  "lyrics": [],
+                  "line": 6,
+                  "col": 8,
+                  "srcStart": 41,
+                  "srcEnd": 42
+                }
+              ]
+            },
+            {
+              "index": 1,
+              "number": 2,
+              "startChar": 45,
+              "endChar": 47,
+              "line": 6,
+              "duration": "1",
+              "beats": "4",
+              "kind": "normal",
+              "key": {"tonic": "C", "mode": "major", "none": false, "accidentals": []},
+              "meter": {"num": 4, "den": 4, "text": "4/4", "beatLength": "1/4"},
+              "repeatStart": false,
+              "repeatEnd": false,
+              "ending": null,
+              "closing": "bar_thin_thick",
+              "events": [
+                {
+                  "type": "note",
+                  "onset": "0",
+                  "dur": "1",
+                  "pitches": [{"midi": 65, "letter": "F", "octave": 4, "acc": 0, "pc": 5, "tieNext": false, "tiePrev": false, "explicitAcc": false}],
+                  "chordSymbols": [],
+                  "annotations": [],
+                  "decorations": [],
+                  "slurStart": 0,
+                  "slurEnd": 0,
+                  "lyrics": [],
+                  "line": 6,
+                  "col": 12,
+                  "srcStart": 45,
+                  "srcEnd": 47
+                }
+              ]
+            }
+          ],
+          "lyrics": []
+        }
+      ],
+      "trackCount": 1,
+      "chordTrackIndex": null,
+      "fragments": 0,
+      "warnings": [],
+      "tooLarge": false
+    }
+  ]
+}
