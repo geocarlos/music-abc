@@ -21,27 +21,25 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 12 ExtendedChecks | merged | #16 |
 | 13 BookOperationsAndBookChecks | merged | #18 |
 | 19 EditorAndNotationFactories | merged | #19 |
-| 20 PlayerFactoryAudioManagerSnippet | merged (listening check pending) | #20 |
+| 20 PlayerFactoryAudioManagerSnippet | merged | #20 |
 | 14 RubricFeedbackAndMessages | merged | #21 |
-| 21 WorkbenchComponent | merged (listening check pending) | #22 |
+| 21 WorkbenchComponent | merged | #22 |
 | 15 ProgressRulesAndSpec | in progress (session 3) | |
 | 16, 17, 22 to 45 | not started | |
 
-Tasks 8 and 18: the user confirmed their manual window checks in session 3 (all fine).
+Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
 
 ## 2. Resume here
 
 1. On `main` (`0de4050`, after PR #22) the suites pass: Python 212 tests, `npm test` 461.
 2. Next: 15 (validators chain), then 16 and 17. The frontend chain waits: task 22 needs 14, 15, 16 and 21. After 16 lands, 22 can run in parallel with 17.
-3. **Manual listening check no human has done yet** (covers tasks 20 and 21). With `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`), serve the assets, e.g. `uv run python -c "import time; from music_abc.server import AppServer; s=AppServer(); s.start(); print(s.page_url()); time.sleep(36000)"`, and open the printed URL plus `?mock=1#/dev/workbench`. Check:
-   - play, pause (resume in place), stop, loop, and tempo 50 %/200 % (the pitch stays the same);
-   - Chords off removes the harmony;
-   - muting a voice mid-play continues at the same position;
-   - the default instrument changes only voices without their own `%%MIDI program`;
-   - a second workbench stops the first, and the example block plays without moving a paused workbench;
-   - without a bank, the banner shows and nothing throws.
+3. No manual checks are pending.
+   - **How to rerun a listening check.** The orchestrator can start the server itself for the user (for later audio tasks 27, 36 and 38). Run it in the background from the main checkout with `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`):
 
-   Kill the server afterwards. If something is wrong, fix it before task 22 builds on the workbench.
+     `uv run python -u -c "import time; from music_abc.server import AppServer; s=AppServer(); s.start(); print(s.page_url()); time.sleep(36000)"`
+
+     Give the user the printed URL plus `?mock=1#/dev/workbench`. The page has no nav link, so the user must type the whole address.
+   - **Stopping it.** Stop the background task when the user is done, then confirm that no `AppServer` process is left.
 
 ## 3. Facts later tasks must know (from reviews)
 

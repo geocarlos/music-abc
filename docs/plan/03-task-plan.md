@@ -54,8 +54,8 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 17 | ContentLint | 16 | content pipeline |
 | 18 | FrontendShellFoundation ✅ | 4, 7 | frontend |
 | 19 | EditorAndNotationFactories ✅ | 10, 18 | frontend |
-| 20 | PlayerFactoryAudioManagerSnippet ☑️ | 18, 10 | frontend |
-| 21 | WorkbenchComponent ☑️ | 19, 20 | frontend |
+| 20 | PlayerFactoryAudioManagerSnippet ✅ | 18, 10 | frontend |
+| 21 | WorkbenchComponent ✅ | 19, 20 | frontend |
 | 22 | LessonRuntimeAndExerciseEngine | 14, 15, 16, 21 | frontend |
 | 23 | ProgressWiringHomeAndSettings | 6, 22 | frontend |
 | 24 | ExerciseTypesChoiceGroup | 22 | exercises |
@@ -422,7 +422,7 @@ Per-container editor and notation factories ported from wildcat.
   - `grep` shows no `document.getElementById('editor'|'paper'...)` singletons.
 - **Review focus**: factory isolation, destroy cleanup of listeners, learner text only via `textContent`.
 
-## 20. PlayerFactoryAudioManagerSnippet ☑️
+## 20. PlayerFactoryAudioManagerSnippet ✅
 Player factory with chords/voices options, shared audio manager and snippet playback.
 
 - **Depends on**: 10, 18
@@ -439,7 +439,7 @@ Player factory with chords/voices options, shared audio manager and snippet play
   - Manual with a sound bank (note in PR; reuse wildcat's via `MUSICABC_SOUNDBANK`): play/pause/stop/loop, tempo warp, starting a second player stops the first, snippet plays without touching the main tune; without a bank the player shows the disabled banner text, no exception.
 - **Review focus**: no global singletons; AudioContext resumed on user gesture; no network fetch of samples.
 
-## 21. WorkbenchComponent ☑️
+## 21. WorkbenchComponent ✅
 Editor + notation + player bar wired together, reusable by lessons, widgets and the sandbox.
 
 - **Depends on**: 19, 20
