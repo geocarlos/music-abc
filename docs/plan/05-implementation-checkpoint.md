@@ -24,7 +24,7 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 20 PlayerFactoryAudioManagerSnippet | merged | #20 |
 | 14 RubricFeedbackAndMessages | merged | #21 |
 | 21 WorkbenchComponent | merged | #22 |
-| 15 ProgressRulesAndSpec | in progress (session 3) | |
+| 15 ProgressRulesAndSpec | PR open, approved (merge pending) | #23 |
 | 16, 17, 22 to 45 | not started | |
 
 Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
@@ -32,7 +32,7 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
 ## 2. Resume here
 
 1. On `main` (`0de4050`, after PR #22) the suites pass: Python 212 tests, `npm test` 461.
-2. Next: 15 (validators chain), then 16 and 17. The frontend chain waits: task 22 needs 14, 15, 16 and 21. After 16 lands, 22 can run in parallel with 17.
+2. Next: merge PR #23 (task 15) if it is still open, then 16, then 17. The frontend chain waits: task 22 needs 14, 15, 16 and 21. After 16 lands, 22 can run in parallel with 17.
 3. No manual checks are pending.
    - **How to rerun a listening check.** The orchestrator can start the server itself for the user (for later audio tasks 27, 36 and 38). Run it in the background from the main checkout with `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`):
 
@@ -111,6 +111,16 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - Pass `audioAvailable` from `offline_sound`, otherwise each workbench probes the bank itself.
   - Only the first tune of a multi-tune text renders and plays.
   - The mock-gated `#/dev/workbench` demo stays until task 26, which removes it (noted in the task plan).
+- **Task 15** (`progress-rules.js`, `spec.js`):
+  - **Decision: checkpoints gate completion, not unlocking.** Modules 1 to 3 unlock in order on their *blocking lessons* alone, and Modules 4+ open once those lessons are done. A failed or untaken checkpoint locks nothing. `cleared` (ring/badge) needs the checkpoint at 70% or more, and `next` suggests it.
+    - Known behaviour: content that adds a required lesson to an already-cleared Module 1 to 3 relocks later modules that have no progress yet.
+  - `checkpointScore` floors the ratio to 4 decimals and computes `passed` from it. Record exactly that ratio with `record_checkpoint`, so the store's `round(x,4)` is a no-op (verified across 3,007 cases).
+  - `evaluateProgress(manifest, snapshot)` returns `{modules (unlocked, cleared, lockedBy, requiredDone/Total), lessons, reviewQueue, next, unknown, problems}`. The manifest shape task 16 must emit is documented in the `progress-rules.js` header.
+  - `validateCourse(lessons, {instruments, tokenDefaults, promptItems, outputSamples, tunebooks, glossary})`. It throws a `TypeError` unless `instruments` is a non-empty list with programs. Each problem is `{severity, code, file, lesson, step, field, message}`.
+    - Tokens are allowed only in `prompt`/`task` of prompt and optional steps. Text blocks go through `validateProse(text, {allowTokens})`, which is true only for prompt-type and optional lessons.
+    - **Decision:** a `fill` blank with `choices` needs `accept` (a non-empty subset of `choices`).
+    - Defects use `check: {name, ...args}`.
+  - The spec does no ABC inspection. Task 17 owns: `expect` exact matching, solutions pass and starts fail, `fill` substitution, the header `%%MIDI program` warning, and the content rules (`optional` only for 4.5 and 7.5, objectives present, cross-module prereqs).
 
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
