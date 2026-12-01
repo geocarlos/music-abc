@@ -1,0 +1,12 @@
+X:1
+T:Two Voices
+M:4/4
+L:1/4
+%%score 1 2
+V:1 clef=treble name="Melody"
+V:2 clef=bass name="Bass"
+K:C
+V:1
+e d c B | c4 |]
+V:2
+C, G, C, G, | C,4 |]

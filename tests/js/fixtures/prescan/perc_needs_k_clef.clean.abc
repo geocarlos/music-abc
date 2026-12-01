@@ -1,0 +1,16 @@
+X:1
+T:Pulse
+M:4/4
+L:1/8
+%%MIDI drummap C 36
+%%MIDI drummap c 38
+%%score 1 2
+V:1 clef=treble name="Keys"
+V:2 clef=perc name="Drums"
+K:C
+V:1
+c2 e2 g2 e2 | c8 |]
+V:2
+K:clef=perc
+%%MIDI channel 10
+C2 c2 C2 c2 | C8 |]

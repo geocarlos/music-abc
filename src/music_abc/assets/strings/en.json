@@ -1,0 +1,21 @@
+{
+  "prescan.x_missing": "Line {line}: this tune has no X: number. Start every tune with a line such as X:1.",
+  "prescan.x_duplicate": "Line {line}: tune number {found} is already used on line {first}. Give each tune its own X: number.",
+  "prescan.x_not_first": "Line {line}: X: must be the first field of a tune, but {found} comes before it.",
+  "prescan.k_missing": "Line {line}: this tune has no K: (key) line. Add one as the last header field, for example K:C.",
+  "prescan.k_not_last": "Line {line}: {found} is written after K:. K: must be the last header field; move this line above it.",
+  "prescan.header_field_in_body": "Line {line}: {found} is written after K:, so it is not part of the tune header. Move it above K:.",
+  "prescan.blank_in_tune": "Line {line}: a blank line ends a tune, but more of this tune follows on line {next}. Remove the blank line.",
+  "prescan.glued_tunes": "Line {line}: tune {found} starts right after music without a blank line. Put a blank line before X:{found}.",
+  "prescan.code_fence": "Line {line}: this is a Markdown code fence, not ABC. Remove the ``` line.",
+  "prescan.chatter": "Line {line}: this looks like ordinary text, not ABC. Remove it or start it with %.",
+  "prescan.repeat_unbalanced": "Line {line}: the repeat sign {found} in bar {bar} has no matching partner. Add the missing |: or :|.",
+  "prescan.ending_without_repeat": "Line {line}: the ending {found} in bar {bar} is not part of a repeat. Endings need a repeat with :| after the first ending.",
+  "prescan.chord_bracket_unclosed": "Line {line}, column {col}: this [ has no closing ]. Close the chord, for example [CEG].",
+  "prescan.quote_unclosed": "Line {line}, column {col}: this quote mark has no closing quote. Chord symbols look like \"Am\".",
+  "prescan.decoration_unclosed": "Line {line}, column {col}: this ! has no closing !. Decorations look like !f!.",
+  "prescan.missing_final_bar": "Line {line}: the last line does not end with a bar line. End the tune with |] or |.",
+  "prescan.encoding_glitch": "Line {line}, column {col}: the text contains garbled characters. Re-type them or re-save the file as UTF-8.",
+  "prescan.voice_not_declared": "Line {line}: voice {found} is used in the music but not declared in the header. Add a V:{found} line before K:.",
+  "prescan.perc_needs_k_clef": "Line {line}: drum voice {found} needs K:clef=perc inside the voice before its notes, or the drum map is ignored."
+}
