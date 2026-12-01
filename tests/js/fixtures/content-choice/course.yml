@@ -1,0 +1,12 @@
+title: Choice widgets dev course
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Choice widgets
+    color: "#3366aa"
+    icon: note
+    estimatedMinutes: 20

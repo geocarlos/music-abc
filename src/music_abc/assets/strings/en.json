@@ -287,6 +287,75 @@
     "unknownType": "This kind of exercise ({type}) is not available yet. You can go on to the next step.",
     "mountFailed": "This exercise could not be shown. You can go on to the next step.",
     "gradeFailed": "The answer could not be checked. Please try again.",
+    "audioAlt": "Text alternative to the sound",
+    "qc": {
+      "legend": {
+        "single": "Choose one answer",
+        "multi": "Choose every answer that applies",
+        "preference": "Choose the one you prefer. There is no wrong answer."
+      },
+      "right": "Correct",
+      "wrong": "Not this one",
+      "answerIs": "This is a correct answer",
+      "none": "Choose an answer first.",
+      "single": "That is not the answer. The notes under your choice say why.",
+      "multiWrong": "{count} of your choices should not be selected.",
+      "multiMissing": "You are missing {count} correct answer(s).",
+      "clip": "Example for this question"
+    },
+    "listen": {
+      "clip": "Listening clip",
+      "play": "Play the clip",
+      "stop": "Stop",
+      "noSound": "Sound is not available on this computer. Use the text description below to answer.",
+      "failed": "The clip could not be played. {detail}"
+    },
+    "match": {
+      "help": "Choose an item, then choose where it goes (or the other way round). Choose a placed item again to move it.",
+      "left": "Items to match",
+      "right": "Matches",
+      "items": "Items to sort",
+      "groups": "Groups",
+      "none": "None of these groups",
+      "remove": "Remove",
+      "removeFor": "Remove the match of {text}",
+      "removed": "{text} is no longer placed.",
+      "placed": "{text} placed with {target}.",
+      "holds": "Holds: {items}",
+      "ok": "Correct",
+      "wrong": "Not right",
+      "empty": "Not placed yet",
+      "correctIs": "Correct: {target}.",
+      "score": "{correct} of {total} are right.",
+      "wrongPair": "This one is matched with the wrong item.",
+      "noPair": "This one is not matched yet.",
+      "wrongGroup": "This item is in the wrong group.",
+      "distractor": "This item does not belong to any group.",
+      "unplaced": "{count} item(s) still need a group."
+    },
+    "order": {
+      "list": "Items to put in order",
+      "clip": "Listen to the music",
+      "firstWrong": "Position {n} is not right yet: \"{text}\" does not belong there.",
+      "firstWrongConstraint": "Position {n} is not right yet: \"{text}\" comes too early.",
+      "mustBeBefore": "must come before \"{after}\"",
+      "correctOrder": "The correct order is:"
+    },
+    "dnd": {
+      "hint": "Drag the handle, or choose an item and press Space, move it with the arrow keys, then press Space to drop it (Escape puts it back). The Move buttons also work.",
+      "drag": "Drag to move",
+      "up": "Move up",
+      "down": "Move down",
+      "pickedUp": "Picked up",
+      "grabbed": "Picked up {text}. Use the arrow keys to move it, Space to drop it.",
+      "dropped": "Dropped. {position}",
+      "cancelled": "Move cancelled.",
+      "position": "{text}: position {n} of {total}",
+      "atTop": "Already at the top.",
+      "atBottom": "Already at the bottom.",
+      "inPlace": "In the right place",
+      "notInPlace": "Not in the right place"
+    },
     "mock": {
       "pick": "Choose an answer",
       "wrong": "That is not the answer. Try another one."
