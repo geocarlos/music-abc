@@ -6,7 +6,8 @@ const SIMPLE = ['home', 'sandbox', 'books', 'prompts', 'settings'];
 
 /**
  * @typedef {{name: 'home'|'sandbox'|'books'|'prompts'|'settings'}
- *   | {name: 'lesson', id: string, step: number}} Route
+ *   | {name: 'lesson', id: string, step: number}
+ *   | {name: 'dev', page: 'workbench'}} Route (`dev` is the development workbench of task 19)
  */
 
 /**
@@ -18,6 +19,7 @@ export function parseRoute(hash) {
   const parts = String(hash || '').replace(/^#\/?/, '').split('/').filter((p) => p !== '');
   const [head, id, step, ...rest] = parts;
   if (rest.length === 0 && SIMPLE.includes(head) && id === undefined) return { name: head };
+  if (head === 'dev' && id === 'workbench' && step === undefined && rest.length === 0) return { name: 'dev', page: 'workbench' };
   if (head === 'lesson' && rest.length === 0 && LESSON_ID.test(id || '')) {
     if (step === undefined) return { name: 'lesson', id, step: 1 };
     if (/^[1-9]\d{0,3}$/.test(step)) return { name: 'lesson', id, step: Number(step) };
@@ -31,6 +33,7 @@ export function parseRoute(hash) {
  * @returns {string}
  */
 export function formatRoute(route) {
+  if (route.name === 'dev') return '#/dev/workbench';
   if (route.name === 'lesson') return `#/lesson/${route.id}/${route.step || 1}`;
   return `#/${SIMPLE.includes(route.name) ? route.name : 'home'}`;
 }

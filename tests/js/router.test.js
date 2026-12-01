@@ -65,3 +65,9 @@ test('router reports the route on start and on hashchange', () => {
   router.stop();
   assert.equal(handlers.length, 0);
 });
+
+test('the development workbench route parses and formats (task 19)', () => {
+  assert.deepEqual(parseRoute('#/dev/workbench'), { name: 'dev', page: 'workbench' });
+  assert.equal(formatRoute({ name: 'dev', page: 'workbench' }), '#/dev/workbench');
+  for (const h of ['#/dev', '#/dev/other', '#/dev/workbench/x']) assert.deepEqual(parseRoute(h), { name: 'home' });
+});
