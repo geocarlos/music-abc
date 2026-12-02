@@ -31,7 +31,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
-**Status legend** (updated 2026-12-01, session 4): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+**Status legend** (updated 2026-12-02, session 5): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
 
 | # | Task | Depends on | Area |
 |---|---|---|---|
@@ -60,13 +60,13 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 23 | ProgressWiringHomeAndSettings ✅ | 6, 22 | frontend |
 | 24 | ExerciseTypesChoiceGroup ✅ | 22 | exercises |
 | 25 | ExerciseTypesEditingGroup ✅ | 12, 22 | exercises |
-| 26 | SandboxAndTuneLibrary | 8, 21, 23 | tools |
-| 27 | FirstVerticalSliceModule1 | 17, 24, 25, 26 | content |
+| 26 | SandboxAndTuneLibrary ✅ | 8, 21, 23 | tools |
+| 27 | FirstVerticalSliceModule1 ✅ | 17, 24, 25, 26 | content |
 | 28 | BuildAndEarExercises | 22, 27 | exercises |
 | 29 | RhythmExercise | 22, 27 | exercises |
 | 30 | StaffExercise | 22, 27 | exercises |
-| 31 | PromptScoreAndPromptExercise | 25 | exercises |
-| 32 | TunebookManagerAndBookExercise | 13, 26 | tools/exercises |
+| 31 | PromptScoreAndPromptExercise ✅ | 25 | exercises |
+| 32 | TunebookManagerAndBookExercise ✅ | 13, 26 | tools/exercises |
 | 33 | ContentModule2Pitch | 28, 30 | content |
 | 34 | ContentModule3Rhythm | 29, 33 | content |
 | 35 | ContentModule4KeysScales | 34 | content |
@@ -74,13 +74,13 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 37 | ContentModule6ShapingMelody | 36 | content |
 | 38 | ContentModule7VoicesInstruments | 37 | content |
 | 39 | ContentModule8TuneBooks | 32, 38 | content |
-| 40 | PromptWorkshopTool | 31, 26 | tools |
+| 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
 | 41 | ContentModule9WritingWithAi | 39, 40 | content |
 | 42 | CapstoneModule10 | 41 | content |
 | 43 | AccessibilityAndThemePolish | 42 | polish |
 | 44 | PackagingSoundbankInstaller | 43 | release |
 | 45 | ReleaseDocsAndReadme | 44 | release |
-| 46 | ClaudeAssistant (run after 40, before 41) | 40 | tools |
+| 46 | ClaudeAssistant ✅ (run after 40, before 41) | 40 | tools |
 
 Tasks 3 to 8 (backend), 9 to 17 (validators and pipeline) and 18 to 21 (frontend base) are three mostly independent chains after task 2; run them in the numeric order given unless the orchestrator parallelizes them in separate worktrees.
 
@@ -527,7 +527,7 @@ Persist progress through the bridge; home screen, progress map and settings pane
   - `npm test` green.
 - **Review focus**: learner text never via `innerHTML`; defect ids are content-defined; feedback names bar/line numbers.
 
-## 26. SandboxAndTuneLibrary
+## 26. SandboxAndTuneLibrary ✅
 Free playground, My Tunes library, explicit Import button, cheat sheet panel.
 
 - **Depends on**: 8, 21, 23
@@ -545,7 +545,7 @@ Free playground, My Tunes library, explicit Import button, cheat sheet panel.
   - Unsaved edits prompt on navigation; Ctrl+S saves.
 - **Review focus**: ids not paths; import goes only through the dialog; atomic save; encoding preserved.
 
-## 27. FirstVerticalSliceModule1
+## 27. FirstVerticalSliceModule1 ✅
 Module 1 content end to end plus the manual listening check, proving the whole pipeline.
 
 - **Depends on**: 17, 24, 25, 26
@@ -614,7 +614,7 @@ Pure pitch mapping, the staff input overlay and the `staff` widget (costliest wi
   - `npm test` green.
 - **Review focus**: no lesson can depend on placement (fallback visible by default); stable overlay after re-render and zoom.
 
-## 31. PromptScoreAndPromptExercise
+## 31. PromptScoreAndPromptExercise ✅
 Prompt checklist scoring, output validation helpers and the `prompt` widget.
 
 - **Depends on**: 25
@@ -632,7 +632,7 @@ Prompt checklist scoring, output validation helpers and the `prompt` widget.
   - Lint green with a fixture lesson containing a `prompt` step.
 - **Review focus**: coaching score is never a gate unless `requiredItems`; rules live in data not code.
 
-## 32. TunebookManagerAndBookExercise
+## 32. TunebookManagerAndBookExercise ✅
 Tune-list manager UI over a book file and the `book` widget.
 
 - **Depends on**: 13, 26
@@ -739,7 +739,7 @@ Author Module 8 (4 lessons) and Checkpoint 8, with original book fixtures.
   - Lesson 1.3's saved tune is usable in 8.1 (`My Tune Book.abc` flow, PR note with manual run).
 - **Review focus**: genre-neutral `R:` values (waltz, march, ballad), originality of fixtures.
 
-## 40. PromptWorkshopTool
+## 40. PromptWorkshopTool ✅
 Standalone prompt workshop (paste-only AI) reachable from the top bar.
 
 - **Depends on**: 31, 26
@@ -823,7 +823,7 @@ README, contributor and release documentation, final checks.
   - CI green.
 - **Review focus**: accuracy against the code, offline/privacy claims true, license notices complete.
 
-## 46. ClaudeAssistant
+## 46. ClaudeAssistant ✅
 A "Send to Claude" action on every prompt input (the prompt workshop and `prompt` steps). It sends the learner's prompt to the Claude API with the learner's own API key and puts the answer in the output area. Owner decisions on 2026-12-01: first that it be added, then that it be **required, not optional** ("a prompt box that can't be processed by AI makes no sense"). The task keeps its number so other ids stay stable, but it is scheduled **after 40 and before 41**, so Module 9 is written around it.
 
 - **Depends on**: 40 (and 3, 7, 23: settings, bridge, settings screen)
