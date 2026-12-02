@@ -67,7 +67,7 @@ test('the tables cover exactly the 14 types of app plan 4.5', () => {
   assert.deepEqual(fields('rhythm'), ['bars', 'countIn', 'fallbackAnswer', 'fallbackOptions', 'meter', 'minHitRatio', 'pattern', 'tempo', 'tolerance']);
   assert.deepEqual(fields('ear'), ['kind', 'passAt', 'play', 'pool', 'rootRange', 'rounds', 'seed']);
   assert.deepEqual(fields('build'), ['acceptEnharmonic', 'input', 'octaveAgnostic', 'rootPosition', 'target']);
-  assert.deepEqual(fields('write'), ['lockedLines', 'passAt', 'rubric']);
+  assert.deepEqual(fields('write'), ['lockedLines', 'passAt', 'rubric', 'saveTo']);
   assert.deepEqual(fields('match'), ['categories', 'distractors', 'pairs']);
   assert.deepEqual(fields('order'), ['answer', 'constraints', 'items', 'playback']);
   assert.deepEqual(fields('prompt'), ['checklist', 'mode', 'outputRubric', 'outputSamples', 'passAt', 'paste', 'referencePrompt', 'requiredItems', 'task']);
@@ -287,6 +287,8 @@ test('type rules: qc, fill, order, match, rhythm, ear, build, book details', () 
   assert.ok(codes({ ...VALID.prompt, mode: 'repair' }).includes('repair_source'));
   assert.deepEqual(codes({ ...VALID.prompt, mode: 'repair', outputSamples: ['s1'], paste: false }, { outputSamples: ['s1'] }), []);
   assert.deepEqual(codes({ ...VALID.write, lockedLines: [1, '^X:'], abc: 'X:1\nK:C\n|]\n' }), []);
+  assert.deepEqual(codes({ ...VALID.write, saveTo: 'book' }), []);
+  assert.ok(codes({ ...VALID.write, saveTo: 'file' }).includes('enum'));
   assert.ok(codes({ ...VALID.write, lockedLines: [0] }).includes('type'));
   assert.ok(codes({ ...VALID.write, lockedLines: ['('] }).includes('regex'));
   assert.ok(codes({ ...VALID.write, solution: ABC, abc: ABC }).includes('same_as_start'));

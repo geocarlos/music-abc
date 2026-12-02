@@ -11,6 +11,11 @@ import { fileURLToPath } from 'node:url';
 import { compileContent, readSource } from '../../tools/lib/compile.mjs';
 import { URL_ALLOWLIST, scanAssetUrls, scanUrls } from '../../tools/lib/lint.mjs';
 import { missingIds, snapshotLessons } from '../../tools/lib/run-lint.mjs';
+import { loadAbcjs } from './helpers/load-abcjs.js';
+import { createEngine } from '../../src/music_abc/assets/js/validators/index.js';
+import { evaluateProgress } from '../../src/music_abc/assets/js/validators/progress-rules.js';
+import { gradeFix, gradeFill, gradeWrite, gradeLive, solutionValues } from '../../src/music_abc/assets/js/validators/grade-edit.js';
+import { gradeQc, gradePairs } from '../../src/music_abc/assets/js/validators/grade-choice.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
@@ -258,7 +263,7 @@ test('content:build runs the lint first, writes the report even on failure, and 
 // ---- manifest snapshot -------------------------------------------------------------------------------------
 
 // tests/js/fixtures/manifest-snapshot.json records the lesson and step ids of the content it names in `src` (the
-// fixture course until task 27 adds the real content/; task 27 regenerates the file from content/). Step ids are
+// fixture course until task 27 added the real content/, which the file records now). Step ids are
 // stored in learners' progress, so one that disappears from the manifest is a break; new ids are fine.
 const UPDATE = 'To accept the change on purpose (the step or lesson was never published, or progress for it is migrated), run `node tools/content-lint.mjs --src <the snapshot src> --write-snapshot --allow-removal` and commit tests/js/fixtures/manifest-snapshot.json; otherwise restore the id.';
 
@@ -353,4 +358,84 @@ test('a %%MIDI program outside the bank is reported at its own line', () => {
   const r = run(replace(L1, 'K:C\nC D E F |]', 'K:C\n%%MIDI program 100\nC D E F |]')(fixture()));
   const fence = lineIn(L1, '```abc');
   assert.match(text(r), new RegExp(`:${fence + 6}: block 2 \\(abc example\\): The voice uses %%MIDI program 100`));
+});
+
+// ---- the real course: module 1 (task 27) --------------------------------------------------------------------------
+
+const REAL = path.join(repo, 'content');
+const real = compileContent(readSource(REAL), { instruments });
+const strings = JSON.parse(fs.readFileSync(path.join(repo, 'src', 'music_abc', 'assets', 'strings', 'en.json'), 'utf8'));
+const abcjs = loadAbcjs();
+const module1 = () => [...real.outputs].filter(([k]) => /^lessons\/m1-l\d\.json$/.test(k)).flatMap(([, v]) => JSON.parse(v).blocks.filter((b) => b.kind === 'exercise').map((b) => b.spec));
+
+test('content/ builds and lints clean, with all 10 modules listed and only module 1 written so far', () => {
+  assert.equal(real.ok, true, text(real));
+  assert.deepEqual(real.problems, []);
+  assert.deepEqual(real.manifest.modules.map((m) => m.id), ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']);
+  assert.deepEqual(real.manifest.modules[0].lessons.map((l) => l.id), ['m1-l1', 'm1-l2', 'm1-l3']);
+  assert.ok(real.manifest.modules.slice(1).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
+});
+
+test('modules without lessons do not break unlocking, progress or "next"', () => {
+  const fresh = evaluateProgress(real.manifest, {});
+  assert.equal(fresh.next, 'm1-l1');
+  assert.deepEqual(fresh.problems, []);
+  const m1 = real.manifest.modules[0].lessons;
+  const lessons = Object.fromEntries(m1.map((l) => [l.id, { status: 'completed', steps: Object.fromEntries(l.steps.map((s) => [s.id, { passed: true, helped: false }])) }]));
+  const done = evaluateProgress(real.manifest, { lessons });
+  assert.equal(done.modules[0].status, 'completed');
+  assert.equal(done.next, null);
+  for (const m of done.modules.slice(1)) assert.equal(m.status, 'not_started');
+  assert.deepEqual(done.modules.slice(1).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
+});
+
+test('module 1: every solution passes the runtime grader and every start fails it', () => {
+  const steps = module1();
+  assert.deepEqual([...new Set(steps.map((s) => s.type))].sort(), ['fill', 'fix', 'listen', 'live', 'match', 'qc', 'write']);
+  for (const spec of steps) {
+    const e = createEngine(abcjs, { strings, settings: { instruments, original: spec.abc } });
+    if (spec.type === 'fix') {
+      assert.equal(gradeFix(e, spec, spec.solution).passed, true, spec.id);
+      assert.equal(gradeFix(e, spec, spec.abc).passed, false, spec.id);
+    } else if (spec.type === 'write') {
+      assert.equal(gradeWrite(e, spec, spec.solution).passed, true, spec.id);
+      assert.equal(gradeWrite(e, spec, spec.abc).passed, false, spec.id);
+    } else if (spec.type === 'fill') {
+      assert.equal(gradeFill(spec, solutionValues(spec), { strings }).passed, true, spec.id);
+      assert.equal(gradeFill(spec, {}, { strings }).passed, false, spec.id);
+    } else if (spec.type === 'live') {
+      assert.equal(gradeLive(e, spec, { text: spec.abc, acked: true }).passed, false, `${spec.id} start`);
+    } else if (spec.type === 'match') {
+      assert.equal(gradePairs(spec, spec.pairs.map((p, i) => i)).passed, true, spec.id);
+      assert.equal(gradePairs(spec, []).passed, false, spec.id);
+    } else {
+      const body = spec.type === 'listen' ? spec.question : spec;
+      assert.equal(gradeQc(spec, body.answer || []).passed, true, spec.id);
+      if (body.mode !== 'preference') assert.equal(gradeQc(spec, []).passed, false, spec.id);
+    }
+  }
+});
+
+test('module 1: the live steps accept a real edit and reject a wrong one', () => {
+  const byId = (id) => module1().find((s) => s.id === id);
+  const grade = (spec, text) => gradeLive(createEngine(abcjs, { strings, settings: { instruments, original: spec.abc } }), spec, { text });
+  const comment = byId('m1-l2-s4');
+  assert.equal(grade(comment, comment.abc.replace('K:G\n', 'K:G\n% my note\n')).passed, true);
+  assert.equal(grade(comment, comment.abc.replace('G A B c', 'G A B d')).passed, false, 'changed notes');
+  const tempo = byId('m1-l3-s2');
+  assert.equal(grade(tempo, tempo.abc.replace('K:C', 'K:D').replace('=80', '=120')).passed, true);
+  assert.equal(grade(tempo, tempo.abc.replace('K:C', 'K:D')).passed, false, 'key only');
+  assert.equal(grade(tempo, tempo.abc.replace('=80', '=120')).passed, false, 'tempo only');
+  const one = byId('m1-l1-s3');
+  assert.equal(gradeLive(createEngine(abcjs, { strings }), one, { text: one.abc.replace('G2', 'C2'), acked: true }).passed, true);
+  assert.equal(gradeLive(createEngine(abcjs, { strings }), one, { text: one.abc.replace('G2', 'C2'), acked: false }).passed, false, 'no acknowledgement');
+});
+
+test('module 1: the preference steps store an instrument program from the bank and a style text', () => {
+  const stores = module1().filter((s) => s.stores);
+  assert.deepEqual(stores.map((s) => s.stores), ['style', 'instrument']);
+  const programs = new Set(instruments.filter((i) => Number.isInteger(i.program)).map((i) => i.program));
+  for (const o of stores[1].options) assert.ok(programs.has(Number(o.id)), o.text);
+  assert.ok(stores[0].options.every((o) => o.text && !/^\d+$/.test(o.text)));
+  assert.equal(module1().find((s) => s.id === 'm1-l3-s1').saveTo, 'book');
 });

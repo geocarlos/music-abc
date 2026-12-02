@@ -29,11 +29,12 @@ function resumeStep(entry, record) {
  * @param {object} manifest compiled manifest (may be null: no content)
  * @param {object} [progress] progress snapshot
  * @returns {{ev: object, modules: Array<object>, meta: Map<string, object>, percent: number,
- *   minutesLeft: number, minutesKnown: boolean, cleared: number, total: number, progress: object}}
- *   each module: `{id, n, title, color, icon, status, cleared, unlocked, lockReason, percent, doneUnits, totalUnits,
+ *   minutesLeft: number, minutesKnown: boolean, cleared: number, total: number, planned: number, progress: object}}
+ *   each module: `{id, n, title, color, icon, status, planned, cleared, unlocked, lockReason, percent, doneUnits, totalUnits,
  *   minutesLeft, minutesKnown, lessons: Item[], checkpoint: Item|null, firstOpen: Item|null}`; each item:
  *   `{id, title, kind: 'lesson'|'checkpoint', state, locked, lockReason, optional, stepsDone, stepsTotal, href, best}`.
- *   `state` is `not_started | in_progress | completed | completed_with_help`; `lockReason` is
+ *   a module with no lesson and no checkpoint yet is `planned` (status `planned`, never cleared, no lock, no time left); the
+ *   rest of the course ignores it. `state` is `not_started | in_progress | completed | completed_with_help`; `lockReason` is
  *   `{kind: 'lesson'|'module', id, title, href}` or null.
  */
 export function buildCourse(manifest, progress) {
@@ -98,14 +99,15 @@ export function buildCourse(manifest, progress) {
       known = true;
       minutes = Number(raw.estimatedMinutes) * (1 - percent / 100);
     }
-    const minutesLeft = em.cleared ? 0 : Math.ceil(minutes - 1e-9);
+    const planned = em.lessons.length === 0 && !c;
+    const minutesLeft = em.cleared || planned ? 0 : Math.ceil(minutes - 1e-9);
 
     const firstOpenLesson = lessons.find((l) => !l.locked && !l.optional && !isComplete(l.state));
     const firstOpen = firstOpenLesson || (checkpoint && !checkpoint.locked && !c.passed ? checkpoint : null);
     return {
       id: em.id, n: em.n, title: raw.title || titleOf(em.id), color: typeof raw.color === 'string' ? raw.color : '', icon: raw.icon || '',
-      status: em.status, cleared: em.cleared, unlocked: em.unlocked, lockReason: reasonFor(em.lockedBy),
-      percent, doneUnits, totalUnits, minutesLeft, minutesKnown: known, lessons, checkpoint, firstOpen,
+      status: planned ? 'planned' : em.status, planned, cleared: em.cleared && !planned, unlocked: em.unlocked && !planned, lockReason: planned ? null : reasonFor(em.lockedBy),
+      percent, doneUnits, totalUnits, minutesLeft, minutesKnown: known && !planned, lessons, checkpoint, firstOpen,
     };
   });
 
@@ -118,6 +120,7 @@ export function buildCourse(manifest, progress) {
     minutesKnown: modules.some((m) => m.minutesKnown),
     cleared: modules.filter((m) => m.cleared).length,
     total: modules.length,
+    planned: modules.filter((m) => m.planned).length,
   };
 }
 

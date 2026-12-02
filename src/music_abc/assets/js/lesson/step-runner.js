@@ -29,6 +29,7 @@ import { substituteTokens } from './lesson-model.js';
  * @param {Record<string, Function>} opts.shortcuts the shell's shortcut table
  * @param {(stepId:string)=>void} [opts.onStatus] a step's status changed (the lesson view updates its badges)
  * @param {(key:string, value:string|number)=>void} [opts.setPersonalization] passed to widgets as `ctx.setPersonalization`
+ * @param {(abc:string)=>Promise<{ok:boolean, x?:number, error?:string}>} [opts.saveToBook] passed to widgets as `ctx.saveToBook` (the `saveTo: book` option of `write`)
  * @returns {{focusTitle:()=>void, destroy:()=>void}}
  */
 export function createStepRunner(opts) {
@@ -83,6 +84,7 @@ export function createStepRunner(opts) {
     onEdit: () => { if (alive && engine) { engine.edit(); refresh(); } },
     announce,
     setPersonalization: opts.setPersonalization || (() => {}),
+    saveToBook: opts.saveToBook || null,
   };
   if (!type) {
     stage.append(h('p', { cls: 'notice error', text: t('exercise.unknownType', { type: String(spec.type) }), attrs: { role: 'alert' } }));

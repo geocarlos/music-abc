@@ -1,0 +1,42 @@
+- id: abc-notation
+  term: ABC notation
+  definition: "A way of writing music as plain text. A program turns the text into sheet music and sound."
+- id: tune
+  term: Tune
+  definition: "One piece of music written in ABC. It starts with X: and ends at the next blank line."
+- id: header
+  term: Header
+  definition: "The information lines at the top of a tune, from X: down to K:."
+- id: body
+  term: Body
+  definition: "The lines after K: that hold the notes and bar lines."
+- id: information-field
+  term: Information field
+  definition: "A header line written as a letter, a colon and a value, such as M:4/4."
+- id: reference-number
+  term: Reference number
+  definition: "The X: field. Every tune starts with it, and its number is unique in a file."
+- id: title
+  term: Title
+  definition: "The T: field, the name of the tune."
+- id: meter
+  term: Meter
+  definition: "The M: field, how many beats each bar holds, for example 4/4."
+- id: default-note-length
+  term: Default note length
+  definition: "The L: field. A note written as a plain letter lasts this long."
+- id: key
+  term: Key
+  definition: "The K: field. It sets the home note and the set of notes the tune uses, and it ends the header."
+- id: tempo
+  term: Tempo
+  definition: "The speed of the music. The Q: field sets it in beats per minute."
+- id: comment
+  term: Comment
+  definition: "A line starting with %. It is a note for people and does not change the music."
+- id: bar
+  term: Bar
+  definition: "A group of beats between two bar lines."
+- id: bar-line
+  term: Bar line
+  definition: "The | symbol that separates bars. |] marks the end of a piece."

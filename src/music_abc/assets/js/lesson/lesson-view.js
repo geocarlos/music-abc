@@ -15,6 +15,7 @@ import { getType } from '../exercises/types/index.js';
 import { advanceCheckpointRun, buildCourse, furthestStep, lockReason, nextAfter, overlayResults } from '../shell/home-model.js';
 import { clearSessions, sessionFor } from './sessions.js';
 import { createStepRunner } from './step-runner.js';
+import { saveToBook } from '../exercises/save-to-book.js';
 import '../exercises/types/builtin.js'; // registers the built-in exercise widgets
 import { buildSteps, clampStep, findLesson, substituteTokens, tokenValues } from './lesson-model.js';
 
@@ -191,6 +192,7 @@ export function mountLesson(route, ctx) {
     const runner = createStepRunner({
       main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done,
       fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization,
+      saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },
       onResult: (r) => {
         const contentVersion = manifest.contentVersion;

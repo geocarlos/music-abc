@@ -1,0 +1,17 @@
+title: Music theory with ABC notation
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - {id: m1, title: "Orientation and your first tune", estimatedMinutes: 15}
+  - {id: m2, title: "Pitch and the staff", estimatedMinutes: 25}
+  - {id: m3, title: "Rhythm and meter", estimatedMinutes: 35}
+  - {id: m4, title: "Accidentals, keys and scales", estimatedMinutes: 35}
+  - {id: m5, title: "Intervals and chords", estimatedMinutes: 35}
+  - {id: m6, title: "Shaping a melody", estimatedMinutes: 35}
+  - {id: m7, title: "Harmony, voices and instruments", estimatedMinutes: 40}
+  - {id: m8, title: "Managing tune books", estimatedMinutes: 30}
+  - {id: m9, title: "Writing ABC with AI", estimatedMinutes: 40}
+  - {id: m10, title: "Capstone", estimatedMinutes: 60}

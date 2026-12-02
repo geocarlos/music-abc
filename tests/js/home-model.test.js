@@ -228,3 +228,17 @@ test('every string the home, map, settings and notice code uses exists', () => {
   assert.ok(keys.size > 40);
   for (const k of keys) assert.notEqual(t(k), k, k);
 });
+
+test('a module with no lessons yet is planned: not finished, not locked, no time left, and the course ignores it', () => {
+  const m = { modules: [manifest.modules[1], { id: 'm3', title: 'Rhythm', estimatedMinutes: 35, lessons: [] }, { id: 'm4', title: 'Keys', estimatedMinutes: 35, lessons: [] }] };
+  const fresh = buildCourse(m, {});
+  const [first, p3, p4] = fresh.modules;
+  assert.deepEqual([p3.planned, p3.status, p3.cleared, p3.unlocked, p3.lockReason, p3.minutesLeft, p3.minutesKnown, p3.percent], [true, 'planned', false, false, null, 0, false, 0]);
+  assert.equal(p4.planned, true);
+  assert.equal(first.planned, false);
+  assert.deepEqual([fresh.planned, fresh.cleared, fresh.total, fresh.minutesLeft], [2, 0, 3, 20]);
+  const done = buildCourse(m, { lessons: { 'm2-l1': lesson(['m2-l1-s1'], '2026-01-01T00:00:00Z', 'completed') } });
+  assert.deepEqual([done.cleared, done.total, done.percent, done.minutesLeft], [1, 3, 100, 0]);
+  assert.equal(continueTarget(done), null);
+  assert.equal(done.ev.next, null);
+});
