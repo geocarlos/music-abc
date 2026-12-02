@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import __version__, paths
+from .ai import AiKeyError, AiService, fail as ai_fail
 from .fileio import MAX_BYTES, read_abc, write_abc
 from .progress import ProgressStore
 from .settings import Settings
@@ -31,6 +32,8 @@ from .workspace import BOOKS_DIR, TUNES_DIR, Workspace, WorkspaceError
 MAX_NAME_CHARS = 200
 MAX_PAYLOAD_KEYS = 200
 MAX_ID_CHARS = 300
+MAX_AI_PROMPT_CHARS = 20_000
+MAX_AI_CONTEXT_CHARS = 200_000
 LOG_CODE = re.compile(r"[A-Za-z0-9_.:\-]{1,80}")
 LOG_MAX_BYTES = 256 * 1024
 LOG_BACKUPS = 2
@@ -84,7 +87,8 @@ class Api:
                  log_dir: "str | Path | None" = None,
                  assets_dir: "str | Path | None" = None,
                  soundbank_dir: "str | Path | None" = None,
-                 workspace_factory: Callable[[Path], Workspace] = Workspace) -> None:
+                 workspace_factory: Callable[[Path], Workspace] = Workspace,
+                 ai: "AiService | None" = None) -> None:
         self._settings = settings
         self._progress = progress
         self._workspace = workspace
@@ -97,6 +101,7 @@ class Api:
         self._soundbank_dir = Path(soundbank_dir) if soundbank_dir is not None else None
         self._workspace_factory = workspace_factory
         self._logger: "logging.Logger | None" = None
+        self._ai = ai if ai is not None else AiService()
 
     # ----- state ---------------------------------------------------------------------------------
 
@@ -283,6 +288,49 @@ class Api:
             raise ValueError("The flag must be true or false.")
         if self._on_unsaved is not None:
             self._on_unsaved(dirty)
+        return {"ok": True}
+
+    # ----- optional AI assistant (task 46) -----------------------------------------------------------
+    # The key is never returned. Nothing here calls the network unless ``ai_generate`` runs.
+
+    @_safe
+    def ai_status(self) -> dict:
+        source = self._ai.source()
+        return {"ok": True, "configured": source != "none", "source": source,
+                "model": self._settings.ai_model, "consent": bool(self._settings.ai_consent),
+                "stored_file": self._ai.has_stored_file()}
+
+    @_safe
+    def ai_set_key(self, key: Any) -> dict:
+        try:
+            self._ai.set_key(key)
+        except AiKeyError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, "source": self._ai.source()}
+
+    @_safe
+    def ai_clear_key(self) -> dict:
+        try:
+            self._ai.clear_key()
+        except AiKeyError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, "source": self._ai.source()}
+
+    @_safe
+    def ai_generate(self, prompt: Any, context: Any = "") -> dict:
+        _str(prompt, "The prompt", max_chars=MAX_AI_PROMPT_CHARS, allow_empty=False)
+        if context is None:
+            context = ""
+        _str(context, "The tune", max_chars=MAX_AI_CONTEXT_CHARS)
+        if not self._settings.ai_consent:
+            return ai_fail("consent")
+        if self._ai.source() == "none":
+            return ai_fail("no_key")
+        return self._ai.generate(prompt, context, self._settings.ai_model)
+
+    @_safe
+    def ai_cancel(self) -> dict:
+        self._ai.cancel()
         return {"ok": True}
 
     # ----- diagnostics -------------------------------------------------------------------------------

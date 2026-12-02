@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import threading
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -23,6 +24,7 @@ TAP_OFFSET_RANGE = (-500, 500)
 WINDOW_DEFAULT = {"width": 1280, "height": 860, "maximized": False}
 WINDOW_SIZE_RANGE = (300, 10000)
 MAX_PATH_CHARS = 1024
+AI_MODEL = re.compile(r"[A-Za-z0-9._\-]{1,64}")
 
 
 def _default_window() -> dict:
@@ -43,6 +45,8 @@ class Settings:
     tap_offset_ms: int = 0
     reduced_motion: str = "auto"
     instrument: int = -1         # sandbox default: -1 as written in the tune, else GM program 0-127
+    ai_model: str = "claude-opus-5-5"
+    ai_consent: bool = False     # the one-time notice before the first send to Claude (task 46)
     window: dict = field(default_factory=_default_window)
     # True when the file on disk was written by a newer app: never overwritten.
     read_only: bool = field(default=False, init=False, repr=False, compare=False)
@@ -80,7 +84,7 @@ class Settings:
             self.cursor_type = data["cursor_type"]
         if data.get("reduced_motion") in REDUCED_MOTION:
             self.reduced_motion = data["reduced_motion"]
-        for key in ("loop", "chords_on"):
+        for key in ("loop", "chords_on", "ai_consent"):
             if isinstance(data.get(key), bool):
                 setattr(self, key, data[key])
         if _is_num(data.get("editor_width")):
@@ -97,6 +101,9 @@ class Settings:
             self.tap_offset_ms = int(min(hi, max(lo, data["tap_offset_ms"])))
         if _is_num(data.get("instrument")) and int(data["instrument"]) == data["instrument"]:
             self.instrument = int(min(127, max(-1, data["instrument"])))
+        model = data.get("ai_model")
+        if isinstance(model, str) and AI_MODEL.fullmatch(model):
+            self.ai_model = model
         wd = data.get("workspace_dir")
         if isinstance(wd, str) and len(wd) <= MAX_PATH_CHARS and "\0" not in wd:
             wd = wd.strip()

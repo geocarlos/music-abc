@@ -22,9 +22,11 @@ test('every method returns an ok-shaped result', async () => {
     book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'], book_backup: ['books/sample-book.abc'], book_delete: ['books/sample-book.abc'],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
     log_client_error: ['lesson.load_failed'], set_unsaved: [true],
+    ai_set_key: ['sk-test-key'], ai_generate: ['Write a tune'],
   };
   for (const m of methods) {
-    const api = createMockApi(); // fresh state per method
+    const api = createMockApi('?ai=1'); // fresh state per method
+    if (m === 'ai_generate') await api.settings_update({ ai_consent: true });
     const res = await call(api, m, ...(samples[m] || []));
     assert.equal(typeof res.ok, 'boolean', m);
     assert.equal(res.ok, true, `${m}: ${res.error}`);

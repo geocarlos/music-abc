@@ -22,6 +22,7 @@ import { substituteTokens } from './lesson-model.js';
  * @param {{engines:Map<string,object>}} opts.session
  * @param {{style:string, instrument:string}} opts.tokens
  * @param {boolean} opts.audioAvailable
+ * @param {object} [opts.api] the bridge (the prompt step's "Send to Claude" calls `ai_*` through it)
  * @param {(prompt:HTMLElement)=>void} opts.fillTokens substitutes tokens in the text nodes of a prompt element
  * @param {(index:number)=>void} opts.goTo go to another step (1-based)
  * @param {(r:{lesson:string, step:string, passed:boolean, helped:boolean, kind:string, points?:number})=>void} [opts.onResult]
@@ -82,7 +83,7 @@ export function createStepRunner(opts) {
     lessonId: lesson.id, stepId: step.id, audioAvailable: !!opts.audioAvailable, ctrlEnterPlays: false, tokens,
     fill: (text) => substituteTokens(text, tokens),
     onEdit: () => { if (alive && engine) { engine.edit(); refresh(); } },
-    announce,
+    announce, api: opts.api || null,
     setPersonalization: opts.setPersonalization || (() => {}),
     saveToBook: opts.saveToBook || null,
   };

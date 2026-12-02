@@ -102,6 +102,43 @@ export function renderSettings(main, ctx) {
   const moduleRow = h('div', { cls: 'field' }, h('label', { text: t('settings.resetModuleLabel'), attrs: { for: 'set-reset-module' } }), moduleSelect, resetModule);
   moduleSelect.id = 'set-reset-module';
 
+  // ---- AI assistant (task 46): the key is only ever typed here and sent to Python; it is never shown again ----------
+  const aiStatus = h('p', { cls: 'muted', attrs: { role: 'status', id: 'set-ai-status' } });
+  const aiKey = h('input', { attrs: { type: 'password', autocomplete: 'off', spellcheck: 'false', maxlength: '512', 'aria-describedby': 'set-ai-status' } });
+  const aiSave = button(t('settings.aiSave'), () => saveKey());
+  const aiRemove = button(t('settings.aiRemove'), () => removeKey());
+  aiRemove.disabled = true;
+  const showAi = (res) => {
+    const ok = res && res.ok;
+    aiStatus.textContent = ok ? t(`settings.aiStatus.${res.configured === false ? 'none' : res.source}`) : t('settings.aiStatus.unknown');
+    aiStatus.className = 'muted';
+    aiRemove.disabled = !ok || !(res.source === 'settings' || res.stored_file === true);
+  };
+  async function refreshAi() { const res = await call(ctx.api, 'ai_status'); if (alive) showAi(res); }
+  async function saveKey() {
+    const value = aiKey.value;
+    if (!value.trim()) { aiStatus.textContent = t('settings.aiKeyEmpty'); aiStatus.className = 'notice error'; return; }
+    const res = await call(ctx.api, 'ai_set_key', value);
+    if (!alive) return;
+    aiKey.value = '';
+    if (res.ok) { announce(t('settings.aiSaved')); await refreshAi(); } else {
+      aiStatus.textContent = res.error || t('settings.aiStatus.unknown');
+      aiStatus.className = 'notice error';
+    }
+  }
+  async function removeKey() {
+    const res = await call(ctx.api, 'ai_clear_key');
+    if (!alive) return;
+    aiKey.value = '';
+    if (res.ok) { announce(t('settings.aiRemoved')); await refreshAi(); } else {
+      aiStatus.textContent = res.error || t('settings.aiStatus.unknown');
+      aiStatus.className = 'notice error';
+    }
+  }
+  aiKey.id = 'set-ai-key';
+  aiKey.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveKey(); } });
+  refreshAi();
+
   // ---- about -------------------------------------------------------------------------------------------
   const version = store.get('version') === 'mock' ? t('settings.aboutMock') : String(store.get('version') || '');
   const contentOut = h('dd', { text: t('settings.aboutContentNone') });
@@ -132,6 +169,8 @@ export function renderSettings(main, ctx) {
     h('p', { cls: 'muted field-help', text: t('settings.workspaceHelp') }),
     h('h2', { text: t('settings.progress') }), h('p', { cls: 'muted', text: t('settings.resetHelp') }),
     h('div', { cls: 'field' }, resetAll), moduleRow, resetStatus,
+    h('h2', { text: t('settings.ai') }), h('p', { cls: 'muted', text: t('settings.aiHelp') }), aiStatus,
+    h('div', { cls: 'field' }, h('label', { text: t('settings.aiKey'), attrs: { for: 'set-ai-key' } }), aiKey, aiSave, aiRemove),
     h('h2', { text: t('settings.about') }), about);
 
   // Keep the controls in step with the store (rollbacks, Ctrl +/- zoom, newer saved values).

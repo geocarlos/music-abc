@@ -32,6 +32,12 @@ const CURSOR_TYPES = ['bar', 'dot', 'highlight'];
 const REDUCED_MOTION = ['auto', 'on', 'off'];
 const LESSON_STATUSES = ['not_started', 'in_progress', 'completed', 'completed_with_help'];
 const CAPSTONE_STATUSES = ['not_started', 'in_progress', 'completed'];
+const AI_KINDS = ['auth', 'permission', 'billing', 'model', 'rate_limit', 'bad_request', 'server', 'timeout', 'offline', 'refusal'];
+const MAX_AI_PROMPT_CHARS = 20000;
+const MAX_AI_CONTEXT_CHARS = 200000;
+const MAX_AI_KEY_CHARS = 512;
+// The canned answer has seeded defects (a fence, chatter and a bar that is one beat over) to be found and repaired.
+const AI_ANSWER = ['Here is your tune:', '```abc', 'X:1', 'T:Mock tune', 'M:4/4', 'L:1/4', 'K:C', 'C D E F G | G A B c |', '```', 'Enjoy!'].join('\n');
 const EAR_KINDS = ['interval', 'chord', 'scale', 'mode', 'progression', 'direction'];
 
 const MOD = 'm[1-9][0-9]?';
@@ -287,7 +293,8 @@ export function applyUserSettings(settings, data) {
   if (THEMES.includes(data.theme)) settings.theme = data.theme;
   if (CURSOR_TYPES.includes(data.cursor_type)) settings.cursor_type = data.cursor_type;
   if (REDUCED_MOTION.includes(data.reduced_motion)) settings.reduced_motion = data.reduced_motion;
-  for (const k of ['loop', 'chords_on']) if (typeof data[k] === 'boolean') settings[k] = data[k];
+  for (const k of ['loop', 'chords_on', 'ai_consent']) if (typeof data[k] === 'boolean') settings[k] = data[k];
+  if (typeof data.ai_model === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(data.ai_model)) settings.ai_model = data.ai_model;
   if (isNum(data.editor_width)) settings.editor_width = Math.trunc(clampNum(data.editor_width, [200, 2000]));
   if (isNum(data.zoom)) settings.zoom = Math.round(clampNum(data.zoom, [0.8, 1.5]) * 100) / 100;
   if (isNum(data.tempo)) settings.tempo = Math.trunc(clampNum(data.tempo, [25, 300]));
@@ -311,9 +318,14 @@ export function createMockApi(search = '') {
   const settings = {
     theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
     editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
+    ai_model: 'claude-opus-5-5', ai_consent: false,
   };
   applyUserSettings(settings, { theme: q.get('theme'), zoom: q.has('zoom') ? Number(q.get('zoom')) : undefined });
 
+  let aiSource = q.get('ai') === '1' ? 'env' : 'none';
+  let aiBusy = false;
+  let aiRun = 0;
+  const aiDelay = q.has('aidelay') ? Number(q.get('aidelay')) || 0 : 150;
   let doc = emptyDoc();
   let notice = q.get('notice') === '1' ? 'Your progress file was damaged. It was set aside and a fresh one started.' : '';
   const files = new Map([['tunes/untitled.abc', NEW_TUNE], ['books/sample-book.abc', SAMPLE_BOOK]]);
@@ -494,6 +506,40 @@ export function createMockApi(search = '') {
       if (typeof dirty !== 'boolean') throw new MockError('The flag must be true or false.');
       return OK();
     }),
+
+    // ---- optional Claude assistant (mirrors api.py ai_*; `?ai=1` = a credential exists, `?aifail=<kind>` = errors)
+    ai_status: safe(async () => OK({
+      configured: aiSource !== 'none', source: aiSource, model: settings.ai_model, consent: settings.ai_consent, stored_file: aiSource === 'settings' })),
+    ai_set_key: safe(async (key) => {
+      const k = typeof key === 'string' ? key.trim() : null;
+      if (k === null || !k || k.length > MAX_AI_KEY_CHARS || !/^[!-~]+$/.test(k)) return FAIL('The key is not valid.');
+      aiSource = 'settings';
+      return OK({ source: aiSource });
+    }),
+    ai_clear_key: safe(async () => {
+      aiSource = q.get('ai') === '1' ? 'env' : 'none';
+      return OK({ source: aiSource });
+    }),
+    ai_generate: safe(async (prompt, context = '') => {
+      str(prompt, 'The prompt', { max: MAX_AI_PROMPT_CHARS, allowEmpty: false });
+      str(context === null ? '' : context, 'The tune', { max: MAX_AI_CONTEXT_CHARS });
+      if (!settings.ai_consent) return { ok: false, kind: 'consent', error: 'Please accept the notice before the first send.' };
+      if (aiSource === 'none') return { ok: false, kind: 'no_key', error: 'No API key is configured.' };
+      if (aiBusy) return { ok: false, busy: true, kind: 'busy', error: 'Another request is running.' };
+      const fail = q.get('aifail');
+      aiBusy = true;
+      const mine = ++aiRun;
+      try {
+        await new Promise((r) => setTimeout(r, aiDelay));
+        if (mine !== aiRun) return { ok: false, cancelled: true, kind: 'cancelled', error: 'The request was cancelled.' };
+        if (fail) {
+          const kind = AI_KINDS.includes(fail) ? fail : 'unknown';
+          return { ok: false, kind, error: 'The request failed.', ...(kind === 'rate_limit' ? { retry_after: 12 } : {}) };
+        }
+        return OK({ text: AI_ANSWER, model: settings.ai_model, truncated: false, usage: { input_tokens: 10, output_tokens: 20 } });
+      } finally { aiBusy = false; } // like Python: busy until the (cancelled) call has really finished
+    }),
+    ai_cancel: safe(async () => { aiRun += 1; return OK(); }), // the slot stays busy until the running call returns
 
     log_client_error: safe(async (msg) => {
       if (typeof msg !== 'string' || !/^[A-Za-z0-9_.:-]{1,80}$/.test(msg)) throw new MockError('The error code is not valid.');

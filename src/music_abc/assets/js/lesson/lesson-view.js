@@ -190,7 +190,7 @@ export function mountLesson(route, ctx) {
     const done = session.results.get(step.id) || (rec && rec.passed ? (rec.helped ? 'helped' : 'passed') : null);
 
     const runner = createStepRunner({
-      main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done,
+      main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done, api: ctx.api,
       fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization,
       saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },

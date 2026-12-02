@@ -1,4 +1,9 @@
 [
+  "ai_cancel",
+  "ai_clear_key",
+  "ai_generate",
+  "ai_set_key",
+  "ai_status",
   "book_append",
   "book_backup",
   "book_create",
