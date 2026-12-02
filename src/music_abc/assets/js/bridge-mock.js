@@ -16,6 +16,7 @@ const CANCELLED = (error) => ({ ok: false, cancelled: true, error });
 
 // ---- limits copied from the Python side ---------------------------------------------------------
 const MAX_NAME_CHARS = 200;
+const MAX_ID_CHARS = 300;
 const MAX_PAYLOAD_KEYS = 200;
 const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_STEM = 80;
@@ -74,7 +75,7 @@ function str(value, what, { max = MAX_NAME_CHARS, allowEmpty = true } = {}) {
 }
 
 function idIn(value, folder, what) {
-  if (typeof value !== 'string' || !value.startsWith(folder + '/')) throw new MockError(`That is not a ${what} id.`);
+  if (typeof value !== 'string' || value.length > MAX_ID_CHARS || !value.startsWith(folder + '/')) throw new MockError(`That is not a ${what} id.`);
   return value;
 }
 
@@ -447,6 +448,11 @@ export function createMockApi(search = '') {
     reveal: safe(async (id) => {
       if (typeof id !== 'string') throw new MockError('Invalid file id.');
       existing(id);
+      return OK();
+    }),
+
+    sandbox_set_dirty: safe(async (dirty) => {
+      if (typeof dirty !== 'boolean') throw new MockError('The flag must be true or false.');
       return OK();
     }),
 

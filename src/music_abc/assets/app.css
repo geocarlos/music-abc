@@ -279,13 +279,6 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .ex-diff-same { color: var(--text-muted); border-left: 4px solid transparent; }
 .ex-diff-title { margin: 8px 0 4px; font-weight: 600; }
 
-/* ---- Development workbench ----------------------------------------------------------------- */
-.dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
-.dev-pair { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.dev-pair h2 { margin: 0; }
-.dev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-@media (max-width: 899px) { .dev-grid { grid-template-columns: 1fr; } }
-
 /* ---- Notice bar, home, progress map, settings, confirm dialog ------------------------------ */
 .notice-bar { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
 .notice-bar[hidden] { display: none; }
@@ -338,3 +331,31 @@ dialog.confirm { max-width: 32rem; padding: 16px 20px; color: var(--text); backg
 dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
 dialog.confirm h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* ---- Sandbox, cheat sheet panel, toasts ----------------------------------------------------- */
+.field[hidden] { display: none; }
+.sandbox { display: flex; flex-direction: column; gap: 8px; }
+.sandbox-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.sandbox-status { margin: 0; color: var(--text-muted); }
+.sandbox-status--dirty { color: var(--warning); font-weight: 600; }
+.sandbox-main { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.sandbox-library h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.sandbox-library h2:not(:first-child) { margin-top: 16px; }
+.sandbox-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.sandbox-open { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.sandbox-open[aria-current="true"] { border-color: var(--accent); background: var(--surface-2); font-weight: 600; }
+.sandbox-book { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+.sandbox-work { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sandbox-work p { margin: 0; }
+@media (max-width: 899px) { .sandbox-main { grid-template-columns: 1fr; } }
+dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: auto; }
+.cheatsheet-body table { border-collapse: collapse; margin: 8px 0; }
+.cheatsheet-body th, .cheatsheet-body td { border: 1px solid var(--border-soft); padding: 4px 8px; text-align: left; }
+.cheatsheet-body code { font-family: var(--font-mono); }
+.toasts-live { display: flex; flex-direction: column; gap: 8px; }
+.toasts { position: fixed; right: 16px; bottom: 48px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(28rem, 90vw); }
+.toast { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--text); background: var(--surface); border: 1px solid var(--border-ui); border-left-width: 4px; border-radius: var(--radius); }
+.toast--info { border-left-color: var(--success); }
+.toast--error { border-left-color: var(--danger); }
+.toast span { flex: 1; overflow-wrap: anywhere; }
+.toast-close { min-width: var(--target); min-height: var(--target); font: inherit; color: var(--text); background: transparent; border: 0; cursor: pointer; }

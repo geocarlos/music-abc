@@ -37,6 +37,11 @@ class WorkspaceError(Exception):
     """A workspace operation was refused or failed; the message is safe to show to the learner."""
 
 
+def _why(e: OSError) -> str:
+    """The OS reason without any path (``str(e)`` can contain one); a fixed fallback when there is none."""
+    return e.strerror or "the file system refused"
+
+
 def _is_reserved(stem: str) -> bool:
     # Windows treats "CON.txt" and "con . x" as the device too: only the part before the first dot counts.
     return stem.split(".", 1)[0].rstrip(" ").upper() in _RESERVED
@@ -83,7 +88,7 @@ class Workspace:
             if not book.exists():
                 write_abc(book, "")
         except OSError as e:
-            raise WorkspaceError(f"Could not prepare the workspace folder: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not prepare the workspace folder: {_why(e)}") from e
 
     # ----- confinement -------------------------------------------------------------------
 
@@ -112,7 +117,7 @@ class Workspace:
         try:
             folder.mkdir(parents=True, exist_ok=True)
         except OSError as e:
-            raise WorkspaceError(f"Could not create {name}: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not create {name}: {_why(e)}") from e
         return folder
 
     def _id_of(self, path: Path) -> str:
@@ -165,7 +170,7 @@ class Workspace:
         except ValueError as e:
             raise WorkspaceError(str(e)) from e
         except OSError as e:
-            raise WorkspaceError(f"Could not read the file: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not read the file: {_why(e)}") from e
         return {"id": id_, "text": doc.text, "newline": doc.newline, "encoding": doc.encoding,
                 "bom": doc.bom, "warning": doc.warning}
 
@@ -190,7 +195,7 @@ class Workspace:
         try:
             write_abc(path, text, **fmt)
         except OSError as e:
-            raise WorkspaceError(f"Could not save the file: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not save the file: {_why(e)}") from e
 
     def save(self, id_: str | None, text: str, suggested_name: str = "") -> str:
         """Save over ``id_`` (keeping its encoding, BOM and newline style) or, with ``None``, create a
@@ -229,7 +234,7 @@ class Workspace:
             try:
                 replace_with_retry(path, path.parent / name)
             except OSError as e:
-                raise WorkspaceError(f"Could not rename the file: {e.strerror or e}") from e
+                raise WorkspaceError(f"Could not rename the file: {_why(e)}") from e
         return f"{path.parent.name}/{name}"
 
     def delete(self, id_: str) -> str:
@@ -240,7 +245,7 @@ class Workspace:
         try:
             replace_with_retry(path, target)
         except OSError as e:
-            raise WorkspaceError(f"Could not delete the file: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not delete the file: {_why(e)}") from e
         return f"{TRASH_DIR}/{target.name}"
 
     # ----- books -------------------------------------------------------------------------
@@ -263,7 +268,7 @@ class Workspace:
         except ValueError as e:
             raise WorkspaceError(str(e)) from e
         except OSError as e:
-            raise WorkspaceError(f"Could not read the file: {e.strerror or e}") from e
+            raise WorkspaceError(f"Could not read the file: {_why(e)}") from e
         numbers = [int(m.group(1)) for m in _X_LINE.finditer(doc.text) if m.group(1)]
         x = (max(numbers) if numbers else 0) + 1
         tune = abc.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
