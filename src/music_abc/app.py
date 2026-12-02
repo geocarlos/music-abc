@@ -58,19 +58,19 @@ class AbcApp:
         self.server = AppServer()
         self.server.start()
         self.window: "webview.Window | None" = None
-        # True while the sandbox holds an unsaved buffer; the page reports it through `sandbox_set_dirty`.
-        self.sandbox_dirty = False
+        # True while a tool (sandbox, prompt workshop) holds unsaved work; the page reports it through `set_unsaved`.
+        self.unsaved = False
         self._state = "normal"  # normal | maximized | minimized
         self._save_settings = Debouncer(1.0, self.settings.save)
         self.api = Api(
             settings, progress, workspace,
             Dialogs(open_file=self._open_dialog, save_file=self._save_dialog,
                     choose_folder=self._folder_dialog),
-            reveal=_reveal, on_sandbox_dirty=self._set_sandbox_dirty)
+            reveal=_reveal, on_unsaved=self._set_unsaved)
         self._closed = False
 
-    def _set_sandbox_dirty(self, dirty: bool) -> None:
-        self.sandbox_dirty = bool(dirty)
+    def _set_unsaved(self, dirty: bool) -> None:
+        self.unsaved = bool(dirty)
 
     # -- native dialogs (called from the bridge thread) ---------------------------------------------
     def _start_dir(self) -> str:
@@ -111,13 +111,13 @@ class AbcApp:
 
     def _on_closing(self) -> "bool | None":
         """Runs on the GUI thread; returning False cancels the close."""
-        decision = close_decision(self.sandbox_dirty, self._confirm_discard)
+        decision = close_decision(self.unsaved, self._confirm_discard)
         if decision is None:
             self._shutdown()
         return decision
 
     def _confirm_discard(self) -> bool:
-        answer = _message_box(self._hwnd(), "Your sandbox tune has unsaved changes. Close anyway?",
+        answer = _message_box(self._hwnd(), "You have unsaved work. Close anyway?",
                               APP_NAME, _MB_YESNO | _MB_ICONWARNING | _MB_TASKMODAL)
         return answer == _IDYES
 

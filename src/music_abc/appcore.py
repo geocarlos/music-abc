@@ -176,8 +176,8 @@ def system_prefers_dark() -> bool:
 
 
 def close_decision(dirty: bool, confirm_discard: Callable[[], bool]) -> "bool | None":
-    """pywebview ``closing`` result: ``None`` lets the window close, ``False`` cancels it. Only an unsaved
-    sandbox buffer asks."""
+    """pywebview ``closing`` result: ``None`` lets the window close, ``False`` cancels it. Only unsaved
+    work asks."""
     if not dirty:
         return None
     return None if confirm_discard() else False

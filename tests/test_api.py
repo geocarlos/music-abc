@@ -54,16 +54,16 @@ class ApiTestBase(unittest.TestCase):
 class SandboxDirtyTests(ApiTestBase):
     def test_reports_flag_to_the_app_callback(self):
         seen = []
-        api = Api(self.settings, self.progress, self.ws, self.fake.dialogs(), on_sandbox_dirty=seen.append)
+        api = Api(self.settings, self.progress, self.ws, self.fake.dialogs(), on_unsaved=seen.append)
         self.addCleanup(api._close)
-        self.assertEqual(api.sandbox_set_dirty(True), {"ok": True})
-        self.assertEqual(api.sandbox_set_dirty(False), {"ok": True})
+        self.assertEqual(api.set_unsaved(True), {"ok": True})
+        self.assertEqual(api.set_unsaved(False), {"ok": True})
         self.assertEqual(seen, [True, False])
 
     def test_rejects_non_bool_and_works_without_callback(self):
         for bad in (1, "yes", None, []):
-            self.assertFalse(self.api.sandbox_set_dirty(bad)["ok"])
-        self.assertTrue(self.api.sandbox_set_dirty(True)["ok"])
+            self.assertFalse(self.api.set_unsaved(bad)["ok"])
+        self.assertTrue(self.api.set_unsaved(True)["ok"])
 
     def test_overlong_tune_id_is_refused(self):
         self.assertFalse(self.api.tune_read("tunes/" + "a" * 400 + ".abc")["ok"])

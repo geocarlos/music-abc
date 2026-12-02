@@ -212,6 +212,46 @@ class BookTests(WorkspaceTestBase):
         self.assertEqual(r["x"], 5)
         self.assertTrue(self.ws.read(self.BOOK)["text"].endswith("C|\n\nX:5\nT:n\nK:C\nD|\n"))
 
+    def test_append_numbers_every_tune_of_a_multi_tune_text(self):
+        (self.root / "books" / "My Tune Book.abc").write_text(
+            "X:1\nT:a\nK:C\nC|\n\nX:2\nT:b\nK:C\nD|\n")
+        r = self.ws.book_append(self.BOOK, "X:1\nT:c\nK:C\nE|\n\nX:2 % two\nT:d\nK:C\nF|\n")
+        self.assertEqual(r["x"], 3)
+        text = self.ws.read(self.BOOK)["text"]
+        self.assertTrue(text.endswith("D|\n\nX:3\nT:c\nK:C\nE|\n\nX:4\nT:d\nK:C\nF|\n"))
+        self.assertEqual([l for l in text.split("\n") if l.startswith("X:")], ["X:1", "X:2", "X:3", "X:4"])
+
+    def test_append_numbers_a_leading_tune_without_x_and_keeps_the_rest(self):
+        r = self.ws.book_append(self.BOOK, "T:one\nK:C\nC|\n\nX:9\nT:two\nK:C\nD|\n%comment kept\n")
+        self.assertEqual(r["x"], 1)
+        self.assertEqual(self.ws.read(self.BOOK)["text"],
+                         "X:1\nT:one\nK:C\nC|\n\nX:2\nT:two\nK:C\nD|\n%comment kept\n")
+
+    def test_append_multi_tune_with_crlf_input(self):
+        r = self.ws.book_append(self.BOOK, "T:a\r\nK:C\r\nC|\r\n\r\nX:5\r\nT:b\r\nK:C\r\nD|\r\n")
+        self.assertEqual(r["x"], 1)
+        self.assertEqual(self.ws.read(self.BOOK)["text"], "X:1\nT:a\nK:C\nC|\n\nX:2\nT:b\nK:C\nD|\n")
+        p = self.root / "books" / "crlf2.abc"
+        p.write_bytes(b"X:1\r\nT:a\r\nK:C\r\nC|\r\n")
+        self.ws.book_append("books/crlf2.abc", "X:1\r\nT:b\r\nK:C\r\nD|\r\n\r\nX:2\r\nT:c\r\nK:C\r\nE|\r\n")
+        self.assertEqual(p.read_bytes(), b"X:1\r\nT:a\r\nK:C\r\nC|\r\n\r\nX:2\r\nT:b\r\nK:C\r\nD|\r\n\r\n"
+                                         b"X:3\r\nT:c\r\nK:C\r\nE|\r\n")
+
+    def test_append_keeps_header_lines_before_the_first_x(self):
+        r = self.ws.book_append(self.BOOK, "% by AI\nX:1\nT:a\nK:C\nC|]\n")
+        self.assertEqual(r["x"], 1)
+        self.assertEqual(self.ws.read(self.BOOK)["text"], "% by AI\nX:1\nT:a\nK:C\nC|]\n")
+        self.ws.book_append(self.BOOK, "%abc-2.1\n\nX:5\nT:b\nK:C\nD|]\n")
+        self.assertTrue(self.ws.read(self.BOOK)["text"].endswith("C|]\n\n%abc-2.1\n\nX:2\nT:b\nK:C\nD|]\n"))
+
+    def test_append_recognises_a_bom_and_an_untitled_tune_before_an_x_tune(self):
+        r = self.ws.book_append(self.BOOK, "\ufeffX:4\nT:a\nK:C\nC|]\n")
+        self.assertEqual(self.ws.read(self.BOOK)["text"], "X:1\nT:a\nK:C\nC|]\n")
+        self.assertEqual(r["x"], 1)
+        r = self.ws.book_append(self.BOOK, "T:lost\nK:C\nE|]\n\nX:9\nT:b\nK:C\nF|]\n")
+        self.assertEqual(r["x"], 2)
+        self.assertTrue(self.ws.read(self.BOOK)["text"].endswith("\n\nX:2\nT:lost\nK:C\nE|]\n\nX:3\nT:b\nK:C\nF|]\n"))
+
     def test_append_preserves_crlf_bom_and_rejects_non_books(self):
         p = self.root / "books" / "crlf.abc"
         p.write_bytes(b"\xef\xbb\xbfX:1\r\nT:a\r\nK:C\r\nC|\r\n")

@@ -1,4 +1,4 @@
-/** Route to view: the lesson, home, settings, sandbox and cheat sheet views are real; the rest are placeholders for later tasks.
+/** Route to view: the lesson, home, settings, sandbox, prompt workshop and cheat sheet views are real; the rest are placeholders for later tasks.
  * All text is set with `textContent`. */
 import { t } from '../core/i18n.js';
 import { renderHome } from './home.js';
@@ -60,6 +60,19 @@ export function renderView(route, ctx) {
       .catch((e) => {
         console.error(e);
         if (!disposed) main.appendChild(Object.assign(el('p', t('sandbox.failed'), 'notice error'), { role: 'alert' }));
+      });
+    return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
+  }
+  if (route.name === 'prompts') {
+    const title = t('view.prompts.title');
+    const h1 = heading('h1', title);
+    main.append(h1);
+    let disposed = false;
+    let stop = () => {};
+    import('../tools/prompt-workshop.js').then((m) => { if (!disposed) stop = m.mountWorkshop(main, ctx).dispose; })
+      .catch((e) => {
+        console.error(e);
+        if (!disposed) main.appendChild(Object.assign(el('p', t('workshop.failed'), 'notice error'), { role: 'alert' }));
       });
     return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
   }
