@@ -1,0 +1,14 @@
+%lint-expect: CODE_FENCE CHATTER BAR_LENGTH
+Sure! Here is a tune for you:
+
+```abc
+X:1
+T:Morning walk
+C:Anonymous
+M:4/4
+L:1/4
+K:G
+G A B d | e d B G A | B A G | G4 |]
+```
+
+I hope you enjoy it!

@@ -224,16 +224,28 @@ test('an empty or missing src gives an empty but valid manifest', () => {
   assert.deepEqual(r.manifest.modules, []);
   assert.deepEqual(r.manifest.glossary, []);
   assert.equal(evaluateProgress(r.manifest, {}).next, null);
-  for (const args of [['--src', tmp()], []]) { // an empty src, and the default content/ (absent in the repo)
-    const out = tmp();
-    const run = build(...args, '--out', out);
-    assert.equal(run.status, 0, run.stderr);
-    assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json']);
-    const m = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
-    assert.equal(m.schema, 1);
-    assert.deepEqual(m.modules, []);
-    assert.equal(m.contentVersion, r.manifest.contentVersion);
-  }
+  const out = tmp();
+  const run = build('--src', tmp(), '--out', out);
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json']);
+  const m = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
+  assert.equal(m.schema, 1);
+  assert.deepEqual(m.modules, []);
+  assert.equal(m.contentVersion, r.manifest.contentVersion);
+});
+
+test('a data-only content/ (the prompt checklist, no course.yml yet) builds with no modules', () => {
+  const out = tmp();
+  const run = build('--out', out); // the default content/ of the repo
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).modules, []);
+  assert.ok(JSON.parse(fs.readFileSync(path.join(out, 'prompt-checklist.json'), 'utf8')).items.length >= 9);
+  // data files alone are fine; a lesson without course.yml is still an error
+  const files = new Map([['data/prompt-checklist.yml', 'items:\n  - {id: a, label: A, regex: abc}\n']]);
+  assert.equal(compile(files).ok, true);
+  files.set('m01-x/01.md', '---\nid: m1-l1\n---\n');
+  assert.ok(codes(compile(files)).includes('course_missing'));
 });
 
 test('nothing is written when the content has errors, and the exit code is 1 with the file and line', () => {
