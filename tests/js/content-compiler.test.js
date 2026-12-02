@@ -236,7 +236,11 @@ test('an empty or missing src gives an empty but valid manifest', () => {
 
 test('a data-only content/ (the prompt checklist, no course.yml yet) builds with no modules', () => {
   const out = tmp();
-  const run = build('--out', out); // the default content/ of the repo
+  const src = tmp(); // the repo's content/ has a course now, so use its data folder alone
+  fs.mkdirSync(path.join(src, 'data'));
+  fs.copyFileSync(path.join(here, '..', '..', 'content', 'data', 'prompt-checklist.yml'), path.join(src, 'data', 'prompt-checklist.yml'));
+  fs.cpSync(path.join(repo, 'content', 'data', 'ai-output-samples'), path.join(src, 'data', 'ai-output-samples'), { recursive: true });
+  const run = build('--src', src, '--out', out);
   assert.equal(run.status, 0, run.stderr);
   const samples = fs.readdirSync(path.join(repo, 'content', 'data', 'ai-output-samples')).filter((f) => f.endsWith('.abc')).map((f) => `samples/${f.replace(/.abc$/, '.json')}`);
   assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json', ...samples, 'samples/index.json'].sort());

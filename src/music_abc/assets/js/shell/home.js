@@ -16,6 +16,7 @@ function continueLabel(target) {
 function moduleCard(m) {
   const info = h('div', { cls: 'card-info' }, h('h3', { text: `${m.n}. ${m.title}` }),
     h('p', { cls: 'card-status', text: m.unlocked || m.status !== 'not_started' ? t(`home.status.${m.status}`) : t('progressMap.state.locked') }));
+  if (m.planned) return h('li', { cls: 'card card--planned' }, createRing(0, { quiet: true }), info);
   if (m.totalUnits > 0) info.append(h('p', { cls: 'muted', text: t('home.stepsOf', { done: m.doneUnits, total: m.totalUnits }) }));
   if (m.minutesKnown) info.append(h('p', { cls: 'muted', text: m.minutesLeft > 0 ? t('home.timeLeft', { minutes: m.minutesLeft }) : t('home.timeDone') }));
   if (!m.unlocked && m.lockReason) {
@@ -39,8 +40,8 @@ function buildPage(course) {
   const cont = h('section', { cls: 'home-continue', attrs: { 'aria-labelledby': 'home-continue-h' } },
     h('h2', { text: t('home.continueTitle'), attrs: { id: 'home-continue-h' } }));
   if (target) cont.append(h('a', { cls: 'btn primary', text: continueLabel(target), attrs: { href: target.href } }));
-  else cont.append(h('p', { text: t('home.allDone') }));
-  const overall = [t('home.overall', { percent: course.percent, cleared: course.cleared, total: course.total })];
+  else cont.append(h('p', { text: t(course.planned > 0 ? 'home.allDoneSoFar' : 'home.allDone') }));
+  const overall = [course.planned > 0 ? t('home.overallSoFar', { percent: course.percent }) : t('home.overall', { percent: course.percent, cleared: course.cleared, total: course.total })];
   if (course.minutesKnown) overall.push(course.minutesLeft > 0 ? t('home.timeLeft', { minutes: course.minutesLeft }) + '.' : t('home.timeDone') + '.');
   cont.append(h('p', { cls: 'muted', text: overall.join(' ') }));
   out.push(cont);

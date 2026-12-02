@@ -270,6 +270,7 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .ex-blank.bad { border-color: var(--danger); border-style: dashed; }
 .ex-blank-mark { font-family: var(--font-ui); font-size: 0.85rem; margin-right: 6px; }
 .ex-fill-preview { margin-top: 12px; }
+.ex-write-actions { margin: 8px 0; }
 .ex-live-actions { margin: 8px 0; }
 .ex-live-actions .btn[aria-pressed="true"] { border-color: var(--accent); font-weight: 600; }
 .ex-diff { font-family: var(--font-mono); white-space: pre-wrap; border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 4px 0; overflow: auto; }
@@ -300,7 +301,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .home-continue { margin-bottom: 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .card { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); }
-.card--locked { border-style: dashed; border-color: var(--border-ui); }
+.card--locked, .card--planned { border-style: dashed; border-color: var(--border-ui); }
 .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .card p { margin: 2px 0; }
 .card .btn { margin-top: 6px; }

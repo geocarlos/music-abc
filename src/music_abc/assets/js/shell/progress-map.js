@@ -11,9 +11,10 @@ const GLYPH = { not_started: '○', in_progress: '◐', completed: '●', comple
 /**
  * A progress ring. The picture is hidden from assistive technology; a visually hidden sentence carries the value.
  * @param {number} percent 0 to 100
+ * @param {{quiet?:boolean}} [opts] `quiet`: no spoken value (a module that has no lessons yet)
  * @returns {HTMLElement}
  */
-export function createRing(percent) {
+export function createRing(percent, opts = {}) {
   const p = Math.max(0, Math.min(100, Math.floor(percent)));
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 36 36');
@@ -31,7 +32,7 @@ export function createRing(percent) {
   }
   return h('span', { cls: 'ring' }, svg,
     h('span', { cls: 'ring-text', text: `${p}%`, attrs: { 'aria-hidden': 'true' } }),
-    h('span', { cls: 'sr-only', text: t('home.ringLabel', { percent: p }) }));
+    opts.quiet ? null : h('span', { cls: 'sr-only', text: t('home.ringLabel', { percent: p }) }));
 }
 
 function item(it) {
@@ -63,6 +64,6 @@ export function renderProgressMap(host, course) {
       ...m.lessons.map(item), ...(m.checkpoint ? [item(m.checkpoint)] : []));
     return h('section', { cls: 'pm-module' },
       h('h3', { text: `${m.n}. ${m.title}` }),
-      h('p', { cls: 'muted pm-module-state', text: t(`home.status.${m.status}`) }), list);
+      h('p', { cls: 'muted pm-module-state', text: t(`home.status.${m.status}`) }), ...(m.planned ? [] : [list]));
   }));
 }

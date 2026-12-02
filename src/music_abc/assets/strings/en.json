@@ -126,7 +126,9 @@
     "continueResume": "Continue: {title} (step {step})",
     "continueStart": "Start with {title}",
     "continueNext": "Next up: {title}",
+    "allDoneSoFar": "You have finished every lesson that is available so far. More modules are coming. Open any lesson from the course map to revisit it.",
     "allDone": "You have finished every lesson. Well done. Open any lesson from the course map to revisit it.",
+    "overallSoFar": "{percent}% of the lessons available so far are complete.",
     "overall": "{percent}% of the course is complete. {cleared} of {total} modules are finished.",
     "timeLeft": "About {minutes} min left",
     "timeDone": "Nothing left to do",
@@ -136,7 +138,8 @@
     "status": {
       "not_started": "Not started",
       "in_progress": "In progress",
-      "completed": "Complete"
+      "completed": "Complete",
+      "planned": "Coming soon"
     },
     "locked": "Locked: finish {title} first",
     "checkpointNone": "Checkpoint: not taken yet",
@@ -526,6 +529,11 @@
   "exercise.fill.preview": "Preview with your answers",
   "exercise.write.bonusLabel": "Bonus: {label}",
   "exercise.write.editor": "Your tune",
+  "exercise.write.save": "Save to My Tune Book",
+  "exercise.write.saved": "Saved to My Tune Book as tune {x}.",
+  "exercise.write.saveFailed": "The tune could not be saved. {error}",
+  "exercise.write.notReady": "Your tune does not meet the goals yet, so it was not saved. Press Check to see what is missing.",
+  "exercise.write.noBook": "Saving to My Tune Book is not available here.",
   "exercise.write.locked": "Shaded lines are part of the exercise and cannot be changed.",
   "exercise.live.editor": "Try it yourself",
   "exercise.live.goal": "Goal not reached",

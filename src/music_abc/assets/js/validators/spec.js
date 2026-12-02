@@ -185,7 +185,7 @@ export const TYPE_TABLE = Object.freeze({
   },
   write: {
     summary: 'write ABC that satisfies a rubric',
-    fields: { lockedLines: L({ t: 'lockedLine' }, { min: 1 }), rubric: RUBRIC(), passAt: R() },
+    fields: { lockedLines: L({ t: 'lockedLine' }, { min: 1 }), rubric: RUBRIC(), passAt: R(), saveTo: E(['book']) },
     required: ['rubric', 'solution'],
     rules: ['solutionIsString', 'startDiffers', 'rubricPassAt'],
   },

@@ -1,26 +1,24 @@
 {
   "lessons": {
-    "m2-cp": [
-      "m2-cp-s1"
+    "m1-l1": [
+      "m1-l1-s1",
+      "m1-l1-s2",
+      "m1-l1-s3",
+      "m1-l1-s4",
+      "m1-l1-s5"
     ],
-    "m2-l1": [
-      "m2-l1-s1"
+    "m1-l2": [
+      "m1-l2-s1",
+      "m1-l2-s2",
+      "m1-l2-s3",
+      "m1-l2-s4"
     ],
-    "m2-l2": [
-      "m2-l2-s1",
-      "m2-l2-s2"
-    ],
-    "m2-l3": [
-      "m2-l3-s1",
-      "m2-l3-s2",
-      "m2-l3-s3",
-      "m2-l3-s4",
-      "m2-l3-s5",
-      "m2-l3-s6",
-      "m2-l3-s7",
-      "m2-l3-s8"
+    "m1-l3": [
+      "m1-l3-s1",
+      "m1-l3-s2",
+      "m1-l3-s3"
     ]
   },
   "schema": 1,
-  "src": "tests/js/fixtures/content"
+  "src": "content"
 }
