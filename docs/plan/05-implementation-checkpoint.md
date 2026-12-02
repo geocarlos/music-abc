@@ -60,13 +60,13 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
      - screen-reader output for order hints, "Added/Removed" and per-blank "right/not right";
      - dark-theme contrast of the marks, blanks, diff and locked lines;
      - the wording of the new strings.
-4. **Open product questions for the owner.** The plans are silent on these; the code does what each item says:
-   - Checkpoint steps allow hints, Show solution and Skip like lesson steps (content plan: "retry allowed ... no penalty").
+4. **Decided (owner, session 4):** checkpoint steps keep hints, Show solution and Skip, just like lesson steps (content plan: "retry allowed ... no penalty"). Do not restrict them.
+5. **Still open for the owner.** The plans say nothing about these; the code currently does what each item says:
    - A checkpoint step finished with help earns 0 points.
      - Stored `helped` is sticky (`progress.py` ORs it in), so a later unaided pass in a new session still scores 0 for that step.
      - The `checks` map records helped and wrong the same way (`false`).
    - Retaking a checkpoint means pressing "Try again" on every step.
-5. **Trying lessons with fixture content:**
+6. **Trying lessons with fixture content:**
    - **Courses:** `tests/js/fixtures/content` is the course with the 15 plan snippets in `m2-l3`. `content-choice` holds the qc, listen, match and order lessons (`m1-l1` to `m1-l4`). `content-edit` holds the live, fill, fix and write lessons (`m1-l1` to `m1-l4`).
    - **Build** one into the default output: `node tools/content-build.mjs --src tests/js/fixtures/<course>`.
    - **Open** it: start the server (command below), then open `<url>?mock=1#/home` or `<url>?mock=1#/lesson/m1-l1/1`.
