@@ -21,7 +21,7 @@ test('every method returns an ok-shaped result', async () => {
     book_read: ['books/sample-book.abc'], book_save: ['books/sample-book.abc', 'X:1\nK:C\nC\n'],
     book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
-    log_client_error: ['lesson.load_failed'],
+    log_client_error: ['lesson.load_failed'], sandbox_set_dirty: [true],
   };
   for (const m of methods) {
     const api = createMockApi(); // fresh state per method
@@ -45,7 +45,7 @@ test('get_state has the documented shape', async () => {
 test('bad input returns {ok:false,error} and never throws', async () => {
   const api = createMockApi();
   for (const [m, args] of [['tune_read', ['books/x.abc']], ['tune_read', [5]], ['book_save', ['tunes/x.abc', 'a']],
-    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']]]) {
+    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']], ['sandbox_set_dirty', ['yes']], ['sandbox_set_dirty', [1]]]) {
     const res = await api[m](...args);
     assert.equal(res.ok, false, m);
     assert.equal(typeof res.error, 'string');

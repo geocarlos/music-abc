@@ -225,19 +225,6 @@
     "play": "Play example",
     "stop": "Stop example"
   },
-  "dev": {
-    "title": "Workbench (development)",
-    "body": "Two independent workbenches and an example block. Edit the text, play, mute a voice while it plays, and start one player while the other is running: only the one you used reacts.",
-    "loadFailed": "The development page could not be loaded.",
-    "mockOnly": "This page is only available in development mode (add ?mock=1 to the address).",
-    "melody": "Melody with chords",
-    "voices": "Two voices (score order 2 1), each with its own instrument",
-    "example": "Example block",
-    "markBars": "Mark bars 2 and 3 of the melody as wrong",
-    "clearMarks": "Clear marks",
-    "failed": "The development page hit an error. See the console.",
-    "abcjsMissing": "The music engine could not be loaded."
-  },
   "lesson": {
     "loading": "Loading the lesson...",
     "notFound": "This lesson is not available. The lesson files may be missing; try rebuilding the content.",
@@ -548,5 +535,62 @@
   "exercise.live.ack": "I tried it",
   "exercise.live.diffTitle": "What you changed",
   "exercise.live.added": "Added",
-  "exercise.live.removed": "Removed"
+  "exercise.live.removed": "Removed",
+  "sandbox": {
+    "toolbar": "Tune actions",
+    "library": "My tunes",
+    "workbench": "Sandbox workbench",
+    "new": "New tune",
+    "save": "Save",
+    "saveAs": "Save as...",
+    "import": "Import...",
+    "export": "Export...",
+    "reveal": "Show in Explorer",
+    "revealShort": "Show",
+    "tunes": "My Tunes",
+    "books": "Tune Books",
+    "noTunes": "No saved tunes yet. Write one and press Save.",
+    "noBooks": "No books yet.",
+    "openHint": "Open {name}",
+    "untitled": "Untitled",
+    "fresh": "New tune, not saved yet.",
+    "saved": "{name}: saved.",
+    "dirty": "{name}: unsaved changes.",
+    "multiTune": "This file holds more than one tune. Only the first one is shown and played; saving keeps all of them.",
+    "loading": "Loading the editor...",
+    "abcjsMissing": "The music engine could not be loaded.",
+    "failed": "The sandbox could not be started.",
+    "listFailed": "The list of tunes could not be read.",
+    "openFailed": "The tune could not be opened.",
+    "saveFailed": "The tune could not be saved.",
+    "importFailed": "The file could not be imported.",
+    "exportFailed": "The file could not be exported.",
+    "revealFailed": "The file could not be shown.",
+    "savedToast": "Saved as {name}.",
+    "importedToast": "Imported as {name}. Open it from My Tunes.",
+    "exportedToast": "Exported as {name}.",
+    "saveAsTitle": "Save as a new tune",
+    "saveAsName": "Name",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedBody": "{name} has changes that are not saved. What would you like to do?",
+    "unsavedStay": "Keep editing",
+    "unsavedDiscard": "Discard changes",
+    "unsavedSave": "Save and continue"
+  },
+  "cheatsheet": {
+    "title": "Cheat sheet",
+    "pick": "Sheet",
+    "forModule": "Module {n}: {title}",
+    "loading": "Loading the cheat sheet...",
+    "none": "There are no cheat sheets yet.",
+    "missing": "This cheat sheet is not available.",
+    "failed": "The cheat sheet could not be loaded.",
+    "close": "Close"
+  },
+  "toast": {
+    "dismiss": "Dismiss"
+  },
+  "dialog": {
+    "cancel": "Cancel"
+  }
 }

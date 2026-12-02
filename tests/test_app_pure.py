@@ -180,6 +180,10 @@ class AppSourceTests(unittest.TestCase):
     def setUp(self):
         self.app = (SRC / "app.py").read_text(encoding="utf-8")
 
+    def test_sandbox_dirty_flag_is_wired_to_the_bridge(self):
+        self.assertIn("on_sandbox_dirty=self._set_sandbox_dirty", self.app)
+        self.assertIn("self.sandbox_dirty = bool(dirty)", self.app)
+
     def test_no_file_drop_code(self):
         self.assertNotIn("_on_drop", self.app)
         self.assertNotIn("drop", self.app.lower())

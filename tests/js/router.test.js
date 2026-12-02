@@ -66,10 +66,90 @@ test('router reports the route on start and on hashchange', () => {
   assert.equal(handlers.length, 0);
 });
 
-test('the development workbench route parses and formats (task 19)', () => {
-  assert.deepEqual(parseRoute('#/dev/workbench'), { name: 'dev', page: 'workbench' });
-  assert.equal(formatRoute({ name: 'dev', page: 'workbench' }), '#/dev/workbench');
-  for (const h of ['#/dev', '#/dev/other', '#/dev/workbench/x']) assert.deepEqual(parseRoute(h), { name: 'home' });
+test('cheat sheet routes parse and format (task 26)', () => {
+  assert.deepEqual(parseRoute('#/cheatsheet'), { name: 'cheatsheet', sheet: null });
+  assert.deepEqual(parseRoute('#/cheatsheet/m2'), { name: 'cheatsheet', sheet: 'm2' });
+  assert.equal(formatRoute({ name: 'cheatsheet', sheet: null }), '#/cheatsheet');
+  assert.equal(formatRoute({ name: 'cheatsheet', sheet: 'm01' }), '#/cheatsheet/m01');
+  for (const h of ['#/cheatsheet/M2', '#/cheatsheet/../x', '#/cheatsheet/m2/x', '#/cheatsheet/a_b', '#/cheatsheet/-a', '#/dev/workbench']) {
+    assert.deepEqual(parseRoute(h), { name: 'home' }, h);
+  }
+});
+
+test('the development workbench route is gone', () => {
+  assert.deepEqual(parseRoute('#/dev/workbench'), { name: 'home' });
+});
+
+function guarded(canLeave) {
+  const handlers = [];
+  const win = {
+    location: { hash: '#/sandbox', replace(url) { this.hash = url; } },
+    addEventListener: (type, fn) => handlers.push(fn),
+    removeEventListener() {},
+  };
+  const seen = [];
+  const router = createRouter(win, (r) => seen.push(r.name), { canLeave });
+  router.start();
+  return { win, seen, fire: () => handlers[0]() };
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test('canLeave is not asked on start, and a yes lets the route change through', async () => {
+  const asked = [];
+  const g = guarded((next) => { asked.push(next.name); return true; });
+  assert.deepEqual(asked, []);
+  g.win.location.hash = '#/books';
+  g.fire();
+  await tick();
+  assert.deepEqual(asked, ['books']);
+  assert.deepEqual(g.seen, ['sandbox', 'books']);
+});
+
+test('a no puts the address back and does not show the route; the echo hashchange is ignored', async () => {
+  const g = guarded(() => Promise.resolve(false));
+  g.win.location.hash = '#/books';
+  g.fire();
+  await tick();
+  assert.equal(g.win.location.hash, '#/sandbox');
+  g.fire(); // the hashchange caused by the restore
+  await tick();
+  assert.deepEqual(g.seen, ['sandbox']);
+});
+
+test('a malformed hash with a guard asks once, and rewrites the address only after a yes', async () => {
+  let asked = 0;
+  const g = guarded(() => { asked += 1; return true; });
+  g.win.location.hash = '#/lesson/bad';
+  g.fire();
+  assert.equal(g.win.location.hash, '#/lesson/bad'); // not rewritten before the guard decided
+  await tick();
+  assert.equal(g.win.location.hash, '#/home');
+  g.fire(); // the hashchange caused by our own rewrite
+  await tick();
+  assert.equal(asked, 1);
+  assert.deepEqual(g.seen, ['sandbox', 'home']);
+});
+
+test('a malformed hash that a no refuses is put back and asks only once', async () => {
+  let asked = 0;
+  const g = guarded(() => { asked += 1; return false; });
+  g.win.location.hash = '#/sandbox/x';
+  g.fire();
+  await tick();
+  assert.equal(g.win.location.hash, '#/sandbox');
+  g.fire();
+  await tick();
+  assert.equal(asked, 1);
+  assert.deepEqual(g.seen, ['sandbox']);
+});
+
+test('a guard that throws counts as no', async () => {
+  const g = guarded(() => { throw new Error('boom'); });
+  g.win.location.hash = '#/settings';
+  g.fire();
+  await tick();
+  assert.equal(g.win.location.hash, '#/sandbox');
+  assert.deepEqual(g.seen, ['sandbox']);
 });
 
 test('replace rewrites the address without a new history entry and does not show the route again', () => {
