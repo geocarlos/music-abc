@@ -1,3 +1,4 @@
+%output-expect: K_DUPLICATE X_MISSING
 %lint-expect: X_MISSING
 T:Evening song
 M:3/4

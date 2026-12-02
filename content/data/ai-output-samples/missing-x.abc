@@ -1,0 +1,7 @@
+%output-expect: X_MISSING
+%lint-expect: X_MISSING
+T:Morning Bell
+M:3/4
+L:1/4
+K:F
+F A c | f2 c | A F C | F3 |]

@@ -1,0 +1,15 @@
+%output-expect: CHATTER CODE_FENCE
+%lint-expect: CODE_FENCE CHATTER
+Sure! Here is a gentle waltz in G major for you:
+
+```abc
+X:1
+T:Garden Waltz
+M:3/4
+L:1/4
+K:G
+G B d | g2 d | e c A | D3 |
+B d g | a2 f | g d B | G3 |]
+```
+
+I hope you enjoy it! Let me know if you would like any changes.

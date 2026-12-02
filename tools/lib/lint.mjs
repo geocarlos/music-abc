@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { loadAbcjs } from './load-abcjs.mjs';
 import { createEngine, runRubric, render } from '../../src/music_abc/assets/js/validators/index.js';
 import { PRESCAN_SEVERITY } from '../../src/music_abc/assets/js/validators/prescan.js';
+import { validateOutput } from '../../src/music_abc/assets/js/validators/prompt-score.js';
 import { EXPECT_CODES } from '../../src/music_abc/assets/js/validators/spec.js';
 import { gradeBuild, expectedBuild } from '../../src/music_abc/assets/js/validators/build.js';
 import { fillTemplate, gradeFix, hasNestedQuantifier } from '../../src/music_abc/assets/js/validators/grade-edit.js';
@@ -102,6 +103,10 @@ export function scanAssetUrls(assetsDir, rootDir) {
 
 /** The seeded-defect directive of a data file; `compile.mjs` strips these lines from the compiled output. */
 export const LINT_EXPECT = /^%\s*lint-expect:(.*)$/;
+/** An AI-output sample also declares what the learner-facing `validateOutput` reports for it (every code, warnings included, exactly). */
+export const OUTPUT_EXPECT = /^%\s*output-expect:(.*)$/;
+/** Any directive line the compiler strips from shipped data files. */
+export const DIRECTIVE = /^%\s*(?:lint|output)-expect:/;
 const BAR_CHECKS =['bars.match', 'voices.aligned', 'voices.barCountEqual'];
 
 /**
@@ -274,6 +279,18 @@ function lintStructure(rep, l, ctx) {
   if (meta.optional === true && !OPTIONAL_LESSONS.includes(meta.id)) rep.err('optional_not_allowed', file, frontLine(text, 'optional'), `lesson ${meta.id}: only ${OPTIONAL_LESSONS.join(' and ')} may be optional: true (use required: false on a step for a stretch task)`);
 }
 
+/** The learner-facing report of an AI-output sample must be what its `%output-expect:` lines declare (a clean sample declares none: write `%output-expect:`). A sample with no such line is not checked. */
+function lintSampleOutput(rep, engine, rel, text) {
+  const lines = text.split(/\r?\n/);
+  const at = lines.findIndex((l) => OUTPUT_EXPECT.test(l));
+  if (at < 0) return; // optional for lint (older fixtures); tests/js/prompt-samples.test.js requires it for every shipped sample
+  const declared = new Set(lines.flatMap((l) => (OUTPUT_EXPECT.exec(l) || [, ''])[1].split(/[\s,]+/).filter(Boolean)));
+  const shipped = lines.filter((l) => !DIRECTIVE.test(l)).join(String.fromCharCode(10));
+  const found = new Set(validateOutput(shipped, { engine, maxProblems: 200 }).problems.map((p) => p.code));
+  const extra = [...found].filter((c) => !declared.has(c)); const missing = [...declared].filter((c) => !found.has(c));
+  if (extra.length || missing.length) rep.err('output_expect', rel, at + 1, `the sample's output report does not match its %output-expect: line${extra.length ? `; undeclared: ${extra.join(', ')}` : ''}${missing.length ? `; declared but not reported: ${missing.join(', ')}` : ''}`);
+}
+
 /**
  * The lint stage.
  * @param {{lessons:Array<object>, files:Map<string,string>, instruments:object[]}} ctx see `lintContent` in compile.mjs
@@ -314,6 +331,7 @@ export function lintLessons(ctx) {
       }
     });
     judge(rep, { file: rel, who: 'data file', lineOf: (n) => n || 1 }, scanAbc(plain, text), declared.filter((c) => EXPECT_CODES.includes(c)));
+    if (rel.startsWith('data/ai-output-samples/')) lintSampleOutput(rep, plain, rel, text);
   }
   rep.list.push(...scanUrls(ctx.files, { loose: true }));
   return rep.list;

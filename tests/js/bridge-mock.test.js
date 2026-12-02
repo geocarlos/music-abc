@@ -21,7 +21,7 @@ test('every method returns an ok-shaped result', async () => {
     book_read: ['books/sample-book.abc'], book_save: ['books/sample-book.abc', 'X:1\nK:C\nC\n'],
     book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
-    log_client_error: ['lesson.load_failed'], sandbox_set_dirty: [true],
+    log_client_error: ['lesson.load_failed'], set_unsaved: [true],
   };
   for (const m of methods) {
     const api = createMockApi(); // fresh state per method
@@ -45,7 +45,7 @@ test('get_state has the documented shape', async () => {
 test('bad input returns {ok:false,error} and never throws', async () => {
   const api = createMockApi();
   for (const [m, args] of [['tune_read', ['books/x.abc']], ['tune_read', [5]], ['book_save', ['tunes/x.abc', 'a']],
-    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']], ['sandbox_set_dirty', ['yes']], ['sandbox_set_dirty', [1]]]) {
+    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']], ['set_unsaved', ['yes']], ['set_unsaved', [1]]]) {
     const res = await api[m](...args);
     assert.equal(res.ok, false, m);
     assert.equal(typeof res.error, 'string');
@@ -62,8 +62,23 @@ test('save, append and delete behave like the real workspace', async () => {
   const second = await api.book_append(book, 'X:9\nT:B\nK:C\nD\n');
   assert.equal(second.x, 2);
   assert.match((await api.book_read(book)).text, /X:2\nT:B/);
+  const multi = await api.book_append(book, 'X:1\nT:C\nK:C\nE\n\nX:1\nT:D\nK:C\nF\n');
+  assert.equal(multi.x, 3);
+  assert.deepEqual((await api.book_read(book)).text.match(/^X:\d+$/gm), ['X:1', 'X:2', 'X:3', 'X:4']);
   await api.tune_delete(id);
   assert.equal((await api.tune_read(id)).ok, false);
+});
+
+test('book_append keeps header lines, recognises a BOM and numbers an untitled tune (as workspace.py)', async () => {
+  const api = createMockApi();
+  const { id: book } = await api.book_create('Mix');
+  await api.book_append(book, '% by AI\nX:1\nT:a\nK:C\nC|]\n');
+  assert.equal((await api.book_read(book)).text, '% by AI\nX:1\nT:a\nK:C\nC|]\n');
+  await api.book_append(book, '%abc-2.1\n\nX:5\nT:b\nK:C\nD|]\n');
+  assert.ok((await api.book_read(book)).text.endsWith('C|]\n\n%abc-2.1\n\nX:2\nT:b\nK:C\nD|]\n'));
+  const r = await api.book_append(book, '﻿T:lost\nK:C\nE|]\n\nX:9\nT:c\nK:C\nF|]\n');
+  assert.equal(r.x, 3);
+  assert.ok((await api.book_read(book)).text.endsWith('\n\nX:3\nT:lost\nK:C\nE|]\n\nX:4\nT:c\nK:C\nF|]\n'));
 });
 
 test('call() turns a throwing or malformed bridge into a failed result', async () => {

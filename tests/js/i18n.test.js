@@ -168,7 +168,7 @@ test('every t() key literal under lesson/, exercises/, components/ and shell/ ex
   const jsRoot = fileURLToPath(new URL('../../src/music_abc/assets/js/', import.meta.url));
   const T_CALL = /\bt\(\s*['"]([A-Za-z][\w]*(?:\.[\w]+)+)['"]/g;
   let seen = 0;
-  for (const dir of ['lesson', 'exercises', 'components', 'shell']) {
+  for (const dir of ['lesson', 'exercises', 'components', 'shell', 'tools']) {
     for (const file of jsFiles(path.join(jsRoot, dir))) {
       for (const m of readFileSync(file, 'utf8').matchAll(T_CALL)) {
         seen += 1;

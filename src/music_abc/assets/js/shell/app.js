@@ -9,6 +9,7 @@ import { createNav } from './nav.js';
 import { renderView } from './views.js';
 import { createProgressClient } from './progress-client.js';
 import { mountProgressNotice } from './progress-notice.js';
+import { createUnsaved } from './unsaved.js';
 import { clearSessions } from '../lesson/sessions.js';
 
 const LESSON_WIDTH_RANGE = [200, 2000];
@@ -195,8 +196,9 @@ export async function boot() {
     return;
   }
 
-  // A reload while the sandbox was dirty would leave the app's close prompt armed: start from a clean flag.
-  call(api, 'sandbox_set_dirty', false);
+  // A reload while a tool held unsaved work would leave the app's close prompt armed: start from a clean flag.
+  const unsaved = createUnsaved((v) => call(api, 'set_unsaved', v));
+  unsaved.sync();
 
   const store = createStore({
     route: null, settings: state.settings, settingsReadOnly: !!state.settings_read_only,
@@ -303,6 +305,7 @@ export async function boot() {
       setPersonalization: (key, value) => progress.setPersonalization(key, value),
       replaceRoute: (r) => router.replace(r),
       setLeaveGuard: (fn) => { leaveGuard = fn; },
+      setUnsaved: (owner, on) => unsaved.set(owner, on),
     });
     dispose = shown.dispose;
     panes.dataset.layout = shown.layout;

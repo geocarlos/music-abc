@@ -37,7 +37,7 @@ test('the fixture compiles to the documented files', () => {
   assert.equal(r.ok, true, messages(r));
   assert.deepEqual([...r.outputs.keys()].sort(), [
     'cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'lessons/m2-l3.json',
-    'manifest.json', 'prompt-checklist.json', 'samples/sample-one.json', 'tunebooks/messy.abc',
+    'manifest.json', 'prompt-checklist.json', 'samples/index.json', 'samples/sample-one.json', 'tunebooks/messy.abc',
   ]);
   const m = r.manifest;
   assert.equal(m.contentVersion.length, 64);
@@ -208,7 +208,7 @@ test('the CLI writes the documented files, twice byte-identically, and replaces 
   const r1 = build('--src', FIXTURE, '--out', out);
   assert.equal(r1.status, 0, r1.stderr);
   const files = listFiles(out);
-  assert.deepEqual(files, ['cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'lessons/m2-l3.json', 'manifest.json', 'prompt-checklist.json', 'samples/sample-one.json', 'tunebooks/messy.abc']);
+  assert.deepEqual(files, ['cheatsheets/m2.html', 'glossary.json', 'lessons/m2-cp.json', 'lessons/m2-l1.json', 'lessons/m2-l2.json', 'lessons/m2-l3.json', 'manifest.json', 'prompt-checklist.json', 'samples/index.json', 'samples/sample-one.json', 'tunebooks/messy.abc']);
   const snapshot = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(out, f))]));
   fs.writeFileSync(path.join(out, 'lessons', 'stale.json'), '{}');
   const r2 = build(`--src=${FIXTURE}`, `--out=${out}`);
@@ -238,7 +238,8 @@ test('a data-only content/ (the prompt checklist, no course.yml yet) builds with
   const out = tmp();
   const run = build('--out', out); // the default content/ of the repo
   assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json']);
+  const samples = fs.readdirSync(path.join(repo, 'content', 'data', 'ai-output-samples')).filter((f) => f.endsWith('.abc')).map((f) => `samples/${f.replace(/.abc$/, '.json')}`);
+  assert.deepEqual(listFiles(out), ['glossary.json', 'manifest.json', 'prompt-checklist.json', ...samples, 'samples/index.json'].sort());
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')).modules, []);
   assert.ok(JSON.parse(fs.readFileSync(path.join(out, 'prompt-checklist.json'), 'utf8')).items.length >= 9);
   // data files alone are fine; a lesson without course.yml is still an error

@@ -29,7 +29,7 @@ const nameOf = (id) => String(id || '').replace(/^(tunes|books)\//, '').replace(
  * Build the sandbox in `main` (below the heading the view already put there).
  * @param {HTMLElement} main
  * @param {{api: object, store: {get: Function}, shortcuts: Record<string, Function>,
- *   setLeaveGuard?: (fn: (() => Promise<boolean>) | null) => void}} ctx
+ *   setLeaveGuard?: (fn: (() => Promise<boolean>) | null) => void, setUnsaved?: (owner: string, unsaved: boolean) => void}} ctx
  * @returns {{dispose: () => void}}
  */
 export function mountSandbox(main, ctx) {
@@ -37,8 +37,6 @@ export function mountSandbox(main, ctx) {
   const doc = createDoc(kept || { id: null, text: NEW_TUNE_TEXT });
   let alive = true;
   let wb = null;
-  let reported = null; // what the app last confirmed about the dirty state
-  let sending = false;
   let dialogs = 0; // open dialogs: the Ctrl+S shortcut is ignored meanwhile
   let queue = Promise.resolve(); // saves, opens and the like run one after another
 
@@ -91,17 +89,8 @@ export function mountSandbox(main, ctx) {
     multi.hidden = tuneCount(doc.text) < 2;
   }
 
-  /** Tell the app whether the window may close without asking. Only changes are sent. */
-  function report() {
-    if (sending || reported === doc.dirty) return;
-    const want = doc.dirty;
-    sending = true;
-    call(api, 'sandbox_set_dirty', want).then((res) => {
-      sending = false;
-      if (res.ok) reported = want; // a failed report is retried with the next change
-      if (alive && res.ok) report(); // the state moved on while this was in flight
-    });
-  }
+  /** Tell the shell whether the sandbox holds unsaved work (the native close prompt reads it). */
+  function report() { ctx.setUnsaved?.('sandbox', doc.dirty); }
 
   function changed() { paint(); report(); }
 
@@ -269,10 +258,10 @@ export function mountSandbox(main, ctx) {
       kept = doc.dirty ? null : { id: doc.id, text: doc.text };
       if (shortcuts.save === saveShortcut) delete shortcuts.save;
       ctx.setLeaveGuard?.(null);
+      ctx.setUnsaved?.('sandbox', false);
       if (wb) wb.destroy();
       wb = null;
       root.remove();
-      if (reported !== false) call(api, 'sandbox_set_dirty', false);
     },
   };
 }

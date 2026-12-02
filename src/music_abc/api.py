@@ -80,7 +80,7 @@ class Api:
     def __init__(self, settings: Settings, progress: ProgressStore, workspace: Workspace,
                  dialogs: Dialogs, window_ops: Any = None, *,
                  reveal: "Callable[[str], None] | None" = None,
-                 on_sandbox_dirty: "Callable[[bool], None] | None" = None,
+                 on_unsaved: "Callable[[bool], None] | None" = None,
                  log_dir: "str | Path | None" = None,
                  assets_dir: "str | Path | None" = None,
                  soundbank_dir: "str | Path | None" = None,
@@ -91,7 +91,7 @@ class Api:
         self._dialogs = dialogs
         self._window_ops = window_ops
         self._reveal = reveal
-        self._on_sandbox_dirty = on_sandbox_dirty
+        self._on_unsaved = on_unsaved
         self._log_dir = Path(log_dir) if log_dir is not None else None
         self._assets_dir = Path(assets_dir) if assets_dir is not None else None
         self._soundbank_dir = Path(soundbank_dir) if soundbank_dir is not None else None
@@ -266,12 +266,12 @@ class Api:
         return {"ok": True}
 
     @_safe
-    def sandbox_set_dirty(self, dirty: Any) -> dict:
-        """Tell the app whether the sandbox holds unsaved changes (the window-close prompt reads it)."""
+    def set_unsaved(self, dirty: Any) -> dict:
+        """Tell the app whether any tool holds unsaved work (the window-close prompt reads it)."""
         if not isinstance(dirty, bool):
             raise ValueError("The flag must be true or false.")
-        if self._on_sandbox_dirty is not None:
-            self._on_sandbox_dirty(dirty)
+        if self._on_unsaved is not None:
+            self._on_unsaved(dirty)
         return {"ok": True}
 
     # ----- diagnostics -------------------------------------------------------------------------------

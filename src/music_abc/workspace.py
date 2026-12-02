@@ -73,6 +73,36 @@ def _valid_filename(filename: str) -> bool:
             and not _BAD_CHARS.search(stem) and not _is_reserved(stem))
 
 
+def _is_tune(text: str) -> bool:
+    """Whether text before the first ``X:`` is a tune that lost its ``X:`` (it has a ``K:`` line or music) and not just
+    file header lines (comments such as ``%abc-2.1``, ``T:``/``C:``-style fields, blank lines)."""
+    for line in text.split("\n"):
+        s = line.strip()
+        if s and not s.startswith("%") and (s.startswith("K:") or not re.match(r"[A-Za-z]:", s)):
+            return True
+    return False
+
+
+def _number_tunes(text: str, first: int) -> str:
+    """Give every tune of ``text`` (LF newlines) an ``X:`` line numbered ``first``, ``first + 1``, ...: each ``X:`` line
+    is renumbered, and text before the first one that is itself a tune (``K:`` or music, no ``X:``) gets one; file header
+    lines before the first ``X:`` stay as they are. Nothing else changes."""
+    marks = list(_X_LINE.finditer(text))
+    lead = text[:marks[0].start()] if marks else text
+    out = []
+    n = first
+    if _is_tune(lead) or (not marks and lead.strip()):
+        out.append(f"X:{n}\n{lead}")
+        n += 1
+    else:
+        out.append(lead)
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        out.append(f"X:{n}" + text[m.end():end])
+        n += 1
+    return "".join(out)
+
+
 class Workspace:
     def __init__(self, root: str | Path) -> None:
         self._root = Path(root)
@@ -257,8 +287,9 @@ class Workspace:
         return self._id_of(path)
 
     def book_append(self, id_: str, abc: str) -> dict:
-        """Append a tune to a book, numbered with the next free ``X:`` (highest existing + 1), after a
-        blank line. A leading ``X:`` line in ``abc`` is replaced; without one it is inserted."""
+        """Append tunes to a book after a blank line. Every appended tune is numbered in turn from the next
+        free ``X:`` (highest existing + 1): an ``X:`` line is replaced, a tune without one gets one. ``x`` is the
+        first number."""
         if not isinstance(id_, str) or not id_.startswith(BOOKS_DIR + "/"):
             raise WorkspaceError("That file is not a tune book.")
         abc = self._check_text(abc)
@@ -271,13 +302,10 @@ class Workspace:
             raise WorkspaceError(f"Could not read the file: {_why(e)}") from e
         numbers = [int(m.group(1)) for m in _X_LINE.finditer(doc.text) if m.group(1)]
         x = (max(numbers) if numbers else 0) + 1
-        tune = abc.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+        tune = abc.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").strip("\n")
         if not tune.strip():
             raise WorkspaceError("There is no tune to add.")
-        if _X_LINE.search(tune):
-            tune = _X_LINE.sub(f"X:{x}", tune, count=1)
-        else:
-            tune = f"X:{x}\n{tune}"
+        tune = _number_tunes(tune, x)
         existing = doc.text.rstrip("\n")
         new_text = (existing + "\n\n" if existing.strip() else "") + tune + "\n"
         self._check_text(new_text)

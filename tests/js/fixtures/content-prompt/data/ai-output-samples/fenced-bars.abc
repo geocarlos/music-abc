@@ -1,3 +1,4 @@
+%output-expect: BAR_OVER BAR_UNDER CHATTER CODE_FENCE
 %lint-expect: CODE_FENCE CHATTER BAR_LENGTH
 Sure! Here is a tune for you:
 

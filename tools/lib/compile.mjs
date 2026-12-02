@@ -22,7 +22,7 @@
 //   data/glossary.yml                [{id, term, definition}]
 //   data/prompt-checklist.yml        {items: [{id, label, hint?, weight?, required?, min?, rules: [{label?, regex? | keywords?, flags?}]}]} (rules: validators/prompt-score.js)
 //   data/cheatsheets/<name>.md       Markdown, compiled to HTML
-//   data/ai-output-samples/<id>.abc  compiled to samples/<id>.json {id, abc}
+//   data/ai-output-samples/<id>.abc  compiled to samples/<id>.json {id, abc}, plus samples/index.json {samples: [id...]} (declare the output with `%output-expect:`, see lint.mjs)
 //   data/tunebooks/<name>.abc        copied (without `%lint-expect:` directive lines)
 //
 // The lint stage (task 17, `lint.mjs`) hooks in through `options.lint` (default `lintContent`).
@@ -34,7 +34,7 @@ import MarkdownIt from 'markdown-it';
 import { validateCourse, validateProse, TOKENS } from '../../src/music_abc/assets/js/validators/spec.js';
 import { validateChecklist } from '../../src/music_abc/assets/js/validators/prompt-score.js';
 import { isModuleId, isLessonId, isCheckpointId } from '../../src/music_abc/assets/js/validators/progress-rules.js';
-import { lintLessons, LINT_EXPECT } from './lint.mjs';
+import { lintLessons, DIRECTIVE } from './lint.mjs';
 
 /** Version of the manifest layout. */
 export const SCHEMA = 1;
@@ -426,8 +426,8 @@ function dataFiles(files, dir, ext, problems) {
   return out;
 }
 
-/** Drop the `%lint-expect:` lines (lint directives, see lint.mjs): they are not shipped to learners and do not change the content version. */
-const stripDirectives = (text) => text.split('\n').filter((l) => !LINT_EXPECT.test(l)).join('\n');
+/** Drop the `%lint-expect:` and `%output-expect:` lines (lint directives, see lint.mjs): they are not shipped to learners and do not change the content version. */
+const stripDirectives = (text) => text.split('\n').filter((l) => !DIRECTIVE.test(l)).join('\n');
 
 // ---- lessons ----------------------------------------------------------------------------------------------
 
@@ -549,7 +549,10 @@ export function compileContent(files, options) {
 
   const cheatsheets = []; const samples = []; const tunebooks = [];
   for (const [stem, text, rel] of dataFiles(files, 'cheatsheets', '.md', problems)) cheatsheets.push([stem, markdownToHtml(text, rel, problems)]);
-  for (const [stem, text] of dataFiles(files, 'ai-output-samples', '.abc', problems)) samples.push([stem, stripDirectives(text)]);
+  for (const [stem, text, rel] of dataFiles(files, 'ai-output-samples', '.abc', problems)) {
+    if (stem === 'index') problems.push(problem('error', 'file_name', rel, null, 'the file name "index" is reserved for the list of samples'));
+    else samples.push([stem, stripDirectives(text)]);
+  }
   for (const [stem, text] of dataFiles(files, 'tunebooks', '.abc', problems)) tunebooks.push([`${stem}.abc`, stripDirectives(text)]);
 
   // module directories (matched by number) and lessons
@@ -630,6 +633,7 @@ export function compileContent(files, options) {
   outputs.set('prompt-checklist.json', stableJson({ items: checklist }));
   for (const [stem, html] of cheatsheets) outputs.set(`cheatsheets/${stem}.html`, html);
   for (const [stem, abc] of samples) outputs.set(`samples/${stem}.json`, stableJson({ id: stem, abc }));
+  if (samples.length) outputs.set('samples/index.json', stableJson({ samples: samples.map(([stem]) => stem) })); // the list the Prompt Workshop offers
   for (const [name, abc] of tunebooks) outputs.set(`tunebooks/${name}`, abc);
 
   const body = { schema: SCHEMA, title: course.title, tokens: course.tokens, modules, glossary: glossary.map((t) => t.id) };

@@ -9,13 +9,14 @@ import { h, button } from '../../core/dom.js';
 import { gradeFix } from '../../validators/grade-edit.js';
 import { scorePrompt, stripFences, validateOutput, fixSpecFor, gradePrompt, MAX_PROMPT_CHARS, MAX_OUTPUT_CHARS } from '../../validators/prompt-score.js';
 import { graderFor, mountEditor } from './edit-common.js';
+import { checklistRows, problemList } from '../../components/prompt-parts.js';
 
 const SAMPLE_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$/;
 let checklistPromise = null;
 const samplePromises = new Map();
 
 /** The compiled checklist items, fetched once (a failure is not cached). @returns {Promise<object[]>} */
-function loadChecklist() {
+export function loadChecklist() {
   checklistPromise ||= (async () => {
     const res = await fetch('content/prompt-checklist.json');
     if (!res.ok) throw new Error(`prompt-checklist.json: ${res.status}`);
@@ -27,7 +28,7 @@ function loadChecklist() {
 }
 
 /** One provided AI answer (`samples/<id>.json`: `{id, abc}`). @param {string} id @returns {Promise<string>} */
-function loadSample(id) {
+export function loadSample(id) {
   if (!SAMPLE_ID.test(id)) return Promise.reject(new Error(`bad sample id ${id}`));
   if (!samplePromises.has(id)) {
     samplePromises.set(id, (async () => {
@@ -88,19 +89,7 @@ export const promptType = {
       if (!checklist) return;
       const sc = scorePrompt(area.value, checklist, spec.checklist, { requiredItems: spec.requiredItems });
       scoreLine.textContent = t('prompt.score', { present: sc.present, total: sc.total });
-      list.replaceChildren(...sc.items.map((i) => {
-        const li = h('li', { cls: `pr-item ${i.present ? 'ok' : 'todo'}`, attrs: { 'data-item': i.id } },
-          h('span', { cls: 'pr-mark', text: i.present ? '✓ ' : '○ ', attrs: { 'aria-hidden': 'true' } }),
-          h('strong', { text: i.label }),
-          h('span', { cls: 'sr-only', text: `: ${t(i.present ? 'prompt.item.present' : 'prompt.item.missing')}` }));
-        if ((spec.requiredItems || []).includes(i.id)) li.append(h('span', { cls: 'pr-tag', text: ` (${t('prompt.item.essential')})` }));
-        if (i.present && i.evidence) li.append(h('span', { cls: 'pr-evidence muted', text: ' ' + t('prompt.item.found', { evidence: `"${i.evidence}"` }) }));
-        if (!i.present && checked) {
-          if (i.hint) li.append(h('span', { cls: 'pr-hint', text: ' ' + i.hint }));
-          if (i.missing.length > 1) li.append(h('span', { cls: 'pr-hint', text: ' ' + t('prompt.item.needs', { parts: i.missing.join(', ') }) }));
-        }
-        return li;
-      }));
+      list.replaceChildren(...checklistRows(sc, { required: spec.requiredItems, hints: checked }));
     }
     loadChecklist().then((items) => { if (!alive) return; checklist = items; loading.remove(); paint(); }, () => {
       if (alive) { loading.textContent = t('prompt.loadFailed'); loading.setAttribute('role', 'alert'); }
@@ -132,12 +121,7 @@ export const promptType = {
       fixBtn.disabled = r.tunes === 0;
       fixBtn.textContent = t(r.ok && !r.problems.length ? 'prompt.fix.preview' : 'prompt.fix.open');
       if (!r.problems.length) { reportBox.append(h('p', { cls: 'notice success', text: t('prompt.output.ok', { voices: r.voices }) })); return; }
-      const ul = h('ul', { cls: 'pr-problems' });
-      for (const p of r.problems) {
-        ul.append(h('li', { cls: `pr-problem ${p.severity}` },
-          h('strong', { text: t(p.severity === 'error' ? 'prompt.output.error' : 'prompt.output.warning') + ': ' }), h('span', { text: p.message })));
-      }
-      reportBox.append(h('p', { cls: 'pr-found', text: t('prompt.output.problems', { count: r.problems.length }) }), ul);
+      reportBox.append(h('p', { cls: 'pr-found', text: t('prompt.output.problems', { count: r.problems.length }) }), problemList(r.problems));
       ctx.announce(t('prompt.output.problems', { count: r.problems.length }));
     }
     async function openFix() {

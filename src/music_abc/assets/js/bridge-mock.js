@@ -117,8 +117,24 @@ function checkText(text) {
   return text;
 }
 
+/** Mirror of `workspace._number_tunes`: every tune gets the next X: number in turn; text before the first X: is a tune without one. */
+function numberTunes(text, first) {
+  const marks = [...text.matchAll(/^X:[ \t]*(\d*)[ \t]*(?:%.*)?$/gm)];
+  const lead = marks.length ? text.slice(0, marks[0].index) : text;
+  let n = first;
+  let out = '';
+  const isTune = lead.split('\n').some((l) => { const s = l.trim(); return s && !s.startsWith('%') && (s.startsWith('K:') || !/^[A-Za-z]:/.test(s)); });
+  if (isTune || (!marks.length && lead.trim())) { out += `X:${n}\n${lead}`; n += 1; } else out += lead;
+  marks.forEach((m, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
+    out += `X:${n}${text.slice(m.index + m[0].length, end)}`;
+    n += 1;
+  });
+  return out;
+}
+
 // ---- progress rules (progress.py) ---------------------------------------------------------------
-const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const nowIso =() => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 
 function emptyDoc() {
   const now = nowIso();
@@ -409,10 +425,9 @@ export function createMockApi(search = '') {
       const current = files.get(key);
       const numbers = [...current.matchAll(/^X:[ \t]*(\d*)[ \t]*(?:%.*)?$/gm)].filter((m) => m[1]).map((m) => Number(m[1]));
       const x = (numbers.length ? Math.max(...numbers) : 0) + 1;
-      let tune = abc.replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '');
+      let tune = abc.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '');
       if (!tune.trim()) throw new MockError('There is no tune to add.');
-      tune = /^X:[ \t]*(\d*)[ \t]*(?:%.*)?$/m.test(tune)
-        ? tune.replace(/^X:[ \t]*(\d*)[ \t]*(?:%.*)?$/m, `X:${x}`) : `X:${x}\n${tune}`;
+      tune = numberTunes(tune, x);
       const head = current.replace(/\n+$/, '');
       files.set(key, (head.trim() ? head + '\n\n' : '') + tune + '\n');
       return OK({ id, x });
@@ -451,7 +466,7 @@ export function createMockApi(search = '') {
       return OK();
     }),
 
-    sandbox_set_dirty: safe(async (dirty) => {
+    set_unsaved: safe(async (dirty) => {
       if (typeof dirty !== 'boolean') throw new MockError('The flag must be true or false.');
       return OK();
     }),
