@@ -15,6 +15,7 @@ import { loadInstruments } from '../instruments.js';
 import { createWorkbench } from '../components/workbench.js';
 import { instrumentChoices } from '../components/workbench-model.js';
 import { openDialog } from '../components/dialog.js';
+import { requestBook } from './tunebook-model.js';
 import { showToast } from '../components/toast.js';
 import {
   NEW_TUNE_TEXT, booksOf, createDoc, exportName, mayContinue, needsPrompt, suggestedName, tuneCount, tunesOf,
@@ -109,7 +110,9 @@ export function mountSandbox(main, ctx) {
       tuneList.append(h('li', null, b));
     }
     for (const i of booksOf(res.items)) {
-      bookList.append(h('li', { cls: 'sandbox-book' }, h('span', { text: i.name }),
+      const manage = h('a', { text: i.name, attrs: { href: '#/books', title: t('sandbox.manageHint', { name: i.name }) } });
+      manage.addEventListener('click', () => requestBook(i.id)); // the manager opens this book
+      bookList.append(h('li', { cls: 'sandbox-book' }, manage,
         button(t('sandbox.revealShort'), () => run(async () => {
           const r = await call(api, 'reveal', i.id);
           if (!r.ok) toast(r.error || t('sandbox.revealFailed'), 'error');

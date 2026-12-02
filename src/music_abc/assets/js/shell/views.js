@@ -1,4 +1,4 @@
-/** Route to view: the lesson, home, settings, sandbox, prompt workshop and cheat sheet views are real; the rest are placeholders for later tasks.
+/** Route to view: the lesson, home, settings, sandbox, tune book, prompt workshop and cheat sheet views are real; the rest are placeholders for later tasks.
  * All text is set with `textContent`. */
 import { t } from '../core/i18n.js';
 import { renderHome } from './home.js';
@@ -73,6 +73,19 @@ export function renderView(route, ctx) {
       .catch((e) => {
         console.error(e);
         if (!disposed) main.appendChild(Object.assign(el('p', t('workshop.failed'), 'notice error'), { role: 'alert' }));
+      });
+    return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
+  }
+  if (route.name === 'books') {
+    const title = t('view.books.title');
+    const h1 = heading('h1', title);
+    main.append(h1);
+    let disposed = false;
+    let stop = () => {};
+    import('../tools/tunebook-manager.js').then((m) => { if (!disposed) stop = m.mountBooks(main, ctx).dispose; })
+      .catch((e) => {
+        console.error(e);
+        if (!disposed) main.appendChild(Object.assign(el('p', t('books.failed'), 'notice error'), { role: 'alert' }));
       });
     return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
   }

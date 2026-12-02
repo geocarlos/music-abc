@@ -1,0 +1,23 @@
+%lint-expect: X_DUPLICATE
+% Three original tunes, out of order, with a repeated number
+
+X:1
+T:River Jig
+M:6/8
+L:1/8
+K:D
+D E F A F D | F A d f d A | d f a f d A | D3 D3 |]
+
+X:1
+T:Lantern Waltz
+M:3/4
+L:1/4
+K:G
+G A B | d B G | A B c | d3 |]
+
+X:3
+T:Morning Steps
+M:4/4
+L:1/4
+K:C
+C D E F | G A B c |]

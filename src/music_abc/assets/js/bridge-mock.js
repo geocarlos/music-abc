@@ -6,7 +6,8 @@
  * Query flags (all optional): `theme=light|dark|auto`, `zoom=1.2`, `readonly=1` (settings and progress are read-only,
  * as when a newer app wrote the files: `settings_read_only` true, `settings_saved` false, progress `read_only` true
  * and every progress write refused), `cancel=1` (every native dialog is cancelled), `progressfail=1` (every progress
- * write fails, to see the error handling), `notice=1` (starts with a corrupt-file notice). */
+ * write fails, to see the error handling), `notice=1` (starts with a corrupt-file notice), `backupfail=1` (every
+ * `book_backup` fails) and `bookwritefail=1` (every `book_save` fails), to see how the tune book manager copes. */
 
 const NEW_TUNE = 'X:1\nT:Untitled\nM:4/4\nL:1/8\nK:C\n|: C2 E2 G2 c2 | B2 G2 D2 G2 | A2 F2 E2 D2 | C8 :|\n';
 const SAMPLE_BOOK = 'X:1\nT:First tune\nM:3/4\nL:1/8\nK:D\n|: d2 A2 F2 | G2 E2 C2 | D6 :|\n';
@@ -20,6 +21,7 @@ const MAX_ID_CHARS = 300;
 const MAX_PAYLOAD_KEYS = 200;
 const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_STEM = 80;
+const BACKUPS_KEPT = 10;
 const MAX_ATTEMPTS = 10;
 const MAX_COUNT = 100000;
 const MAX_STYLE_CHARS = 40;
@@ -304,6 +306,8 @@ export function createMockApi(search = '') {
   const readOnly = q.get('readonly') === '1';
   const cancelDialogs = q.get('cancel') === '1';
   const failWrites = q.get('progressfail') === '1';
+  const failBackups = q.get('backupfail') === '1';
+  const failBookWrites = q.get('bookwritefail') === '1';
   const settings = {
     theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
     editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
@@ -313,6 +317,7 @@ export function createMockApi(search = '') {
   let doc = emptyDoc();
   let notice = q.get('notice') === '1' ? 'Your progress file was damaged. It was set aside and a fresh one started.' : '';
   const files = new Map([['tunes/untitled.abc', NEW_TUNE], ['books/sample-book.abc', SAMPLE_BOOK]]);
+  const backups = new Map(); // `<stem>.<stamp>.abc.bak` -> text; not listed, like on disk
 
   const kindOf = (id) => (id.startsWith('books/') ? 'book' : 'tune');
   const items = () => [...files.entries()].map(([id, text]) => (
@@ -415,6 +420,7 @@ export function createMockApi(search = '') {
       str(text, 'The text', { max: MAX_BYTES });
       checkText(text);
       checkPath(id);
+      if (failBookWrites) throw new MockError('Could not save the file: the disk is not available (mock).');
       return OK({ id: save(id, text) });
     }),
     book_append: safe(async (id, abc) => {
@@ -431,6 +437,24 @@ export function createMockApi(search = '') {
       const head = current.replace(/\n+$/, '');
       files.set(key, (head.trim() ? head + '\n\n' : '') + tune + '\n');
       return OK({ id, x });
+    }),
+    book_backup: safe(async (id) => {
+      const key = existing(idIn(id, 'books', 'book'));
+      if (failBackups) throw new MockError('Could not make a backup: the disk is not available (mock).');
+      const stem = key.split('/')[1].slice(0, -4);
+      const p2 = (n) => String(n).padStart(2, '0');
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+      let name = `${stem}.${stamp}.abc.bak`;
+      for (let n = 2; backups.has(name); n += 1) name = `${stem}.${stamp}-${n}.abc.bak`;
+      backups.set(name, files.get(key));
+      const mine = [...backups.keys()].filter((k) => k.startsWith(`${stem}.`)).sort();
+      for (const old of mine.slice(0, Math.max(0, mine.length - BACKUPS_KEPT))) backups.delete(old);
+      return OK({ backup: name });
+    }),
+    book_delete: safe(async (id) => {
+      files.delete(existing(idIn(id, 'books', 'book')));
+      return OK();
     }),
     book_create: safe(async (name) => {
       str(name, 'The name');

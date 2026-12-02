@@ -15,6 +15,7 @@ All failures raise :class:`WorkspaceError`; the API bridge turns that into ``{ok
 from __future__ import annotations
 
 import re
+import time
 import unicodedata
 from pathlib import Path
 
@@ -25,6 +26,7 @@ BOOKS_DIR = "books"
 TRASH_DIR = ".trash"
 DEFAULT_BOOK = "My Tune Book"
 MAX_STEM = 80  # characters of file name without ".abc"
+BACKUPS_KEPT = 10  # newest ``.abc.bak`` copies kept per book; older ones are pruned
 
 _RESERVED = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
              *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10)),
@@ -285,6 +287,63 @@ class Workspace:
         path = self._confined(folder / self._unique_name(folder, sanitize_name(name, "Tune Book")))
         self._write(path, "")
         return self._id_of(path)
+
+    def book_backup(self, id_: str) -> str:
+        """Copy a book byte for byte to ``books/<name>.<YYYYMMDD-HHMMSS>.abc.bak`` (``-2``, ``-3``... when that
+        second is taken) and return the backup's file NAME (never a path). The copy is created exclusively, so
+        an existing backup is never overwritten, and a failed copy leaves no partial file. Only the newest
+        ``BACKUPS_KEPT`` backups of the same book are kept. Backups are not ``.abc`` files, so they never show
+        in the tune and book lists."""
+        if not isinstance(id_, str) or not id_.startswith(BOOKS_DIR + "/"):
+            raise WorkspaceError("That file is not a tune book.")
+        path = self._existing(id_)
+        try:
+            data = path.read_bytes()
+        except OSError as e:
+            raise WorkspaceError(f"Could not read the book for the backup: {_why(e)}") from e
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        target = None
+        for n in range(1, 1000):
+            tail = "" if n == 1 else f"-{n}"
+            cand = self._confined(path.parent / f"{path.stem}.{stamp}{tail}.abc.bak")
+            try:
+                with open(cand, "xb") as f:
+                    target = cand
+                    f.write(data)
+                break
+            except FileExistsError:
+                target = None
+                continue
+            except OSError as e:
+                if target is not None:
+                    target.unlink(missing_ok=True)
+                raise WorkspaceError(f"Could not make a backup: {_why(e)}") from e
+        if target is None:
+            raise WorkspaceError("Could not make a backup: too many backups in one second.")
+        self._prune_backups(path, target)
+        return target.name
+
+    @staticmethod
+    def _prune_backups(path: Path, just_made: Path) -> None:
+        """Keep the newest ``BACKUPS_KEPT`` backups of this book, counting the one just made, which is never
+        removed. Only files named exactly like the ones ``book_backup`` generates
+        (``<name>.<YYYYMMDD-HHMMSS>[-N].abc.bak``) are app-managed and may be pruned; they are ordered by
+        modification time, not by the stamp in the name, so a clock change cannot make the new one look old."""
+        pattern = re.compile(re.escape(path.stem) + r"\.\d{8}-\d{6}(?:-\d+)?\.abc\.bak", re.IGNORECASE)
+        found = []
+        for p in path.parent.iterdir():
+            if p.name.lower() == just_made.name.lower() or not pattern.fullmatch(p.name):
+                continue
+            try:
+                found.append((p.stat().st_mtime_ns, p.name, p))
+            except OSError:
+                continue
+        found.sort()
+        for _, _, old in found[:max(0, len(found) - (BACKUPS_KEPT - 1))]:
+            try:
+                old.unlink()
+            except OSError:
+                pass  # a backup that cannot be pruned now is pruned next time
 
     def book_append(self, id_: str, abc: str) -> dict:
         """Append tunes to a book after a blank line. Every appended tune is numbered in turn from the next
