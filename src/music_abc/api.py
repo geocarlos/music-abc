@@ -30,6 +30,7 @@ from .workspace import BOOKS_DIR, TUNES_DIR, Workspace, WorkspaceError
 
 MAX_NAME_CHARS = 200
 MAX_PAYLOAD_KEYS = 200
+MAX_ID_CHARS = 300
 LOG_CODE = re.compile(r"[A-Za-z0-9_.:\-]{1,80}")
 LOG_MAX_BYTES = 256 * 1024
 LOG_BACKUPS = 2
@@ -70,7 +71,7 @@ def _str(value: Any, what: str, *, max_chars: int = MAX_NAME_CHARS, allow_empty:
 
 
 def _id_in(value: Any, folder: str, what: str) -> str:
-    if not isinstance(value, str) or not value.startswith(folder + "/"):
+    if not isinstance(value, str) or len(value) > MAX_ID_CHARS or not value.startswith(folder + "/"):
         raise ValueError(f"That is not a {what} id.")
     return value
 
@@ -79,6 +80,7 @@ class Api:
     def __init__(self, settings: Settings, progress: ProgressStore, workspace: Workspace,
                  dialogs: Dialogs, window_ops: Any = None, *,
                  reveal: "Callable[[str], None] | None" = None,
+                 on_sandbox_dirty: "Callable[[bool], None] | None" = None,
                  log_dir: "str | Path | None" = None,
                  assets_dir: "str | Path | None" = None,
                  soundbank_dir: "str | Path | None" = None,
@@ -89,6 +91,7 @@ class Api:
         self._dialogs = dialogs
         self._window_ops = window_ops
         self._reveal = reveal
+        self._on_sandbox_dirty = on_sandbox_dirty
         self._log_dir = Path(log_dir) if log_dir is not None else None
         self._assets_dir = Path(assets_dir) if assets_dir is not None else None
         self._soundbank_dir = Path(soundbank_dir) if soundbank_dir is not None else None
@@ -260,6 +263,15 @@ class Api:
         if self._reveal is None:
             raise ValueError("Showing files is not available.")
         self._reveal(str(self._workspace.path_of(id)))
+        return {"ok": True}
+
+    @_safe
+    def sandbox_set_dirty(self, dirty: Any) -> dict:
+        """Tell the app whether the sandbox holds unsaved changes (the window-close prompt reads it)."""
+        if not isinstance(dirty, bool):
+            raise ValueError("The flag must be true or false.")
+        if self._on_sandbox_dirty is not None:
+            self._on_sandbox_dirty(dirty)
         return {"ok": True}
 
     # ----- diagnostics -------------------------------------------------------------------------------

@@ -58,8 +58,7 @@ class AbcApp:
         self.server = AppServer()
         self.server.start()
         self.window: "webview.Window | None" = None
-        # True while the sandbox holds an unsaved buffer. Nothing sets it yet: the bridge has no method
-        # to report it, so the close prompt stays dormant until the sandbox task adds one.
+        # True while the sandbox holds an unsaved buffer; the page reports it through `sandbox_set_dirty`.
         self.sandbox_dirty = False
         self._state = "normal"  # normal | maximized | minimized
         self._save_settings = Debouncer(1.0, self.settings.save)
@@ -67,8 +66,11 @@ class AbcApp:
             settings, progress, workspace,
             Dialogs(open_file=self._open_dialog, save_file=self._save_dialog,
                     choose_folder=self._folder_dialog),
-            reveal=_reveal)
+            reveal=_reveal, on_sandbox_dirty=self._set_sandbox_dirty)
         self._closed = False
+
+    def _set_sandbox_dirty(self, dirty: bool) -> None:
+        self.sandbox_dirty = bool(dirty)
 
     # -- native dialogs (called from the bridge thread) ---------------------------------------------
     def _start_dir(self) -> str:

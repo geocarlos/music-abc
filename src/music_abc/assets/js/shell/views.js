@@ -1,4 +1,4 @@
-/** Route to view: the lesson, home and settings views are real; the rest are placeholders for later tasks.
+/** Route to view: the lesson, home, settings, sandbox and cheat sheet views are real; the rest are placeholders for later tasks.
  * All text is set with `textContent`. */
 import { t } from '../core/i18n.js';
 import { renderHome } from './home.js';
@@ -23,7 +23,7 @@ function heading(level, text, id) {
  * @param {import('./router.js').Route} route
  * @param {{lessonPane: HTMLElement, main: HTMLElement, store: object, updateSettings: Function, api?: object, progress?: object,
  *   shortcuts?: Record<string, Function>, onStepResult?: Function, onCheckpointResult?: Function, setPersonalization?: Function,
- *   replaceRoute?: Function}} ctx
+ *   replaceRoute?: Function, setLeaveGuard?: Function}} ctx
  * @returns {{title: string, layout: 'single'|'split', heading: HTMLElement, dispose: () => void}} what was shown;
  *   call `dispose` before rendering the next route
  */
@@ -49,20 +49,37 @@ export function renderView(route, ctx) {
     lessonPane.append(h);
     return { title, layout: 'split', heading: h, dispose() { disposed = true; stop(); } };
   }
-  if (route.name === 'dev') {
-    const title = t('dev.title');
-    const h = heading('h1', title);
-    main.append(h);
-    if (ctx.store.get('version') !== 'mock') {
-      main.appendChild(el('p', t('dev.mockOnly'), 'notice'));
-      return { title, layout: 'single', heading: h, dispose() {} };
-    }
-    // The workbench is development-only code: load it on demand, and drop it if the route changes meanwhile.
+  if (route.name === 'sandbox') {
+    const title = t('view.sandbox.title');
+    const h1 = heading('h1', title);
+    main.append(h1);
+    // The sandbox (workbench, abcjs) is loaded on demand; if the route changes meanwhile it is dropped.
     let disposed = false;
     let stop = () => {};
-    import('../dev/dev-workbench.js').then((m) => { if (!disposed) stop = m.mountDevWorkbench(main); })
-      .catch(() => { if (!disposed) main.appendChild(el('p', t('dev.loadFailed'), 'notice error')); });
-    return { title, layout: 'single', heading: h, dispose() { disposed = true; stop(); } };
+    import('../tools/sandbox.js').then((m) => { if (!disposed) stop = m.mountSandbox(main, ctx).dispose; })
+      .catch((e) => {
+        console.error(e);
+        if (!disposed) main.appendChild(Object.assign(el('p', t('sandbox.failed'), 'notice error'), { role: 'alert' }));
+      });
+    return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
+  }
+  if (route.name === 'cheatsheet') {
+    const title = t('cheatsheet.title');
+    const h1 = heading('h1', title);
+    const body = el('div', undefined);
+    main.append(h1, body);
+    let disposed = false;
+    let stop = () => {};
+    import('../tools/cheatsheet.js').then((m) => {
+      if (disposed) return;
+      // Picking another sheet keeps the address in step (no history entry, no re-render).
+      const view = m.mountCheatSheet(body, { sheet: route.sheet, onPick: (name) => ctx.replaceRoute?.({ name: 'cheatsheet', sheet: name }) });
+      stop = view.dispose;
+    }).catch((e) => {
+      console.error(e);
+      if (!disposed) main.appendChild(Object.assign(el('p', t('cheatsheet.failed'), 'notice error'), { role: 'alert' }));
+    });
+    return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
   }
   if (route.name === 'settings') {
     return renderSettings(main, ctx);

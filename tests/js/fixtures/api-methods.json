@@ -13,6 +13,7 @@
   "progress_reset",
   "progress_update",
   "reveal",
+  "sandbox_set_dirty",
   "settings_update",
   "tune_delete",
   "tune_read",

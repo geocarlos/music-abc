@@ -4,7 +4,7 @@ import { waitForBridge, call } from '../bridge.js';
 import { createStore } from '../core/store.js';
 import { loadStrings, t, translateDom } from '../core/i18n.js';
 import { $, announce, clamp, debounce, focusElement, isTyping, ownsSpace, Status } from '../core/util.js';
-import { createRouter } from './router.js';
+import { createRouter, parseRoute } from './router.js';
 import { createNav } from './nav.js';
 import { renderView } from './views.js';
 import { createProgressClient } from './progress-client.js';
@@ -195,6 +195,9 @@ export async function boot() {
     return;
   }
 
+  // A reload while the sandbox was dirty would leave the app's close prompt armed: start from a clean flag.
+  call(api, 'sandbox_set_dirty', false);
+
   const store = createStore({
     route: null, settings: state.settings, settingsReadOnly: !!state.settings_read_only,
     progress: state.progress, workspace: state.workspace, version: state.version,
@@ -260,8 +263,19 @@ export async function boot() {
   $('#topbar').after(noticeBar);
   mountProgressNotice(noticeBar, { store, client: progress });
 
-  const nav = createNav($('#nav'), {
-    onCheatSheet: () => (shortcuts.cheatsheet ? shortcuts.cheatsheet() : Status.flash(t('shell.comingSoon'))),
+  // The cheat sheet panel (Ctrl+/ and the top-bar button) is loaded on first use. Links to `#/cheatsheet/<name>` inside
+  // lessons open the panel instead of leaving the lesson; typing the address by hand shows the page.
+  const openPanel = (sheet) => import('../tools/cheatsheet.js').then((m) => m.toggleCheatSheetPanel(sheet || null))
+    .catch(() => Status.flash(t('cheatsheet.failed'), 'error'));
+  shortcuts.cheatsheet = () => openPanel(null);
+  const nav = createNav($('#nav'), { onCheatSheet: () => shortcuts.cheatsheet() });
+  document.addEventListener('click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest('a[href^="#/cheatsheet"]') : null;
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    const route = parseRoute(link.getAttribute('href'));
+    if (route.name !== 'cheatsheet') return;
+    e.preventDefault();
+    openPanel(route.sheet);
   });
   setupSplitter(panes, lessonPane, persistWidth);
   setupKeyboard();
@@ -276,6 +290,8 @@ export async function boot() {
 
   let first = true;
   let dispose = () => {};
+  // A view with unsaved work (the sandbox) registers a guard; the router asks it before the route changes.
+  let leaveGuard = null;
   const router = createRouter(window, (route) => {
     store.set('route', route);
     progress.flush(); // nothing the learner just did may wait for the debounce
@@ -286,6 +302,7 @@ export async function boot() {
       onCheckpointResult: (r) => progress.recordCheckpoint(r),
       setPersonalization: (key, value) => progress.setPersonalization(key, value),
       replaceRoute: (r) => router.replace(r),
+      setLeaveGuard: (fn) => { leaveGuard = fn; },
     });
     dispose = shown.dispose;
     panes.dataset.layout = shown.layout;
@@ -294,7 +311,7 @@ export async function boot() {
     announce(t('shell.routeChanged', { title: shown.title }));
     if (!first) focusElement(shown.heading);
     first = false;
-  });
+  }, { canLeave: () => (leaveGuard ? leaveGuard() : true) });
   router.start();
 }
 
