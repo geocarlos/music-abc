@@ -4,9 +4,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from music_abc.fileio import MAX_BYTES
-from music_abc.workspace import Workspace, WorkspaceError, sanitize_name
+from music_abc.workspace import BACKUPS_KEPT, Workspace, WorkspaceError, sanitize_name
 
 TUNE = "X:1\nT:Test\nM:4/4\nL:1/4\nK:C\nCDEF|\n"
 
@@ -269,6 +270,120 @@ class BookTests(WorkspaceTestBase):
         b = self.ws.book_create("jam")
         self.assertEqual((a, b), ("books/Jam.abc", "books/jam (2).abc"))
         self.assertEqual(self.ws.read(a)["text"], "")
+
+
+class BackupTests(WorkspaceTestBase):
+    BOOK = b"\xef\xbb\xbf% header\r\nX:1\r\nT:One\r\nK:C\r\nC|\r\n"
+
+    def _book(self, name="b"):
+        bid = f"books/{name}.abc"
+        (self.root / "books" / f"{name}.abc").write_bytes(self.BOOK)
+        return bid
+
+    def _baks(self):
+        return sorted(p.name for p in (self.root / "books").iterdir() if p.name.endswith(".abc.bak"))
+
+    def test_backup_is_a_byte_for_byte_timestamped_copy_and_returns_only_a_name(self):
+        bid = self._book()
+        name = self.ws.book_backup(bid)
+        self.assertRegex(name, r"^b\.\d{8}-\d{6}\.abc\.bak$")
+        self.assertEqual((self.root / "books" / name).read_bytes(), self.BOOK)
+        self.assertEqual(self._baks(), [name])
+
+    def test_backup_does_not_show_up_in_the_lists_or_touch_the_original(self):
+        bid = self._book()
+        self.ws.book_backup(bid)
+        self.assertEqual([i["id"] for i in self.ws.list() if i["kind"] == "book"],
+                         ["books/b.abc", "books/My Tune Book.abc"])
+        self.assertEqual((self.root / "books" / "b.abc").read_bytes(), self.BOOK)
+
+    def test_two_backups_in_one_second_never_overwrite_each_other(self):
+        bid = self._book()
+        with mock.patch("music_abc.workspace.time.strftime", return_value="20260101-120000"):
+            first = self.ws.book_backup(bid)
+            (self.root / "books" / "b.abc").write_bytes(b"X:9\nK:C\nC|\n")
+            second = self.ws.book_backup(bid)
+        self.assertEqual((first, second), ("b.20260101-120000.abc.bak", "b.20260101-120000-2.abc.bak"))
+        self.assertEqual((self.root / "books" / first).read_bytes(), self.BOOK)
+        self.assertEqual((self.root / "books" / second).read_bytes(), b"X:9\nK:C\nC|\n")
+
+    def test_only_the_newest_backups_are_kept(self):
+        bid = self._book()
+        for i in range(BACKUPS_KEPT + 3):
+            with mock.patch("music_abc.workspace.time.strftime", return_value=f"20260101-1200{i:02d}"):
+                self.ws.book_backup(bid)
+        kept = self._baks()
+        self.assertEqual(len(kept), BACKUPS_KEPT)
+        self.assertEqual(kept[0], "b.20260101-120003.abc.bak")  # the three oldest are gone
+
+    def test_pruning_leaves_other_books_backups_alone(self):
+        a, b = self._book("a"), self._book("ab")
+        for i in range(BACKUPS_KEPT + 2):
+            with mock.patch("music_abc.workspace.time.strftime", return_value=f"20260101-1200{i:02d}"):
+                self.ws.book_backup(a)
+        self.ws.book_backup(b)
+        self.assertEqual(len([n for n in self._baks() if n.startswith("ab.")]), 1)
+
+    def test_the_new_backup_always_exists_even_after_many_in_one_second(self):
+        bid = self._book()
+        with mock.patch("music_abc.workspace.time.strftime", return_value="20260101-120000"):
+            for _ in range(BACKUPS_KEPT + 5):
+                name = self.ws.book_backup(bid)
+                self.assertTrue((self.root / "books" / name).is_file(), name)
+        self.assertEqual(len(self._baks()), BACKUPS_KEPT)
+
+    def test_backups_with_future_stamps_on_disk_do_not_get_the_new_one_pruned(self):
+        bid = self._book()
+        for i in range(BACKUPS_KEPT):
+            f = self.root / "books" / f"b.20990101-1200{i:02d}.abc.bak"
+            f.write_bytes(b"old")
+            os.utime(f, ns=(1_000_000_000 + i, 1_000_000_000 + i))
+        name = self.ws.book_backup(bid)
+        self.assertTrue((self.root / "books" / name).is_file())
+        self.assertEqual(len(self._baks()), BACKUPS_KEPT)
+        self.assertNotIn("b.20990101-120000.abc.bak", self._baks())  # the oldest by mtime went
+
+    def test_only_files_named_like_generated_backups_are_pruned(self):
+        bid = self._book()
+        mine = self.root / "books" / "b.notes.abc.bak"
+        mine.write_bytes(b"keep me")
+        for i in range(BACKUPS_KEPT + 2):
+            with mock.patch("music_abc.workspace.time.strftime", return_value=f"20260101-1200{i:02d}"):
+                self.ws.book_backup(bid)
+        self.assertTrue(mine.is_file())
+
+    def test_rejects_tunes_missing_files_and_bad_ids(self):
+        self.ws.save("tunes/t.abc", TUNE)
+        for bad in ("tunes/t.abc", "books/missing.abc", "books/../tunes/t.abc", "books/x.txt", 5, None):
+            with self.assertRaises(WorkspaceError, msg=bad):
+                self.ws.book_backup(bad)
+
+    def test_failed_copy_raises_without_a_path_and_leaves_no_partial_file(self):
+        bid = self._book()
+        real_open = open
+
+        class FullDisk:
+            def __init__(self, f):
+                self.f = f
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                self.f.close()
+
+            def write(self, data):
+                raise OSError(28, "No space left on device", str(self.f.name))
+
+        def failing(path, mode="r", *a, **k):
+            f = real_open(path, mode, *a, **k)
+            return FullDisk(f) if str(path).endswith(".abc.bak") else f
+
+        with mock.patch("builtins.open", failing):
+            with self.assertRaises(WorkspaceError) as cm:
+                self.ws.book_backup(bid)
+        self.assertNotIn(str(self.root), str(cm.exception))
+        self.assertEqual(self._baks(), [])
 
 
 class SymlinkEscapeTests(WorkspaceTestBase):

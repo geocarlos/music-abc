@@ -1,0 +1,12 @@
+title: Tune book exercises (dev fixture)
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Organising practice
+    color: "#2f6f4f"
+    icon: pencil
+    estimatedMinutes: 20

@@ -19,7 +19,7 @@ test('every method returns an ok-shaped result', async () => {
     progress_update: ['record_step', { step: 'm1-l1-s1', passed: true }], progress_reset: ['all'],
     tune_read: ['tunes/untitled.abc'], tune_save: [null, 'X:1\nK:C\nC\n', 'My tune'], tune_delete: ['tunes/untitled.abc'],
     book_read: ['books/sample-book.abc'], book_save: ['books/sample-book.abc', 'X:1\nK:C\nC\n'],
-    book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'],
+    book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'], book_backup: ['books/sample-book.abc'], book_delete: ['books/sample-book.abc'],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
     log_client_error: ['lesson.load_failed'], set_unsaved: [true],
   };
@@ -45,7 +45,8 @@ test('get_state has the documented shape', async () => {
 test('bad input returns {ok:false,error} and never throws', async () => {
   const api = createMockApi();
   for (const [m, args] of [['tune_read', ['books/x.abc']], ['tune_read', [5]], ['book_save', ['tunes/x.abc', 'a']],
-    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']], ['set_unsaved', ['yes']], ['set_unsaved', [1]]]) {
+    ['tune_save', [null, 5]], ['progress_update', ['nope', {}]], ['progress_reset', [5]], ['log_client_error', ['has spaces']], ['set_unsaved', ['yes']], ['set_unsaved', [1]],
+    ['book_backup', ['tunes/untitled.abc']], ['book_backup', [5]], ['book_delete', ['tunes/untitled.abc']], ['book_delete', ['books/missing.abc']], ['book_backup', ['books/missing.abc']], ['book_backup', ['books/' + 'a'.repeat(400) + '.abc']]]) {
     const res = await api[m](...args);
     assert.equal(res.ok, false, m);
     assert.equal(typeof res.error, 'string');
@@ -84,4 +85,23 @@ test('book_append keeps header lines, recognises a BOM and numbers an untitled t
 test('call() turns a throwing or malformed bridge into a failed result', async () => {
   assert.equal((await call({ a() { throw new Error('x'); } }, 'a')).ok, false);
   assert.equal((await call({ a: async () => 5 }, 'a')).ok, false);
+});
+
+test('book_backup returns a name, never lists the copy and keeps only the newest ones', async () => {
+  const api = createMockApi();
+  const first = await api.book_backup('books/sample-book.abc');
+  assert.match(first.backup, /^sample-book\.\d{8}-\d{6}\.abc\.bak$/);
+  const second = await api.book_backup('books/sample-book.abc');
+  assert.notEqual(second.backup, first.backup);
+  assert.deepEqual((await api.book_list()).items.map((i) => i.id), ['books/sample-book.abc']);
+  for (let i = 0; i < 15; i += 1) assert.equal((await api.book_backup('books/sample-book.abc')).ok, true);
+});
+
+test('backupfail=1 and bookwritefail=1 make those calls fail without touching the book', async () => {
+  const api = createMockApi('?backupfail=1&bookwritefail=1');
+  const before = (await api.book_read('books/sample-book.abc')).text;
+  assert.equal((await api.book_backup('books/sample-book.abc')).ok, false);
+  const res = await api.book_save('books/sample-book.abc', 'X:1\nK:C\nC|\n');
+  assert.equal(res.ok, false);
+  assert.equal((await api.book_read('books/sample-book.abc')).text, before);
 });

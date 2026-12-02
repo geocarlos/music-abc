@@ -188,6 +188,17 @@ class Api:
         return {"ok": True, **self._workspace.book_append(id, abc)}
 
     @_safe
+    def book_backup(self, id: Any) -> dict:
+        """Copy the book to a timestamped ``.abc.bak`` next to it; returns the backup's file name (no path)."""
+        return {"ok": True, "backup": self._workspace.book_backup(_id_in(id, BOOKS_DIR, "book"))}
+
+    @_safe
+    def book_delete(self, id: Any) -> dict:
+        """Move a book into ``.trash`` (never erased)."""
+        self._workspace.delete(_id_in(id, BOOKS_DIR, "book"))
+        return {"ok": True}
+
+    @_safe
     def book_create(self, name: Any) -> dict:
         _str(name, "The name")
         return {"ok": True, "id": self._workspace.book_create(name)}

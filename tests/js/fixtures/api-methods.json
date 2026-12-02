@@ -1,6 +1,8 @@
 [
   "book_append",
+  "book_backup",
   "book_create",
+  "book_delete",
   "book_list",
   "book_read",
   "book_save",

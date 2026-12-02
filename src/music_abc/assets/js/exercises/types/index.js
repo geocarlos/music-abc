@@ -83,3 +83,5 @@ import { editingTypes } from './edit-types.js'; // task 25: live, fill, fix, wri
 for (const [name, def] of Object.entries(editingTypes)) registerType(name, def);
 import { promptType } from './prompt.js'; // task 31
 registerType('prompt', promptType);
+import { bookType } from './book.js'; // task 32
+registerType('book', bookType);

@@ -87,6 +87,7 @@ class SurfaceTests(ApiTestBase):
             ("tune_delete", ([],)), ("book_read", (5,)), ("book_save", (5, "x")),
             ("book_save", ("books/a.abc", 5)), ("book_append", (5, "x")),
             ("book_append", ("books/My Tune Book.abc", 5)), ("book_create", (5,)),
+            ("book_backup", (5,)), ("book_backup", (None,)), ("book_delete", (5,)),
             ("export_dialog", (5, "n")), ("export_dialog", ("t", 5)),
             ("settings_update", ("x",)), ("settings_update", ([],)), ("reveal", (5,)),
             ("log_client_error", (5,)), ("log_client_error", (None,)),
@@ -103,7 +104,9 @@ class SurfaceTests(ApiTestBase):
         for call in (lambda: self.api.tune_read("books/b.abc"), lambda: self.api.tune_delete("books/b.abc"),
                      lambda: self.api.tune_save("books/b.abc", TUNE),
                      lambda: self.api.book_read("tunes/t.abc"), lambda: self.api.book_save("tunes/t.abc", TUNE),
-                     lambda: self.api.book_append("tunes/t.abc", TUNE)):
+                     lambda: self.api.book_append("tunes/t.abc", TUNE),
+                     lambda: self.api.book_backup("tunes/t.abc"),
+                     lambda: self.api.book_delete("tunes/t.abc")):
             self.assertFalse(call()["ok"])
         self.assertTrue(self.api.tune_read("tunes/t.abc")["ok"])
         self.assertTrue(self.api.book_read("books/b.abc")["ok"])
@@ -191,6 +194,34 @@ class WorkspaceTests(ApiTestBase):
                          ["books/My Tune Book.abc", "books/Practice.abc"])
         self.assertTrue(self.api.book_save(bid, TUNE)["ok"])
         self.assertEqual(self.api.book_read(bid)["text"], TUNE)
+
+    def test_book_backup(self):
+        bid = self.api.book_create("Practice")["id"]
+        self.api.book_save(bid, TUNE)
+        r = self.api.book_backup(bid)
+        self.assertTrue(r["ok"])
+        self.assertRegex(r["backup"], r"^Practice\.\d{8}-\d{6}\.abc\.bak$")
+        self.assertNotIn("/", r["backup"])
+        copy = self.base / "ws" / "books" / r["backup"]
+        self.assertEqual(copy.read_text(encoding="utf-8"), TUNE)
+        self.assertEqual([b["id"] for b in self.api.book_list()["items"]],
+                         ["books/My Tune Book.abc", "books/Practice.abc"])
+
+    def test_book_delete_moves_a_book_to_the_trash(self):
+        bid = self.api.book_create("Gone")["id"]
+        self.assertEqual(self.api.book_delete(bid), {"ok": True})
+        self.assertNotIn(bid, [b["id"] for b in self.api.book_list()["items"]])
+        self.assertTrue(list((self.base / "ws" / ".trash").iterdir()))
+        self.assertFalse(self.api.book_delete(bid)["ok"])
+
+    def test_book_backup_errors_contain_no_path(self):
+        for bad in ("books/missing.abc", "books/" + "a" * 400 + ".abc", "tunes/x.abc", "../x"):
+            r = self.api.book_backup(bad)
+            self.assertFalse(r["ok"], bad)
+            self.assertNotIn(str(self.base), r["error"])
+        bid = self.api.book_create("P")["id"]
+        with mock.patch.object(Workspace, "book_backup", side_effect=PermissionError(13, "Denied", str(self.base))):
+            self.assertEqual(self.api.book_backup(bid), {"ok": False, "error": "Denied"})
 
     def test_reveal_valid_id_only(self):
         self.ws.save(None, TUNE, "A")

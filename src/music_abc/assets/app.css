@@ -348,6 +348,30 @@ dialog.confirm h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .sandbox-work { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sandbox-work p { margin: 0; }
 @media (max-width: 899px) { .sandbox-main { grid-template-columns: 1fr; } }
+.sandbox-book a { color: var(--accent); overflow-wrap: anywhere; }
+.books-host, .books-panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.books-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.books-merge { display: inline-flex; align-items: center; gap: 6px; }
+.books-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.books-work--editing { grid-template-columns: minmax(0, 1fr); }
+.books-side { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.books-preview-title, .books-pending h3 { margin: 0; font-size: 1.05rem; }
+.books-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1 1 100%; }
+.books-flag { color: var(--warning); font-weight: 600; margin-right: 8px; }
+.books-act.danger { border-color: var(--danger); }
+.books-static { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.books-row { padding: 6px 10px; border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.books-pending { display: flex; flex-direction: column; gap: 8px; border: 2px solid var(--accent); }
+.books-pending[hidden] { display: none; }
+.books-pending-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.books-notes, .books-renumbered, .books-filemsgs { margin: 0; padding-left: 1.2em; }
+.books-busy { cursor: progress; }
+.books-table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+.books-table th, .books-table td { border: 1px solid var(--border-ui); padding: 4px 8px; text-align: left; vertical-align: top; }
+.books-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
+.books-bad td:nth-child(2) { color: var(--danger); font-weight: 600; }
+.books-ok td:nth-child(2) { color: var(--success); font-weight: 600; }
+@media (max-width: 899px) { .books-work { grid-template-columns: 1fr; } }
 dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: auto; }
 .cheatsheet-body table { border-collapse: collapse; margin: 8px 0; }
 .cheatsheet-body th, .cheatsheet-body td { border: 1px solid var(--border-soft); padding: 4px 8px; text-align: left; }
