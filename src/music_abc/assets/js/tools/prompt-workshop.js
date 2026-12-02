@@ -1,5 +1,6 @@
-/** The Prompt Workshop: practise prompts for an AI helper, with no AI inside. Paste-only: the learner copies a prompt,
- * pastes it into any chat they choose and pastes the answer back. Nothing is sent anywhere; there is no key field.
+/** The Prompt Workshop: practise prompts for an AI helper, with no AI inside. "Send to Claude" is the main
+ * action (task 46): Python calls the Claude API with the learner's own key, only on a click and after a one-time consent. The
+ * learner can still copy the prompt and paste an answer from anywhere, and the paste box loads provided samples.
  *
  *   1. a prompt box with the live checklist (rules from `prompt-checklist.json`) and "Copy prompt"
  *   2. a paste box (or a sample answer): the output report names fences, chatter and tune problems
@@ -11,12 +12,13 @@
  * work (a pasted or repaired tune) is guarded with the router's leave guard, like the sandbox. */
 import { t } from '../core/i18n.js';
 import { h, button } from '../core/dom.js';
-import { debounce } from '../core/util.js';
+import { announce, debounce } from '../core/util.js';
 import { loadAbcjs } from '../core/abcjs-loader.js';
 import { call } from '../bridge.js';
 import { createWorkbench } from '../components/workbench.js';
 import { openDialog } from '../components/dialog.js';
 import { showToast } from '../components/toast.js';
+import { mountAiSend } from '../components/ai-send.js';
 import { checklistRows, problemList } from '../components/prompt-parts.js';
 import { loadChecklist, loadSample } from '../exercises/types/prompt.js';
 import { graderFor } from '../exercises/types/edit-common.js';
@@ -87,10 +89,12 @@ export function mountWorkshop(main, ctx) {
   const scoreLine = h('p', { cls: 'pr-score', attrs: { role: 'status' } });
   const list = h('ul', { cls: 'pr-list', attrs: { 'aria-label': t('prompt.checklist.title') } });
   const loading = h('p', { cls: 'muted', text: t('prompt.loading'), attrs: { role: 'status' } });
+  const aiHost = h('div', { cls: 'ws-ai' });
   const step1 = h('section', { cls: 'ws-section', attrs: { 'aria-labelledby': 'ws-h1' } },
     h('h2', { text: t('workshop.step1'), attrs: { id: 'ws-h1' } }),
     h('div', { cls: 'field' }, h('label', { text: t('workshop.mode.label'), attrs: { for: 'ws-mode' } }), modeSel),
     h('label', { cls: 'pr-label', text: t('prompt.input.label'), attrs: { for: 'ws-prompt' } }), promptArea,
+    aiHost,
     h('div', { cls: 'pr-actions' }, copyBtn, copyNote),
     h('h3', { cls: 'pr-h', text: t('prompt.checklist.title') }), loading, scoreLine, list);
 
@@ -100,8 +104,8 @@ export function mountWorkshop(main, ctx) {
     scoreLine.textContent = t('prompt.score', { present: sc.present, total: sc.total });
     list.replaceChildren(...checklistRows(sc, { hints: true }));
   }
-  promptArea.addEventListener('input', () => { ws.setPrompt(promptArea.value); copyNote.textContent = ''; paintScore(); });
-  modeSel.addEventListener('change', () => { ws.setMode(modeSel.value); paintScore(); });
+  promptArea.addEventListener('input', () => { ws.setPrompt(promptArea.value); copyNote.textContent = ''; paintScore(); ai.update(); });
+  modeSel.addEventListener('change', () => { ws.setMode(modeSel.value); paintScore(); ai.update(); });
 
   // ---- step 2: the pasted answer
   const pasteArea = /** @type {HTMLTextAreaElement} */ (area(t('prompt.output.label'), 'ws-paste', 10, MAX_OUTPUT_CHARS));
@@ -109,7 +113,7 @@ export function mountWorkshop(main, ctx) {
   const sampleSel = /** @type {HTMLSelectElement} */ (h('select', { attrs: { id: 'ws-sample' } }));
   const sampleField = h('div', { cls: 'field', attrs: { hidden: '' } }, h('label', { text: t('workshop.sampleLabel'), attrs: { for: 'ws-sample' } }), sampleSel);
   const reportBox = h('div', { cls: 'pr-report', attrs: { role: 'status' } });
-  const checkBtn = button(t('prompt.output.check'), () => run(check), 'btn primary');
+  const checkBtn = button(t('prompt.output.check'), () => run(check));
   const cleanBtn = button(t('prompt.output.clean'), () => run(clean));
   const step2 = h('section', { cls: 'ws-section', attrs: { 'aria-labelledby': 'ws-h2' } },
     h('h2', { text: t('workshop.step2'), attrs: { id: 'ws-h2' } }),
@@ -148,6 +152,20 @@ export function mountWorkshop(main, ctx) {
     multi.hidden = !hasTune || tuneCount(ws.textToSave()) < 2;
     ctx.setUnsaved?.('workshop', ws.hasUnsaved());
   }
+
+  // ---- Send to Claude: the answer replaces the paste box and runs the same check as a pasted answer
+  const ai = mountAiSend({
+    api, host: aiHost, uid: 'ws', getPrompt: () => promptArea.value, getMode: () => ws.mode, getContext: () => pasteArea.value,
+    announce: (m) => announce(m),
+    onAnswer: (text) => run(async () => {
+      if (ws.hasUnsaved() && !(await confirmReplace())) return; // the paste box or the repair holds the learner's own work
+      if (!alive) return;
+      sampleSeq.next(); // a sample still loading must not overwrite the answer
+      pasteArea.value = text;
+      ws.loadSample(text); liveBox.replaceChildren();
+      await showReport();
+    }),
+  });
 
   // ---- checking the answer
   async function env() {
@@ -374,6 +392,7 @@ export function mountWorkshop(main, ctx) {
   return {
     dispose() {
       alive = false;
+      ai.destroy();
       reportSeq.cancel(); liveSeq.cancel(); sampleSeq.cancel();
       kept = { prompt: ws.prompt, mode: ws.mode };
       ctx.setLeaveGuard?.(null);

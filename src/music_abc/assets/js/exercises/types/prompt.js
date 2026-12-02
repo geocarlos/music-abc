@@ -2,7 +2,9 @@
  * it already says (the rules come from `prompt-checklist.json`, never from this file). The score is coaching: a step passes
  * through `requiredItems` / `passAt` only. Steps with an AI answer (provided samples or a paste box) get an output report
  * (fences and chatter are named and can be stripped; bar, header and parse problems are listed) and a "Fix it" editor that
- * reuses the `fix` grader. Nothing leaves the app: "Copy prompt" uses the clipboard and the learner pastes into any chat.
+ * reuses the `fix` grader. "Send to Claude" (task 46) is the main action: Python calls the API on a click, after a one-time consent, and the answer lands in
+ * the answer box. Without a credential the button is disabled and a notice points to Settings; a step never requires it (the
+ * normal Skip and Show solution stay). "Copy prompt" remains for anyone who prefers another chat.
  * All learner and AI text is set with `textContent`; the only markup comes from `h()`. */
 import { t } from '../../core/i18n.js';
 import { h, button } from '../../core/dom.js';
@@ -10,6 +12,7 @@ import { gradeFix } from '../../validators/grade-edit.js';
 import { scorePrompt, stripFences, validateOutput, fixSpecFor, gradePrompt, MAX_PROMPT_CHARS, MAX_OUTPUT_CHARS } from '../../validators/prompt-score.js';
 import { graderFor, mountEditor } from './edit-common.js';
 import { checklistRows, problemList } from '../../components/prompt-parts.js';
+import { mountAiSend } from '../../components/ai-send.js';
 
 const SAMPLE_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$/;
 let checklistPromise = null;
@@ -53,14 +56,14 @@ export const promptType = {
     const uid = `pr-${ctx.stepId}`;
     const samples = Array.isArray(spec.outputSamples) ? spec.outputSamples : [];
     const hasOutput = spec.paste === true || samples.length > 0;
-    let alive = true; let checklist = null; let checked = false; let fixEd = null; let fixSpec = null;
+    let alive = true; let checklist = null; let checked = false; let ai = null; let fixEd = null; let fixSpec = null;
 
     // ---- prompt box and checklist panel
     el.replaceChildren();
     el.classList.add('pr');
     if (spec.task) el.append(h('p', { cls: 'pr-task', text: ctx.fill(String(spec.task)) }));
     const area = textarea(t('prompt.input.label'), `${uid}-prompt`, 8, MAX_PROMPT_CHARS);
-    area.addEventListener('input', () => { paint(); ctx.onEdit(); });
+    area.addEventListener('input', () => { paint(); ctx.onEdit(); if (ai) ai.update(); });
     const copyNote = h('span', { cls: 'pr-copy-note muted', attrs: { role: 'status' } });
     const copyBtn = button(t('prompt.copy'), async () => {
       try {
@@ -73,8 +76,9 @@ export const promptType = {
       }
       ctx.announce(copyNote.textContent);
     });
+    const aiHost = h('div', { cls: 'pr-ai' });
     const promptBox = h('div', { cls: 'pr-box' },
-      h('label', { cls: 'pr-label', text: t('prompt.input.label'), attrs: { for: `${uid}-prompt` } }), area,
+      h('label', { cls: 'pr-label', text: t('prompt.input.label'), attrs: { for: `${uid}-prompt` } }), area, aiHost,
       h('div', { cls: 'pr-actions' }, copyBtn, copyNote));
     const scoreLine = h('p', { cls: 'pr-score' });
     const list = h('ul', { cls: 'pr-list', attrs: { 'aria-label': t('prompt.checklist.title') } });
@@ -175,7 +179,7 @@ export const promptType = {
       outArea.value = abc; closeFix(); await showReport();
     }
 
-    if (hasOutput) {
+    function buildOut() {
       outArea = textarea(t('prompt.output.label'), `${uid}-out`, 10, MAX_OUTPUT_CHARS);
       outArea.classList.add('pr-out');
       if (spec.mode !== 'write') outArea.setAttribute('aria-label', t(titleKey));
@@ -206,6 +210,23 @@ export const promptType = {
       outBox = h('section', { cls: 'pr-out-box' }, ...head, h('label', { cls: 'sr-only', text: t('prompt.output.label'), attrs: { for: `${uid}-out` } }), outArea, bar, reportBox, fixBar, fixBox, fixList);
       if (samples.length) useSample(samples[0]);
     }
+    if (hasOutput) buildOut();
+    /** A step with no answer box of its own gets one when Claude's answer arrives (it is never graded there). */
+    function ensureOut() {
+      if (outArea) return;
+      buildOut();
+      el.append(outBox);
+    }
+    ai = mountAiSend({
+      api: ctx.api, host: aiHost, uid, getPrompt: () => area.value, getMode: () => spec.mode || 'write',
+      getContext: spec.mode === 'repair' || spec.mode === 'followup' ? () => (outArea ? outArea.value : '') : null,
+      announce: ctx.announce,
+      onAnswer: async (text) => {
+        ensureOut();
+        outArea.value = text; closeFix(); staleReport(); ctx.onEdit();
+        await showReport();
+      },
+    });
 
     // repair and follow-up read the answer first and then write the prompt; write starts with the prompt
     const parts = spec.mode === 'write' ? [promptBox, panel, outBox] : [outBox, promptBox, panel];
@@ -232,7 +253,7 @@ export const promptType = {
         ref.hidden = false; ref.open = true; checked = true;
         paint();
       },
-      destroy() { alive = false; closeFix(); el.classList.remove('pr'); el.replaceChildren(); },
+      destroy() { alive = false; if (ai) ai.destroy(); closeFix(); el.classList.remove('pr'); el.replaceChildren(); },
       focus: () => area.focus(),
     };
   },

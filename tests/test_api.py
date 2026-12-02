@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from music_abc import api as api_mod
+from music_abc.ai import AiService
 from music_abc.api import Api, Dialogs
 from music_abc.fileio import MAX_BYTES
 from music_abc.progress import ProgressStore
@@ -47,8 +48,23 @@ class ApiTestBase(unittest.TestCase):
         self.ws.ensure()
         self.api = Api(self.settings, self.progress, self.ws, self.fake.dialogs(),
                        reveal=self.fake.revealed.append, log_dir=self.base / "logs",
-                       assets_dir=self.base / "assets", soundbank_dir=self.base / "sb")
+                       assets_dir=self.base / "assets", soundbank_dir=self.base / "sb", ai=self.make_ai())
         self.addCleanup(self.api._close)
+
+    def make_ai(self, env=None):
+        """Never the real environment, key file or network."""
+        self.ai_calls = []
+        outer = self
+
+        class Messages:
+            def create(self, **kw):
+                outer.ai_calls.append(kw)
+                from types import SimpleNamespace as N
+                return N(content=[N(type="text", text="X:1\nK:C\nC|\n")], stop_reason="end_turn",
+                         stop_details=None, model="m", usage=N(input_tokens=1, output_tokens=2))
+        client = type("C", (), {"beta": type("B", (), {"messages": Messages()})()})()
+        return AiService(key_path=self.base / "ai-key.bin", client_factory=lambda key: client,
+                         env={"ANTHROPIC_API_KEY": "k"} if env is None else env)
 
 
 class SandboxDirtyTests(ApiTestBase):
@@ -342,3 +358,62 @@ class LogTests(ApiTestBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AiBridgeTests(ApiTestBase):
+    def test_status_shape_has_no_key_and_no_enable_flag(self):
+        st = self.api.ai_status()
+        self.assertEqual(st, {"ok": True, "configured": True, "source": "env",
+                              "model": "claude-opus-5-5", "consent": False, "stored_file": False})
+
+    def test_status_unconfigured(self):
+        self.api._ai = self.make_ai(env={})
+        st = self.api.ai_status()
+        self.assertEqual((st["configured"], st["source"]), (False, "none"))
+
+    def test_generate_requires_consent_then_works(self):
+        out = self.api.ai_generate("hello")
+        self.assertEqual((out["ok"], out["kind"]), (False, "consent"))
+        self.assertEqual(self.ai_calls, [])
+        self.api.settings_update({"ai_consent": True})
+        out = self.api.ai_generate("hello", "X:1\nK:C\nC|\n")
+        self.assertTrue(out["ok"])
+        self.assertEqual(len(self.ai_calls), 1)
+
+    def test_generate_unconfigured_refuses_without_call(self):
+        self.api._ai = self.make_ai(env={})
+        self.settings.ai_consent = True
+        out = self.api.ai_generate("hello")
+        self.assertEqual((out["ok"], out["kind"]), (False, "no_key"))
+        self.assertEqual(self.ai_calls, [])
+
+    def test_generate_validation(self):
+        self.settings.ai_consent = True
+        for args in [(5,), ("",), ("x" * 20001,), ("ok", 7), ("ok", "x" * 200001), (None,)]:
+            with self.subTest(args=args):
+                self.assertFalse(self.api.ai_generate(*args)["ok"])
+        self.assertEqual(self.ai_calls, [])
+        self.assertTrue(self.api.ai_generate("x" * 20000, "y" * 200000)["ok"])
+
+    def test_set_key_validation_never_echoes(self):
+        for bad in ("", "a b", "x" * 600, 5, None):
+            out = self.api.ai_set_key(bad)
+            self.assertFalse(out["ok"])
+            self.assertNotIn("xxxx", json.dumps(out))
+
+    @unittest.skipUnless(sys.platform == "win32", "DPAPI is Windows only")
+    def test_set_and_clear_key(self):
+        out = self.api.ai_set_key("sk-ant-abc123")
+        self.assertEqual(out, {"ok": True, "source": "settings"})
+        self.assertNotIn("sk-ant-abc123", json.dumps(self.api.ai_status()))
+        self.assertNotIn("sk-ant-abc123", json.dumps(self.settings.to_json()))
+        self.assertEqual(self.api.ai_clear_key(), {"ok": True, "source": "env"})
+
+    def test_cancel_ok(self):
+        self.assertEqual(self.api.ai_cancel(), {"ok": True})
+
+    def test_consent_setting_roundtrip_and_no_enabled_key(self):
+        out = self.api.settings_update({"ai_consent": True, "ai_enabled": True, "ai_model": "bad model!"})
+        self.assertTrue(out["settings"]["ai_consent"])
+        self.assertNotIn("ai_enabled", out["settings"])
+        self.assertEqual(out["settings"]["ai_model"], "claude-opus-5-5")
