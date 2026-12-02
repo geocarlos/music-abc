@@ -28,24 +28,49 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 16 ContentCompiler | merged | #25 |
 | 22 LessonRuntimeAndExerciseEngine | merged | #26 |
 | 17 ContentLint | merged | #27 |
-| docs: session 4 checkpoint | merged | #28 |
-| 23 to 45 | not started | |
+| docs: session 4 checkpoint | merged | #28, #29 |
+| 23 ProgressWiringHomeAndSettings | merged | #31 |
+| 24 ExerciseTypesChoiceGroup | merged | #30 |
+| 25 ExerciseTypesEditingGroup | merged | #32 |
+| 26 to 45 | not started | |
 
 Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
 
 ## 2. Resume here
 
-1. On `main` (`cfb15bb`, after docs PR #28) the suites pass: Python 212 tests, `npm test` 615. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
-2. Next: tasks 23 (ProgressWiringHomeAndSettings), 24 (ExerciseTypesChoiceGroup) and 25 (ExerciseTypesEditingGroup) are all unblocked (each needs only merged tasks) and can run as parallel worktrees. Expect conflicts in `en.json`, `app.css` and `exercises/types/index.js` registrations; run the combined suite before merging. Then 26 (needs 23), then 27, the first content slice (needs 17, 24, 25 and 26).
-3. No manual checks are blocking. Optional owner checks for task 22, best done once task 23 or 24 gives a real lesson to click through:
-   - screen-reader output of the feedback live region;
-   - focus rings and contrast of the lesson CSS in both themes;
-   - the narrow layout with a collapsed step that contains an example;
-   - Alt+N, Alt+P and Alt+H in the real WebView2 window.
-4. **Open product question for the owner:** checkpoint steps currently allow hints, Show solution and Skip like lesson steps, because the plans make no distinction (content plan: "retry allowed ... no penalty"). Confirm or change this when task 23 wires `record_checkpoint`.
+1. On `main` (`4554826`, after PR #32) the suites pass: Python 212 tests, `npm test` 708. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+2. **Next:**
+   - **Two tasks are unblocked.** Task 26 (SandboxAndTuneLibrary) needs tasks 8, 21 and 23. Task 31 (PromptScoreAndPromptExercise) needs only task 25. They can run in parallel worktrees. Task 26 also removes the `#/dev/workbench` demo and adds the `#/cheatsheet/...` route.
+   - **Then:** tasks 27 (the first content slice; needs 17, 24, 25 and 26) and 32 (needs 13 and 26). Task 40 needs both 26 and 31.
+3. **No manual checks are blocking.** These optional owner checks are best done with real content after task 27, or with the dev courses below:
+   - **Lesson runtime (task 22):**
+     - screen-reader output of the feedback live region;
+     - focus rings and contrast in both themes;
+     - the narrow layout;
+     - Alt+N, Alt+P and Alt+H in WebView2.
+   - **Progress and settings (task 23):**
+     - settings (tap offset, tune folder) persist across a real restart;
+     - closing the window right after finishing a step keeps that step;
+     - reset all creates the `progress.reset-*.bak` copy;
+     - `<dialog>` focus and how rings and dots read aloud;
+     - dark-theme contrast of dots, rings and the global link colour.
+   - **Choice and editing widgets (tasks 24 and 25):**
+     - real audio with the sound bank (listen; qc clip; order playback; the fill preview);
+     - mouse and touch drag of the order handles;
+     - screen-reader output for order hints, "Added/Removed" and per-blank "right/not right";
+     - dark-theme contrast of the marks, blanks, diff and locked lines;
+     - the wording of the new strings.
+4. **Open product questions for the owner.** The plans are silent on these; the code does what each item says:
+   - Checkpoint steps allow hints, Show solution and Skip like lesson steps (content plan: "retry allowed ... no penalty").
+   - A checkpoint step finished with help earns 0 points.
+     - Stored `helped` is sticky (`progress.py` ORs it in), so a later unaided pass in a new session still scores 0 for that step.
+     - The `checks` map records helped and wrong the same way (`false`).
+   - Retaking a checkpoint means pressing "Try again" on every step.
 5. **Trying lessons with fixture content:**
-   - Build the fixture content: `node tools/content-build.mjs --src tests/js/fixtures/content`.
-   - Start the server (command below) and open `<url>?mock=1#/lesson/m2-l1/1`.
+   - **Courses:** `tests/js/fixtures/content` is the course with the 15 plan snippets in `m2-l3`. `content-choice` holds the qc, listen, match and order lessons (`m1-l1` to `m1-l4`). `content-edit` holds the live, fill, fix and write lessons (`m1-l1` to `m1-l4`).
+   - **Build** one into the default output: `node tools/content-build.mjs --src tests/js/fixtures/<course>`.
+   - **Open** it: start the server (command below), then open `<url>?mock=1#/home` or `<url>?mock=1#/lesson/m1-l1/1`.
+   - **Mock flags:** `?readonly=1`, `?progressfail=1` and `?notice=1` exercise the progress bar and notices.
    - Afterwards run `npm run content:build` to restore the empty build. The output folder is git-ignored.
    - **How to rerun a listening check.** The orchestrator can start the server itself for the user (for later audio tasks 27, 36 and 38). Run it in the background from the main checkout with `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`):
 
@@ -181,6 +206,50 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - **No `innerHTML`:** the shell test bans it. Use `core/dom.js` `setCompiledHtml` (DOMParser plus `importNode`) for compiled HTML.
   - **Mock widget:** the `?mock=1` demo `qc` widget is registered with `ifMissing`, so task 24's real `qc` replaces it automatically.
 
+**Session 4, part 2 (tasks 23 to 25)**
+- **Task 23** (`shell/progress-client.js`, `home-model.js`, `home.js`, `progress-map.js`, `settings.js`, `confirm.js`, `progress-notice.js`; `lesson/sessions.js`):
+  - **Progress client:**
+    - It is a single serial queue, debounced 500 ms. It flushes on route change, `beforeunload`, `pagehide` and `visibilitychange` (hidden).
+    - A failed op stays at the head of the queue, with time-based backoff (1, 2, 4, 8, 16, then 30 s), and nothing behind it is sent first. A flush during backoff sends nothing.
+    - Store keys `progressPending` and `progressError` drive a persistent "N not saved yet" bar, which clears only when the queue is empty.
+    - Ops are dropped only in read-only mode, or when client validation rejects them. Validation mirrors `progress.py`: ids, score, `instrument` an int 0 to 127, `style` 1 to 40 characters with no control characters.
+    - A reset clears the queue only after it succeeds.
+    - Payload builders take only ids, flags and scores, so no learner ABC can reach progress.
+  - **Checkpoints** (`advanceCheckpointRun` in `home-model.js`):
+    - At most one attempt is recorded per run, when the last outstanding required step gets its result. The run is seeded from saved steps after a reload only if no attempt exists yet.
+    - Scoring: helped steps earn 0, stretch steps are ignored, and weights come from `spec.points`.
+  - **Rings:** a ring counts the required steps of blocking lessons plus one unit for the checkpoint, rounded down. A module never shows 100% before it is cleared.
+  - **Routing:** `router.replace()` (which uses `history.replaceState`) clamps deep links. A locked lesson route shows the reason and a link. A finished lesson shows "Next lesson".
+  - **Tokens:** `tokenValues(..., programs)` maps a stored instrument program to its name using `instruments.json`.
+  - **Mock flags:** `?readonly=1` now also makes progress read-only. New flags: `?progressfail=1` and `?notice=1`.
+  - **Global link colour:** a global `a { color: var(--accent) }` was added.
+- **Task 24** (`validators/grade-choice.js`; `exercises/types/qc.js`, `listen.js`, `match.js`, `order.js`, `builtin.js`; `components/dnd.js`):
+  - **Registration:** `types/builtin.js` registers the four types and is imported from `lesson-view.js`.
+  - **Grading:** grading is pure and returns ids and statuses. Lookups use `Object.create(null)` and `Object.hasOwn`.
+  - **Reveal:** the answer is revealed after 2 failed checks, counted with `failedChecks`.
+  - **Personalization:** `qc` `stores: instrument` saves the GM program number. `stores: style` saves the option text.
+  - **Widget behaviour:**
+    - `match` is select-then-target, for both pointer and keyboard; there is no pointer drag.
+    - `order` uses `dnd.js`, with Space to pick up, arrows to move, and Escape to cancel. It shows a static ✗ marker.
+    - `audioAlt` is a disclosure that is open when there is no sound.
+    - Example blocks (a qc `clip`, `order` `playback`) are destroyed with the widget.
+  - **Spec check:** `spec.js` `matchItems` rejects a distractor that duplicates a category item, which would make the step unsolvable.
+- **Task 25** (`validators/grade-edit.js`; `exercises/types/live.js`, `fill.js`, `fix.js`, `write.js`, `edit-common.js`, `edit-types.js`; `components/diff.js`):
+  - **Registration:** `types/index.js` registers `edit-types.js`. There are now two registration paths; both are fine (`registerType` is a Map set).
+  - **`fix` pass rule:** every listed defect passes, there are no abcjs or prescan warnings, and there is no new defect.
+    - A new defect means a check/voice has more failing issues than the start did. The comparison counts issues, not bar numbers, so inserting or removing bars does not cause false alarms.
+    - An issue at a bar a listed defect points at counts as that defect.
+  - **`fill`:**
+    - Normalisation is trim only by default, and case is never folded.
+    - A `regex` must match the whole value, and only runs on values of 200 characters or fewer.
+  - **`write`** uses `runRubric`, and `lockedLines` accepts numbers or regexes.
+  - **`live`** checks either `goal` checks, or "changed" plus an optional acknowledgement.
+  - **Lint changes for content authors (task 27):**
+    - `fill` substitution uses the runtime's `fillTemplate`.
+    - A `fix` solution must pass the full `gradeFix`, so a prescan warning in a solution (for example `VOICE_NOT_DECLARED`) is an error.
+    - New error `fill_regex_nested`: its heuristic also flags safe patterns like `([A-G][,']*)+`; rewrite those.
+    - New warning `start_unlisted_issue`: a fix start has bar or voice problems that no listed defect covers.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -213,16 +282,30 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - If `--out` is a junction, the build replaces it with a real folder.
   - `expect` does not count occurrences.
   - ABC inside check arguments (for example `book.preserved` originals) is not linted.
-  - Re-check `fill` substitution against the fill widget's normalisation (task 24).
 - **Lesson runtime (task 22):**
-  - **Task 23:**
-    - wire `onStepResult` to `record_step` with `manifest.contentVersion`, and `checkpointScore` to `record_checkpoint`;
-    - clamp deep links to the furthest reachable step, using `history.replaceState`;
-    - add a "next lesson" link.
-  - Escape on the stage also cancels the Show solution confirm, so check it against widgets that use Escape (task 24).
   - `#/cheatsheet/...` links fall back to home until task 26.
   - Tokens split across elements are not substituted.
   - There are no DOM tests for `step-runner`, `lesson-view` or `feedback-panel`.
+- **Progress, home and settings (task 23):**
+  - An op that can never succeed blocks every later op, while the bar shows the problem. Only a bug could cause this now. Consider a "discard" escape hatch after repeated failures.
+  - A send already in flight when the window closes may not complete.
+  - Not built:
+    - the checkpoint "failure reveals the related lesson link" from the content plan;
+    - outcome evidence (the O1 to O6 summary counts lessons only);
+    - the abcjs version in About.
+  - `view.home.body` in `en.json` is unused.
+  - A retried `progress_update` after a transport failure could double-count one attempt.
+- **Choice widgets (task 24):**
+  - `audioAlt` on `listen` is collapsed when sound is available; consider keeping it open always.
+  - `match` has no pointer drag.
+  - The end Move up/down buttons are `aria-disabled` but tabbable.
+  - There are no widget DOM tests.
+- **Editing widgets (task 25):**
+  - Content `feedback` overrides per reason code are not applied.
+  - `fix`'s `previouslyFixed`/`newlyFixed` is computed but not shown.
+  - For a missing `K:`, the panel shows two items for one cause.
+  - The nested-quantifier heuristic misses `(a|aa)+`; the 200-character cap bounds it.
+  - The comment "none exist yet" above the registrations in `types/index.js` is stale.
 
 ## 4. Process notes learned
 
@@ -251,3 +334,16 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
 
   Keep asking reviewers for destructive-path and async-race probes.
 - **Session 4: combined test before merging parallel PRs.** Before merging parallel PRs, merge both branches into a detached HEAD in one worktree and run the full suite. Task 17's asset URL scan and task 22's i18n coverage test both reach across folders the other PR touched.
+- **Session 4: three parallel tasks (23, 24 and 25)** worked well. Three things made it smooth:
+  - each widget task got its own dev course (`content-choice`, `content-edit`), so nothing touched the shared fixture or task 17's snapshot;
+  - registrations were kept to one line;
+  - `en.json` used separate namespaces.
+
+  The only conflict was one JSDoc line.
+  - Merge order: merge one PR, rebase the next onto `origin/main`, run the full suite, force-push with lease, wait for CI on the new head (`gh run list --branch <b> --limit 1 --json headSha`), then merge. Repeat for the third.
+  - A cross-task fact found mid-flight (task 24's instrument stored as a program number) was relayed to task 23's running implementer with SendMessage, which avoided a fix round.
+- **Session 4: the shared scratchpad `server.log`** is written by every agent's server, so an agent once read another agent's URL. Tell agents to capture their server URL from their own process output.
+- **Session 4: what reviews caught (part 2).**
+  - Task 23: failed progress ops were dropped after two flush-counted tries.
+  - Task 24: example blocks kept playing after leaving a step.
+  - Task 25: "new defect" false positives when bars shift, and a fill regex that could hang the grader.

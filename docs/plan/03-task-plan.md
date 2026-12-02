@@ -57,9 +57,9 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 20 | PlayerFactoryAudioManagerSnippet ✅ | 18, 10 | frontend |
 | 21 | WorkbenchComponent ✅ | 19, 20 | frontend |
 | 22 | LessonRuntimeAndExerciseEngine ✅ | 14, 15, 16, 21 | frontend |
-| 23 | ProgressWiringHomeAndSettings | 6, 22 | frontend |
-| 24 | ExerciseTypesChoiceGroup | 22 | exercises |
-| 25 | ExerciseTypesEditingGroup | 12, 22 | exercises |
+| 23 | ProgressWiringHomeAndSettings ✅ | 6, 22 | frontend |
+| 24 | ExerciseTypesChoiceGroup ✅ | 22 | exercises |
+| 25 | ExerciseTypesEditingGroup ✅ | 12, 22 | exercises |
 | 26 | SandboxAndTuneLibrary | 8, 21, 23 | tools |
 | 27 | FirstVerticalSliceModule1 | 17, 24, 25, 26 | content |
 | 28 | BuildAndEarExercises | 22, 27 | exercises |
@@ -476,7 +476,7 @@ Lesson loading and rendering, the step runner and the exercise state machine.
   - A lesson with an unknown exercise type shows a visible error panel, not a blank screen.
 - **Review focus**: widget contract is minimal and typed in JSDoc; step ids and states come from compiled content only.
 
-## 23. ProgressWiringHomeAndSettings
+## 23. ProgressWiringHomeAndSettings ✅
 Persist progress through the bridge; home screen, progress map and settings panel.
 
 - **Depends on**: 6, 22
@@ -493,7 +493,7 @@ Persist progress through the bridge; home screen, progress map and settings pane
   - Locked lessons show a reason, never hide.
 - **Review focus**: no lost updates on fast navigation; progress contains no learner ABC.
 
-## 24. ExerciseTypesChoiceGroup
+## 24. ExerciseTypesChoiceGroup ✅
 `qc`, `listen`, `match`, `order` widgets and the keyboard-operable drag/drop component.
 
 - **Depends on**: 22
@@ -509,7 +509,7 @@ Persist progress through the bridge; home screen, progress map and settings pane
   - `npm test` green.
 - **Review focus**: no color-only feedback; `audioAlt` always reachable; spec field names exactly as app plan 4.5.
 
-## 25. ExerciseTypesEditingGroup
+## 25. ExerciseTypesEditingGroup ✅
 `live`, `fill`, `fix`, `write` widgets backed by the workbench and the validators.
 
 - **Depends on**: 12, 22
