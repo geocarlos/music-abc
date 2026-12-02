@@ -42,6 +42,18 @@ function canon(field, v, ignoreCase) {
   return ignoreCase ? s.toLowerCase() : s;
 }
 
+// Lines of `K:` that follow another `K:` with no voice, part or music line in between (AI answers often write the key twice).
+// A `K:` after music or a `V:` is a legitimate key or clef change.
+function repeatedK(text, tune) {
+  const lines = String(text).split(/\r\n|\r|\n/);
+  const out = []; let open = false;
+  for (let n = tune.startLine; n <= tune.endLine && n <= lines.length; n++) {
+    const raw = lines[n - 1];
+    if (/^K:/.test(raw)) { if (open) out.push(n); open = true; } else if (raw.trim() && raw[0] !== '%' && !/^[A-JL-OQ-UW-Za-jl-oq-uw-z]:/.test(raw)) open = false; // music, V: or P:
+  }
+  return out;
+}
+
 /**
  * Register the header checks.
  * @param {Function} register `register` of checks/index.js
@@ -144,6 +156,11 @@ export function registerHeader(register) {
       for (const f of watch) {
         const all = t.fields.filter((x) => x.key === f);
         if (all.length > 1) out.push(issue('check.header.unique.duplicate', { field: f, found: all.length }, { tune: t.index, line: all[1].line }));
+      }
+      // the model keeps only the first K: of a header (a second one reads as a key change), so repeats are counted on the lines
+      if (watch.includes('K') && t.fields.filter((x) => x.key === 'K').length <= 1) {
+        const rep = repeatedK(ctx.text, t);
+        if (rep.length) out.push(issue('check.header.unique.duplicate', { field: 'K', found: rep.length + 1 }, { tune: t.index, line: rep[0] }));
       }
     }
     return out;

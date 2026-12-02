@@ -1,0 +1,12 @@
+title: Prompt exercises (dev fixture)
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Prompts for AI tunes
+    color: "#6b4f9e"
+    icon: sparkles
+    estimatedMinutes: 25

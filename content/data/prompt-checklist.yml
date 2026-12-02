@@ -1,0 +1,161 @@
+# The prompt checklist (content plan 9.2): what a good "write me an ABC tune" prompt contains.
+# This file is the single source of the scoring rules; the code in validators/prompt-score.js only applies them.
+# Each item is present when at least `min` (default 1) of its `rules` match the learner's text.
+#   id        used by `checklist:` and `requiredItems:` in prompt steps
+#   label     what the learner sees
+#   hint      shown when the item is missing
+#   weight    share of the coaching score (default 1)
+#   required  marks an essential item in the list (a label only: a step gates on `requiredItems`, never on this flag)
+#   rules     [{label, regex? , keywords?, flags?}]  regex (JavaScript syntax, flags default "i") or keywords (whole words
+#             or phrases, any case). Keep patterns simple and bounded (no nested quantifiers, at most 800 characters).
+#             The build rejects only the common unsafe shapes: this is a best-effort guard, not a proof. Text is also
+#             capped at 8000 characters, and tests run every rule against long adversarial strings with a time bound.
+# Rules are tested in tests/js/prompt-score.test.js against good prompts, bad prompts and unrelated numbers.
+items:
+  - id: goal-style
+    label: Goal and style
+    hint: Say what the tune is for and its style or mood, for example "a calm acoustic ballad" or "a lively jig for dancing".
+    weight: 1
+    required: true
+    rules:
+      - label: style or mood
+        regex: '\b(?:styles?|moods?|genre|feel(?:ing)?|vibe|purpose|theme|ballad|waltz|jig|reel|march|lullaby|folk|jazz|blues|rock|pop|classical|baroque|celtic|hymn|carol|polka|tango|calm|gentle|cheerful|happy|sad|melanchol\w{0,6}|upbeat|lively|energetic|dreamy|peaceful|playful|dark|bright|warm|joyful|somb[re]{1,2})\b'
+
+  - id: key-mode
+    label: Key and mode
+    hint: Name the key and the mode, for example "D major" or "A minor", so the tune has a clear home note.
+    weight: 1
+    required: true
+    rules:
+      - label: key and mode
+        flags: ''
+        regex: '\b[A-G][#b]?\s{0,2}(?:-\s?)?(?:[Mm]ajor|[Mm]inor|[Mm]aj|[Mm]in|MAJOR|MINOR|[Dd]orian|[Mm]ixolydian|[Ll]ydian|[Pp]hrygian|[Aa]eolian|[Ll]ocrian|[Ii]onian)\b(?!\s{1,3}(?:problems?|issues?|city|cities|changes?|roles?|parts?|reasons?|factors?|differences?|concerns?|improvements?))'
+      - label: key written as a K line
+        flags: ''
+        regex: '\bK:\s{0,2}[A-G][#b]?(?:m|maj|min|mix|dor|lyd|phr|loc|aeo|ion)?\b'
+      - label: key of
+        flags: ''
+        regex: '\b[Kk]ey\s(?:of\s)?[A-G][#b]?\b'
+      - label: mode name
+        keywords: [dorian, mixolydian, lydian, phrygian, aeolian]
+
+  - id: meter-tempo
+    label: Meter and tempo
+    hint: "Give both the meter (for example 3/4) and the tempo (for example about 72 bpm, or Q:1/4=72)."
+    weight: 1
+    required: true
+    min: 2
+    rules:
+      - label: meter
+        regex: '(?<![\d./:-])(?:2|3|4|5|6|7|9|12)\s{0,2}/\s{0,2}(?:2|4|8|16)(?![\d/:-])(?!\.\d)(?!\s{0,2}(?:cups?|inch|inches|miles?|kg|lbs?|tsp|tbsp|of)\b)|\b(?:time signature|meter|metre|common time|cut time|waltz time)\b'
+      - label: tempo
+        regex: '\b\d{2,3}\s{0,2}(?:bpm|beats per minute)\b|\bQ:\s{0,2}(?:\d{1,2}/\d{1,2}\s{0,2}=\s{0,2})?\d{2,3}\b|\btempo\b|\b(?:allegro|andante|adagio|moderato|presto|largo|lento|vivace)\b|\b(?:slow|moderate|fast|quick|brisk)\s(?:tempo|pace|speed)\b'
+
+  - id: length-form
+    label: Length and form
+    hint: Say how long the tune is (for example 16 bars) or its form (for example A A B A).
+    weight: 1
+    rules:
+      - label: bar count
+        regex: '\b\d{1,3}\s?-?\s?(?:bars?|measures?)\b|\b(?:four|eight|twelve|sixteen|thirty-two)[\s-](?:bars?|measures?)\b'
+      - label: form
+        flags: ''
+        regex: '\b(?:AABA|AABB|ABAB|ABAC|ABA|AAB)\b|\b[ABC](?:[\s,-]{1,3}[ABC]){2,3}\b|\b(?:[Bb]inary|[Tt]ernary|[Rr]ondo)\b'
+      - label: parts
+        regex: '\b(?:verse|chorus|bridge|intro|refrain)\b'
+
+  - id: voices-programs
+    label: Voices and instruments
+    hint: Say how many voices you want and which instruments play them, for example "melody on flute, bass on cello".
+    weight: 1
+    rules:
+      - label: voices or instruments
+        regex: '\b(?:voices?|melody|bass ?line|bass|harmony|accompaniment|solo|duet|trio|program|flute|violin|cello|piano|guitar|viola|oboe|clarinet|trumpet|horn|harp|organ|drums?|saxophone|fiddle|whistle|marimba|vibraphone|trombone|bassoon|strings|choir|accordion|banjo|mandolin|harpsichord|recorder|tuba|xylophone)\b|%%MIDI|\bV:\s{0,2}\d'
+
+  - id: constraints
+    label: Constraints
+    hint: Add limits that keep the tune playable, such as a note range, stepwise motion, simple rhythm or notes to avoid.
+    weight: 1
+    rules:
+      - label: limits
+        regex: '\b(?:ranges?|stepwise|leaps?|avoid|no more than|at most|at least|never|within|lowest|highest|ending on|end on|start on|begin on|tonic|syncopat\w{0,6}|eighth notes?|quarter notes?|half notes?|no rests?|with rests|rests only|density|diatonic|dotted|simple rhythm|only (?:use|stepwise|quarter|eighth|notes))\b|\bbetween [A-Ga-g][#b]?\d?\s(?:and|to)\s'
+
+  - id: format
+    label: Output format
+    hint: "Ask for only valid ABC in one code block, starting with X:1, with every bar adding up. This stops chatter around the tune."
+    weight: 1
+    required: true
+    min: 2
+    rules:
+      - label: only ABC
+        regex: '\b(?:output|return|reply|respond|give|provide|write)\b[^.\n]{0,40}\b(?:only|just)\b[^.\n]{0,30}\bABC\b|\b(?:only|just)\s(?:the\s)?(?:valid\s)?ABC\b|\bno\s(?:other\s|extra\s)?(?:text|explanations?|commentary|prose|chatter|preamble)\b|\bwithout\s(?:any\s)?(?:explanations?|commentary|extra text)\b'
+      - label: one code block
+        regex: '\bcode\s?(?:block|fence)\b|\bABC\s?2\.1\b|\bABC standard\b'
+      - label: starts with X
+        regex: '\b(?:start|begin)\w{0,4}\swith\sX:\s{0,2}\d|\bX:\s{0,2}1\b'
+      - label: bars add up
+        regex: '\b(?:bars?|measures?)\b[^.\n]{0,40}\b(?:add up|adds up|correct|complete|total|full|match)\b|\bevery (?:bar|measure)\b|\badds? up to\b'
+
+  - id: metadata
+    label: Title and metadata
+    hint: "Ask for a title and a composer line (T: and C:) so the tune is ready to file in a book."
+    weight: 1
+    rules:
+      - label: title or composer words
+        regex: '\b(?:title|titled|composer|metadata|subtitle)\b'
+      - label: header letters
+        flags: ''
+        regex: '(?<![A-Za-z])[TCR]:'
+
+  - id: extras
+    label: Extras
+    hint: Ask for anything else you want, such as chord symbols, lyrics or dynamics.
+    weight: 1
+    rules:
+      - label: extras
+        regex: '\b(?:chord symbols?|chords?|lyrics?|dynamics|ornaments?|decorations?|grace notes?|trills?|slurs?|annotations?|comments?)\b|(?<![A-Za-z])w:'
+
+  # ---- repair prompts (content plan 9.3): quote the problem, keep the rest, ask for ABC only (use the `format` item)
+  - id: repair-quote
+    label: Quotes the problem
+    hint: Point at the bar or line that is wrong and say what is wrong, for example "bar 3 has 5 beats but the meter is 4/4".
+    weight: 1
+    min: 2
+    rules:
+      - label: where (bar or line number)
+        regex: '\b(?:bars?|measures?|lines?)\s{0,2}\d{1,3}\b'
+      - label: what is wrong
+        regex: '\b(?:errors?|warnings?|problems?|mistakes?|wrong|too long|too short|add up|adds up|missing|duplicate|invalid|extra|beats?)\b'
+
+  - id: repair-keep
+    label: Keeps the rest unchanged
+    hint: Tell the AI to leave everything else as it is, so it fixes one thing and does not rewrite the tune.
+    weight: 1
+    rules:
+      - label: leave the rest alone
+        regex: '\b(?:keep|leave|preserve|retain)\b|\b(?:do not|don''t|dont|without)\s(?:change|changing|touch|touching|alter|altering|rewrite|rewriting)\b|\bunchanged\b|\beverything else\b|\bthe rest\b'
+
+  # ---- follow-up prompts (content plan 9.4): name the target bars, preserve X/T/K/M, ask for the full tune back
+  - id: followup-target
+    label: Names the target bars
+    hint: Say which bars or part to change, for example "bar 3" or "the last bar".
+    weight: 1
+    rules:
+      - label: bars or part
+        regex: '\b(?:bars?|measures?)\s{0,2}\d{1,3}(?:\s{0,2}(?:-|to|and)\s{0,2}\d{1,3})?\b|\b(?:last|first|final|opening|second|third) (?:bar|measure|phrase|line|part|section|ending)\b|\b[AB] (?:section|part)\b'
+
+  - id: followup-preserve
+    label: Preserves X, T, K and M
+    hint: Ask to keep the tune number, title, key and meter (X:, T:, K:, M:) as they are.
+    weight: 1
+    rules:
+      - label: keeps the header
+        regex: '\b(?:keep|preserve|retain|leave)\b[^.\n]{0,60}\b(?:X:|T:|K:|M:|L:|title|key|meter|header|tune number)|\b(?:do not|don''t)\s(?:change|touch)\b[^.\n]{0,60}\b(?:X:|T:|K:|M:|title|key|meter|header)|\b(?:same|unchanged)\s(?:title|key|meter|header)\b'
+
+  - id: followup-full
+    label: Asks for the full tune back
+    hint: Ask for the whole updated tune, not just the changed bars, so you can paste it straight into the editor.
+    weight: 1
+    rules:
+      - label: whole tune
+        regex: '\b(?:full|complete|whole|entire|updated|revised|corrected)\s(?:tune|abc|version|score)\b|\b(?:return|give|output|send)\b[^.\n]{0,30}\b(?:whole|full|complete|entire)\b|\bwith the changes applied\b'

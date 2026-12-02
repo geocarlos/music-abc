@@ -338,3 +338,26 @@ dialog.confirm { max-width: 32rem; padding: 16px 20px; color: var(--text); backg
 dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
 dialog.confirm h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* prompt exercise */
+.pr [hidden] { display: none; }
+.pr { display: flex; flex-direction: column; gap: var(--gap); }
+.pr-task { margin: 0; }
+.pr-h { margin: 0 0 4px; font-size: 1rem; }
+.pr-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.pr-area { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--bg); color: var(--text); resize: vertical; }
+.pr-out { font-family: var(--font-mono); }
+.pr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+.pr-score { margin: 4px 0; font-weight: 600; }
+.pr-list, .pr-problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pr-item, .pr-problem { padding: 4px 8px; border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--surface); }
+.pr-item.ok, .pr-problem.ok { border-color: var(--success); }
+.pr-item.ok .pr-mark, .pr-problem.ok strong { color: var(--success); }
+.pr-item.todo .pr-mark { color: var(--text-muted); }
+.pr-problem.error { border-color: var(--danger); border-style: dashed; }
+.pr-problem.warn { border-color: var(--warning); }
+.pr-hint { display: block; margin-top: 2px; }
+.pr-ref { margin-top: 8px; }
+.pr-ref-text { white-space: pre-wrap; margin: 6px 0 0; padding: 8px; border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--surface); }
+.pr-report { margin: 6px 0; }
+.pr-fix { margin-top: 8px; }

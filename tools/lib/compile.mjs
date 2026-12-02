@@ -20,7 +20,7 @@
 //   course.yml                       {title?, tokens?: {style: {default}, instrument: {default}}, modules: [{id: m2, title, color?, icon?, estimatedMinutes?}]}
 //   m<NN>-<name>/*.md                lessons and the checkpoint (module directory matched by its number)
 //   data/glossary.yml                [{id, term, definition}]
-//   data/prompt-checklist.yml        {items: [{id, label, regex?, hint?, weight?, ...}]}
+//   data/prompt-checklist.yml        {items: [{id, label, hint?, weight?, required?, min?, rules: [{label?, regex? | keywords?, flags?}]}]} (rules: validators/prompt-score.js)
 //   data/cheatsheets/<name>.md       Markdown, compiled to HTML
 //   data/ai-output-samples/<id>.abc  compiled to samples/<id>.json {id, abc}
 //   data/tunebooks/<name>.abc        copied (without `%lint-expect:` directive lines)
@@ -32,6 +32,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import MarkdownIt from 'markdown-it';
 import { validateCourse, validateProse, TOKENS } from '../../src/music_abc/assets/js/validators/spec.js';
+import { validateChecklist } from '../../src/music_abc/assets/js/validators/prompt-score.js';
 import { isModuleId, isLessonId, isCheckpointId } from '../../src/music_abc/assets/js/validators/progress-rules.js';
 import { lintLessons, LINT_EXPECT } from './lint.mjs';
 
@@ -328,7 +329,8 @@ export function writeOutputs(out, outputs, src) {
 function parseCourse(files, problems) {
   const empty = { title: null, tokens: {}, modules: [] };
   if (!files.has('course.yml')) {
-    if (files.size) problems.push(problem('error', 'course_missing', 'course.yml', null, 'course.yml is missing (it lists the modules)'));
+    // data files alone (the prompt checklist, glossary, ...) are fine before the first module exists
+    if ([...files.keys()].some((k) => !k.startsWith('data/'))) problems.push(problem('error', 'course_missing', 'course.yml', null, 'course.yml is missing (it lists the modules)'));
     return empty;
   }
   const { ok, value } = parseYaml(files.get('course.yml'), 'course.yml', 0, problems);
@@ -403,6 +405,8 @@ function parseChecklist(files, problems) {
     seen.add(it.id);
     for (const k of ['regex']) if (typeof it[k] === 'string') { try { new RegExp(it[k]); } catch (e) { bad(`${it.id}: ${k} is not a valid regular expression (${e.message})`); } }
   });
+  // the rules themselves (task 31): shape, safe regexes, weights, `min`
+  for (const p of validateChecklist(list)) problems.push(problem('error', 'checklist', file, idLine(files.get(file), p.id), `item ${p.id}: ${p.problem}`));
   return list;
 }
 

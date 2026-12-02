@@ -1,0 +1,7 @@
+%lint-expect: X_MISSING
+T:Evening song
+M:3/4
+L:1/4
+K:D
+K:D
+D F A | d2 A | B A F | D3 |]

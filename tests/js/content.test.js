@@ -232,12 +232,15 @@ test('the shipped assets have no external address (the real scan, with the names
 
 // ---- scripts -----------------------------------------------------------------------------------------------
 
-test('with no content/ folder both scripts exit 0 and the lint writes its report', () => {
+test('with only content/data (no course yet) the lint exits 0 and writes its report; a missing --src fails', () => {
   const report = path.join(tmp(), 'r.json');
   const lint = spawnSync(process.execPath, [LINT, '--report', report], { encoding: 'utf8' });
   assert.equal(lint.status, 0, lint.stderr);
-  assert.match(lint.stdout, /no content yet/);
-  assert.deepEqual(JSON.parse(fs.readFileSync(report, 'utf8')), { errors: 0, files: 0, ok: true, problems: [], schema: 1, src: 'content', warnings: 0 });
+  const r = JSON.parse(fs.readFileSync(report, 'utf8'));
+  assert.deepEqual({ ...r, files: undefined }, { errors: 0, files: undefined, ok: true, problems: [], schema: 1, src: 'content', warnings: 0 });
+  const empty = spawnSync(process.execPath, [LINT, '--src', tmp(), '--report', report], { encoding: 'utf8' });
+  assert.equal(empty.status, 0, empty.stderr);
+  assert.match(empty.stdout, /no content yet/);
   const missing = spawnSync(process.execPath, [LINT, '--src', path.join(tmp(), 'nope'), '--report', report], { encoding: 'utf8' });
   assert.equal(missing.status, 1);
 });
