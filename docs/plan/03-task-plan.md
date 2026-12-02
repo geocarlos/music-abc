@@ -1,6 +1,6 @@
 # Task Plan: Music Theory with ABC Notation (tutorial app)
 
-Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan"), `02-application-plan.md` ("app plan", section numbers refer to it; its `02a` review is already applied) and the reference app `wildcat-abc-notation` ("wildcat"). 46 tasks (task 46, the optional Claude assistant, was added on 2026-12-01 and runs between 40 and 41).
+Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan"), `02-application-plan.md` ("app plan", section numbers refer to it; its `02a` review is already applied) and the reference app `wildcat-abc-notation` ("wildcat"). 46 tasks (task 46, the Claude assistant, was added on 2026-12-01 and runs between 40 and 41).
 
 ## How to use this plan
 
@@ -23,7 +23,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 - **Python**: stdlib only plus `pywebview` (and `anthropic`, imported lazily by `ai.py` only, from task 46); type hints on public functions; `unittest`; no import of `webview` outside `app.py`; all errors returned as `{ok: false, error}` from the bridge, never raised to JS.
 - **JS**: ES modules, plain CSS custom properties, no framework, no bundler, no TypeScript, JSDoc on exported functions; validators are pure (no DOM, no `window`, abcjs injected); no `innerHTML` with learner or AI text (use `textContent`); no inline `style=` markup (CSSOM or classes); UI strings through `t(key)` from `strings/en.json`.
-- **No remote calls**: no CDN, no online soundfont, no analytics; the URL scan (task 17) enforces it. The one exception is task 46's optional Claude assistant: off by default, called only from Python (`ai.py`) after an explicit click, never from JS. Nothing else may call out, and no lesson step may depend on it.
+- **No remote calls**: no CDN, no online soundfont, no analytics; the URL scan (task 17) enforces it. The one exception is task 46's Claude assistant: called only from Python (`ai.py`) on an explicit Send click, never from JS, never in the background. Nothing else may call out.
 - **Genre-neutral content**: examples are original scales, arpeggios and short phrases; nothing copied from the sample ZIPs; "your style" comes from the learner's personalization (`{{style}}`, `{{instrument}}`) with defaults.
 - **ABC must pass the lint**: every ABC block in content parses with the vendored abcjs 6.7.2 with zero warnings and zero pre-scan errors, bars add up, solutions pass and starts fail, except blocks declaring `expect: [codes]` (seeded defects). Instruments only from `assets/instruments.json` (26 programs).
 - **Process rules**: ids are stable (`m<N>-l<M>`, `m<N>-cp`, `<id>-s<k>`), never reused; every audio step has `audioAlt`; every key point is delivered immediately before the step using it.
@@ -80,7 +80,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 43 | AccessibilityAndThemePolish | 42 | polish |
 | 44 | PackagingSoundbankInstaller | 43 | release |
 | 45 | ReleaseDocsAndReadme | 44 | release |
-| 46 | OptionalClaudeAssistant (run after 40, before 41) | 40 | tools |
+| 46 | ClaudeAssistant (run after 40, before 41) | 40 | tools |
 
 Tasks 3 to 8 (backend), 9 to 17 (validators and pipeline) and 18 to 21 (frontend base) are three mostly independent chains after task 2; run them in the numeric order given unless the orchestrator parallelizes them in separate worktrees.
 
@@ -762,7 +762,7 @@ Author Module 9 (5 lessons) and Checkpoint 9.
 - **Branch**: `feat/content-module-9`
 - **Commit**: `feat(content): add module 9 writing abc with ai`
 - **Files**: `content/m09-writing-with-ai/01-ai-strengths-weaknesses.md` to `05-ai-tutor-and-tunebooks.md`, `checkpoint.md` (`m9-l1`..`m9-l5`, `m9-cp`); `prompt` steps referencing the checklist and `outputSamples`; 9.3 repair `FIX` on provided samples; 9.5 prompt for a 3-tune book plus `BOOK` repair of a provided output; checkpoint passes at >= 7/9 checklist items and valid output (2 voices); `{{style}}`/`{{instrument}}` tokens only in prompt text with defaults; cheat sheet.
-- **Steps**: as task 33; no step needs a network. Lessons may mention the optional "Send to Claude" button (task 46) as one way to get an answer, but every step must be completable with the provided samples or an external chat, and the advice on AI limits applies equally to answers from the button.
+- **Steps**: as task 33; no step needs a network. `prompt` steps send to Claude through task 46's "Send to Claude" button, and lessons are written around it. Provided samples stay for repair steps, and Skip and Show solution keep steps finishable without a key. The advice on AI limits applies to the button's answers.
 - **Acceptance criteria**
   - Lint green; every sample referenced exists and is classified as declared; token defaults resolve when personalization is unset (test with the compiler).
   - Manual: complete Module 9 offline with provided samples (PR note).
@@ -816,55 +816,74 @@ README, contributor and release documentation, final checks.
 - **Depends on**: 44
 - **Branch**: `docs/readme-release`
 - **Commit**: `docs(docs): add readme and release guide`
-- **Files**: `README.md` (what it is, screenshots optional, install, run from source, sound bank setup incl. `MUSICABC_SOUNDBANK` shortcut and SoundFont link, Node 24 and uv prerequisites, commands `uv run music-abc`, `npm test`, `npm run content:lint|build`, content authoring guide: lesson format and check vocabulary pointers, how to add a lesson, import via the Import button, data locations, privacy statement: offline by default, no telemetry; the optional Claude assistant (task 46) is off until enabled, sends only the prompt (and chosen tune text) to Anthropic on an explicit click, is billed to the learner's own API account, and stores an entered key encrypted for the current Windows user), `docs/RELEASING.md` (version bump, content lint, smoke checklist run, `build.ps1`, GitHub release with the installer, optional release workflow note), `docs/CONTRIBUTING.md` (branch/commit/PR rules from goal.md, task-plan conventions, test commands), `docs/content-authoring.md` (front matter, exercise fields table link to app plan 4.5, tips), update `docs/plan` status lines if needed; `LICENSE` third-party notices (abcjs MIT, GeneralUser GS).
+- **Files**: `README.md` (what it is, screenshots optional, install, run from source, sound bank setup incl. `MUSICABC_SOUNDBANK` shortcut and SoundFont link, Node 24 and uv prerequisites, commands `uv run music-abc`, `npm test`, `npm run content:lint|build`, content authoring guide: lesson format and check vocabulary pointers, how to add a lesson, import via the Import button, data locations, privacy statement: offline by default, no telemetry; the Claude assistant (task 46) sends only the prompt (and chosen tune text) to Anthropic on an explicit Send click, needs the learner's own API key, is billed to the learner's own API account, and stores an entered key encrypted for the current Windows user), `docs/RELEASING.md` (version bump, content lint, smoke checklist run, `build.ps1`, GitHub release with the installer, optional release workflow note), `docs/CONTRIBUTING.md` (branch/commit/PR rules from goal.md, task-plan conventions, test commands), `docs/content-authoring.md` (front matter, exercise fields table link to app plan 4.5, tips), update `docs/plan` status lines if needed; `LICENSE` third-party notices (abcjs MIT, GeneralUser GS).
 - **Steps**: write docs from the implemented behaviour; verify every command in the README on a clean checkout.
 - **Acceptance criteria**
   - Commands in the README copy-paste successfully (verified and noted in the PR); links resolve; no mention of drag-and-drop import or a file association as features.
   - CI green.
 - **Review focus**: accuracy against the code, offline/privacy claims true, license notices complete.
 
-## 46. OptionalClaudeAssistant
-An optional, opt-in "Ask Claude" button that sends the learner's prompt to the Claude API and puts the answer in the paste box. The paste-only flow stays the default and stays fully supported. Added after task 40 by the owner's decision (2026-12-01). It keeps its number so other ids stay stable, but it is scheduled **after 40 and before 41**, so Module 9 can mention it.
+## 46. ClaudeAssistant
+A "Send to Claude" action on every prompt input (the prompt workshop and `prompt` steps). It sends the learner's prompt to the Claude API with the learner's own API key and puts the answer in the output area. Owner decisions on 2026-12-01: first that it be added, then that it be **required, not optional** ("a prompt box that can't be processed by AI makes no sense"). The task keeps its number so other ids stay stable, but it is scheduled **after 40 and before 41**, so Module 9 is written around it.
 
 - **Depends on**: 40 (and 3, 7, 23: settings, bridge, settings screen)
 - **Branch**: `feat/ai-assistant`
-- **Commit**: `feat(tools): add optional claude assistant to the prompt workshop`
-- **Decisions this task implements** (defaults; the owner can change them before the task starts)
-  - **Off by default.** It is enabled in Settings ("AI assistant"). Until it is enabled and a credential exists, no button is shown and the app makes no network call, so the app stays offline by default.
-  - **Provider and model:** Claude, through the official Anthropic Python SDK (`anthropic`), called from Python only. The model is `claude-opus-5-5`, stored as setting `ai_model` with that default (no other model is offered in the UI for v1).
+- **Commit**: `feat(tools): add claude assistant to prompt inputs`
+- **Decisions this task implements**
+  - **Required, no toggle.** The assistant is active whenever a credential is configured. Settings has only the key field (Save, Remove) and a status line.
+    - Without a credential, every prompt input shows "Add your Claude API key in Settings to send prompts" with a link to Settings, and Send is disabled. Checklist coaching still works while the learner types.
+    - The app makes network calls only when the learner clicks Send. There are no background or startup calls, so the rest of the app stays offline.
+  - **Primary action.** "Send to Claude" is the main button next to every prompt box. "Copy prompt" may stay as a secondary action.
+    - The answer lands in the output area, which is the existing paste box, and the existing Check, report and repair flow runs on it unchanged.
+    - The paste box stays, because provided AI-output samples and repair exercises still load through it.
+  - **Provider and model:** Claude, through the official Anthropic Python SDK (`anthropic`), called from Python only. The model is `claude-opus-5-5`, stored as setting `ai_model` with that default (no other model is offered in the UI for v1; alternatives may come later).
   - **Request shape:** adaptive thinking (the model's default), `output_config.effort` set explicitly (start at `medium`; tune it in the manual check), `max_tokens` 16000, non-streaming.
   - **Refusals:** server-side fallbacks with `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`). Always check `stop_reason` before reading `content`; on `refusal` show a plain message.
-  - **The answer is not cleaned or fixed by the app.** The raw answer lands in the paste box and goes through the same `stripFences`, `validateOutput`, report and repair flow as a pasted answer. Module 9 teaches spotting AI mistakes, so the learner sees what the model returned.
+  - **The answer is not cleaned or fixed by the app.** The raw answer goes through the same `stripFences`, `validateOutput`, report and repair flow as a pasted answer. Module 9 teaches spotting AI mistakes, so the learner sees what the model returned.
   - **What is sent:** only the prompt text, plus in repair and follow-up modes the tune text the learner chose to include. No progress, settings, file names, paths or other tunes. A short fixed system prompt asks for ABC 2.1 only.
-  - **Credentials:** the SDK's own resolution (`ANTHROPIC_API_KEY`, or an `ant auth login` profile), or a key the learner enters in Settings. An entered key is encrypted with Windows DPAPI (`CryptProtectData` via `ctypes`, current user) and stored in `local_dir()/ai-key.bin`. It is never in `settings.json`, never sent to JS (JS sees only `{configured: true, source: "env" | "profile" | "settings"}`), never logged and never echoed in errors. "Remove key" deletes the file.
-  - **Consent:** the first use shows a dialog saying what is sent, to whom (Anthropic), that calls are billed to the learner's own API account, and a link-free pointer to Anthropic's privacy terms (plain text). The choice is stored in settings, and a "Send to Claude" click is required every time (no automatic sends, no background calls).
+  - **Credentials:** a key the learner enters in Settings, or the SDK's own resolution (`ANTHROPIC_API_KEY`, or an `ant auth login` profile).
+    - An entered key is encrypted with Windows DPAPI (`CryptProtectData` via `ctypes`, current user) and stored in `local_dir()/ai-key.bin`.
+    - The key is never in `settings.json` and never logged or echoed in errors.
+    - It is never sent to JS: JS sees only `{configured, source: "env" | "profile" | "settings" | "none"}`.
+    - "Remove key" deletes the file.
+  - **Consent, once:** before the first send, a one-time notice says what is sent, to whom (Anthropic), that calls are billed to the learner's own API account, and gives a link-free, plain-text pointer to Anthropic's privacy terms. Acceptance is stored as `ai_consent`, and every send still needs a click.
+  - **Lessons never block:** a learner without a key can still finish a `prompt` step through the step's normal Skip and Show solution (task 22 rule). No new gates are added.
   - **Dependency exception:** `anthropic` is added to `pyproject.toml`/`uv.lock` as the only runtime dependency besides `pywebview`. Only `ai.py` imports it, lazily, so the app starts and the tests run without a network.
 - **Files**
   - create `P/ai.py` (`AiService`):
     - credential lookup and DPAPI key store;
-    - `generate(prompt, context)` that builds the request, calls `client.messages.create`, checks `stop_reason` and returns `{text, model, usage}`;
+    - `generate(prompt, context)` that builds the request, calls the SDK, checks `stop_reason` and returns `{text, model, usage}`;
     - SDK exceptions mapped most-specific-first to fixed, path-free messages (authentication, permission, rate limit with retry hint, connection/offline, server error, refusal, timeout);
     - an injectable client factory for tests.
   - modify `P/api.py`:
-    - `ai_status()` returns `{enabled, configured, source, model}`;
+    - `ai_status()` returns `{configured, source, model, consent}`;
     - `ai_set_key(key)` validates type and length, without echoing the key;
     - `ai_clear_key()`;
-    - `ai_generate(prompt, context?)` validates that `prompt` is a non-empty string of at most 20,000 characters and `context` at most 200,000, refuses when disabled or unconfigured, and runs one call at a time (a second call while one is running returns `{ok:false, busy:true}`);
+    - `ai_generate(prompt, context?)` validates that `prompt` is a non-empty string of at most 20,000 characters and `context` at most 200,000, refuses when unconfigured or before consent, and runs one call at a time (a second call while one is running returns `{ok:false, busy:true}`);
     - `ai_cancel()` marks the running call so its result is dropped (the SDK call itself may finish).
     - Update `tests/js/fixtures/api-methods.json` and `bridge-mock.js` (mock flags `?ai=1` gives a canned answer with a seeded defect, `?aifail=<kind>` gives each error kind).
-  - modify `P/settings.py` (`ai_enabled` bool default false, `ai_model` string default `claude-opus-5-5`, `ai_consent` bool) and `A/js/shell/settings.js` (an "AI assistant" section: toggle, key field with Save and Remove, status line, consent dialog; the key field is cleared after save and never pre-filled).
-  - modify `A/js/tools/prompt-workshop.js` (a "Send to Claude" button next to "Copy prompt", shown only when `ai_status` is enabled and configured; busy state, Cancel, the answer goes into the paste box and runs Check; errors as toasts; a note that the text goes to Anthropic) and `A/js/exercises/types/prompt.js` (same button in `write`, `repair` and `followup` modes; grading unchanged; a step never requires it).
+  - modify `P/settings.py` (`ai_model` string default `claude-opus-5-5`, `ai_consent` bool) and `A/js/shell/settings.js` (an "AI assistant" section: key field with Save and Remove, status line; the key field is cleared after save and never pre-filled).
+  - modify `A/js/tools/prompt-workshop.js` and `A/js/exercises/types/prompt.js` (`write`, `repair` and `followup` modes):
+    - "Send to Claude" as the primary action, with busy state and Cancel; the answer goes into the output area and runs Check;
+    - errors as toasts; a note that the text goes to Anthropic;
+    - the no-key notice; the consent notice before the first send;
+    - grading unchanged.
   - strings under `ai.*` in `strings/en.json`.
   - tests:
-    - `tests/test_ai.py`: fake client; request shape (model, effort, fallbacks beta, system prompt, no extra data); refusal; each error mapping; key store round-trip with DPAPI on Windows and a skip elsewhere; the key never appears in results, logs or exceptions; disabled and unconfigured refusals; one call at a time.
-    - `tests/test_api.py` additions, and `tests/js/ai-client.test.js` (mock bridge flows and button visibility rules in the workshop model).
+    - `tests/test_ai.py`: fake client; request shape (model, effort, fallbacks beta, system prompt, no extra data); refusal; each error mapping; key store round-trip with DPAPI on Windows and a skip elsewhere; the key never appears in results, logs or exceptions; unconfigured and no-consent refusals; one call at a time.
+    - `tests/test_api.py` additions, and `tests/js/ai-client.test.js` (mock bridge flows; button and notice rules: no key gives the notice and a disabled Send; consent is asked once; there is no toggle).
 - **Steps**: write `ai.py` against a fake client first; then the bridge and settings; then the buttons; finally a real call with the owner's key.
 - **Acceptance criteria**
   - Python and Node tests green with no network access (CI never calls the API).
-  - With the assistant off (default), the app makes no network connection. The static URL scan (task 17) stays green: no AI host appears in JS, CSS, HTML or content, and the CSP keeps `connect-src 'self'`.
-  - Every Module 9 step and the prompt workshop still work without the assistant (lint rule: no step may require it).
-  - Manual (PR note, owner's key): enable, see consent, send a prompt from the workshop and from a `prompt` step, get an answer that is reported and repairable, see a refusal or error message (wrong key, network off), remove the key, confirm the button disappears.
-- **Review focus**: the key never reaches JS, logs, settings or error text; nothing is sent without an explicit click; no hidden calls at startup; the answer is treated as untrusted text (`textContent` or abcjs only); the paste-only path is unchanged.
+  - No network connection is made except on a Send click. The static URL scan (task 17) stays green: no AI host appears in JS, CSS, HTML or content, and the CSP keeps `connect-src 'self'`.
+  - Without a key, prompt inputs show the notice. Lesson steps stay finishable through Skip and Show solution.
+  - Manual (PR note, owner's key):
+    - enter the key and see consent once;
+    - send a prompt from the workshop and from a `prompt` step;
+    - get an answer that is reported and repairable;
+    - see the error messages for a wrong key and with the network off;
+    - remove the key and see the notice come back.
+- **Review focus**: the key never reaches JS, logs, settings or error text; nothing is sent without an explicit click; no hidden calls at startup; the answer is treated as untrusted text (`textContent` or abcjs only).
 
 ---
 
@@ -877,7 +896,7 @@ An optional, opt-in "Ask Claude" button that sends the learner's prompt to the C
 | Understand the basics of music theory (O1) | 33, 34, 35, 36, 37 (content); 24 to 30 (widgets: staff, ear, build, rhythm); 11, 12 (checks); 42 (summary) |
 | Understand the basics of ABC notation (O2) | 27, 33 to 37; 9 to 11 (prescan, model, checks); 26 (sandbox, cheat sheets) |
 | Write or edit tunes correctly in ABC (O3) | 25 (live/fill/fix/write), 11, 12, 14 (checks, rubric); 27, 33 to 37; 42 (capstone) |
-| Write good AI prompts for ABC generation (O4) | 31 (prompt scoring and widget), 40 (workshop), 46 (optional Claude assistant), 41 (Module 9), 42 (capstone tune C) |
+| Write good AI prompts for ABC generation (O4) | 31 (prompt scoring and widget), 40 (workshop), 46 (Claude assistant), 41 (Module 9), 42 (capstone tune C) |
 | Put voices and instruments together in harmony (O5) | 10, 12 (trackIndex, harmony checks), 20, 21 (chords/voice mute, per-voice programs), 36, 38 (Modules 5 and 7), 42 (tune B) |
 | Manage ABC tune books (O6) | 5, 7 (workspace, book API), 13 (book ops and checks), 26 (library, Import), 32 (manager and book widget), 39 (Module 8), 42 (capstone) |
 | Concise, practical, interleaved teaching (How to teach) | 15, 17 (interleave lint), 22 (lesson runtime), 24 to 32 (14 exercise types), all content tasks |
