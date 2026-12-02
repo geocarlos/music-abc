@@ -618,7 +618,7 @@ success: "All bars add up to four beats."
 - Advanced ABC: layout and typography (`%%` page formatting, fonts, staff separation), user-defined symbols (`U:`, macros `m:`), `I:` directives, PostScript, music in several languages, mensural notation, alignments tricks, `%%MIDI` expressions beyond `program`, `channel`, `drummap`, tempo, microtonal/non-standard tuning, `%%` beyond what the app renders; overlays (`&`) only mentioned as "exists".
 - Audio production: mixing, soundfonts, DAWs, MIDI editing, exporting audio.
 - Sheet-music engraving for publication; copyright and licensing advice (only a one-line caution to respect source rights in the tune book).
-- Calling AI services from the app (default no API calls; the learner works with an external AI tool).
+- Depending on an AI service. By default the learner works with an external AI tool. An optional "Send to Claude" button (app task 46, opt-in, the learner's own API key) can fill the paste box, but every step stays completable without it.
 - Specific genres, repertoire or cultures as the focus.
 
 ---
@@ -655,4 +655,4 @@ Resolved decisions (were open questions Q1 to Q7)
 - Q4 syntax support: `w:` with `-`, `_`, `*` and `|` works; `%%score 1 2` and `%%score (1 2)` parse (also `{1 2}` brace); `[1 [2` endings parse. Drum mapping requires `K:clef=perc` in the drum voice (7.5).
 - Q5 persistence (product, default): tunes and tune books live as real `.abc` files in a local app-data folder, with import and export of files; no browser-only storage as the primary store.
 - Q6 language (product, default): English only for v1; all learner-facing strings and lesson text live in content files and a string table so translation is possible later.
-- Q7 AI (product, default): paste-only in v1, no API calls; the learner uses an external tool (Claude, Gemini, etc.) and pastes the result.
+- Q7 AI (product, default): paste-only in v1; the learner uses an external tool (Claude, Gemini, etc.) and pastes the result. **Amended 2026-12-01 (owner):** an optional, opt-in Claude assistant (app task 46) can send the prompt to the Claude API with the learner's own key. Its answer lands in the same paste box and gets the same checks. Module 9 may mention it, but no step requires it.
