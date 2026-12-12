@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-01 (session 4).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-02 (session 5).
 
 ## 1. Status
 
@@ -32,52 +32,56 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 23 ProgressWiringHomeAndSettings | merged | #31 |
 | 24 ExerciseTypesChoiceGroup | merged | #30 |
 | 25 ExerciseTypesEditingGroup | merged | #32 |
-| 26 to 45 | not started | |
+| 26 SandboxAndTuneLibrary | merged | #35 |
+| 31 PromptScoreAndPromptExercise | merged | #36 |
+| 40 PromptWorkshopTool | merged | #37 |
+| docs: optional Claude assistant (task 46) | merged | #38 |
+| docs: Claude assistant required | merged | #39 |
+| 32 TunebookManagerAndBookExercise | merged | #40 |
+| 27 FirstVerticalSliceModule1 | merged | #41 |
+| 46 ClaudeAssistant | merged | #42 |
+| 28 to 30, 33 to 39, 41 to 45 | not started | |
 
-Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank in session 3 (all fine).
+Manual checks:
+- **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
+- **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
 
 ## 2. Resume here
 
-1. On `main` (`4554826`, after PR #32) the suites pass: Python 212 tests, `npm test` 708. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+1. **State of `main`** (`49db16f`, after PR #42): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 838, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
 2. **Next:**
-   - **Two tasks are unblocked.** Task 26 (SandboxAndTuneLibrary) needs tasks 8, 21 and 23. Task 31 (PromptScoreAndPromptExercise) needs only task 25. They can run in parallel worktrees. Task 26 also removes the `#/dev/workbench` demo and adds the `#/cheatsheet/...` route.
-   - **Then:** tasks 27 (the first content slice; needs 17, 24, 25 and 26) and 32 (needs 13 and 26). Task 40 needs both 26 and 31.
-3. **No manual checks are blocking.** These optional owner checks are best done with real content after task 27, or with the dev courses below:
-   - **Lesson runtime (task 22):**
-     - screen-reader output of the feedback live region;
-     - focus rings and contrast in both themes;
-     - the narrow layout;
-     - Alt+N, Alt+P and Alt+H in WebView2.
-   - **Progress and settings (task 23):**
-     - settings (tap offset, tune folder) persist across a real restart;
-     - closing the window right after finishing a step keeps that step;
-     - reset all creates the `progress.reset-*.bak` copy;
-     - `<dialog>` focus and how rings and dots read aloud;
-     - dark-theme contrast of dots, rings and the global link colour.
-   - **Choice and editing widgets (tasks 24 and 25):**
-     - real audio with the sound bank (listen; qc clip; order playback; the fill preview);
-     - mouse and touch drag of the order handles;
-     - screen-reader output for order hints, "Added/Removed" and per-blank "right/not right";
-     - dark-theme contrast of the marks, blanks, diff and locked lines;
-     - the wording of the new strings.
-4. **Decided (owner, session 4):** checkpoint steps keep hints, Show solution and Skip, just like lesson steps (content plan: "retry allowed ... no penalty"). Do not restrict them.
-5. **Still open for the owner.** The plans say nothing about these; the code currently does what each item says:
-   - A checkpoint step finished with help earns 0 points.
-     - Stored `helped` is sticky (`progress.py` ORs it in), so a later unaided pass in a new session still scores 0 for that step.
-     - The `checks` map records helped and wrong the same way (`false`).
-   - Retaking a checkpoint means pressing "Try again" on every step.
+   - **Unblocked now:** tasks 28 (BuildAndEarExercises), 29 (RhythmExercise) and 30 (StaffExercise), which need 22 and 27. They can run in parallel worktrees, each with its own dev course and `en.json` namespace (the session 4 and 5 pattern).
+   - **Then:**
+     - 33 (Module 2) needs 28 and 30;
+     - 34 needs 29 and 33;
+     - the content chain 35 to 39 follows;
+     - 41 (Module 9) needs 39, 40 and 46.
+   - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
+3. **No manual checks are blocking.** These optional owner checks are still open:
+   - the session 4 list (lesson runtime, progress and settings, choice and editing widgets: screen reader, contrast, narrow layout, real audio);
+   - the prompt widget and workshop wording;
+   - task 32's mouse and keyboard reorder and renumber in the real app (approved without a recorded run);
+   - a "Send to Claude" from a lesson step, once Module 9 content exists.
+4. **Decided by the owner:**
+   - **Session 4:** checkpoint steps keep hints, Show solution and Skip.
+   - **Session 5:**
+     - The Claude assistant is **required** (no toggle; see section 3).
+     - The model is `claude-opus-5-5` for now, Claude only; other providers may come later.
+     - "Include the tune" defaults to off in repair and on in follow-up (orchestrator default, not questioned by the owner).
+5. **Still open for the owner** (from session 4, unchanged): a checkpoint step finished with help earns 0 points (stored `helped` is sticky); retaking a checkpoint means "Try again" on every step.
 6. **Trying lessons with fixture content:**
-   - **Courses:** `tests/js/fixtures/content` is the course with the 15 plan snippets in `m2-l3`. `content-choice` holds the qc, listen, match and order lessons (`m1-l1` to `m1-l4`). `content-edit` holds the live, fill, fix and write lessons (`m1-l1` to `m1-l4`).
-   - **Build** one into the default output: `node tools/content-build.mjs --src tests/js/fixtures/<course>`.
-   - **Open** it: start the server (command below), then open `<url>?mock=1#/home` or `<url>?mock=1#/lesson/m1-l1/1`.
-   - **Mock flags:** `?readonly=1`, `?progressfail=1` and `?notice=1` exercise the progress bar and notices.
-   - Afterwards run `npm run content:build` to restore the empty build. The output folder is git-ignored.
-   - **How to rerun a listening check.** The orchestrator can start the server itself for the user (for later audio tasks 27, 36 and 38). Run it in the background from the main checkout with `$env:MUSICABC_SOUNDBANK` set to wildcat's rendered bank (`W\src\wildcat_abc_notation\assets\soundbank`):
+   - **Courses:** `tests/js/fixtures/content` (the 15 plan snippets in `m2-l3`), `content-choice` (qc, listen, match, order), `content-edit` (live, fill, fix, write), `content-prompt` (prompt write, repair, followup, paste) and `content-book` (book step).
+   - **Build** one with `node tools/content-build.mjs --src tests/js/fixtures/<course>`, then run `npm run content:build` to restore the real content. The real `content/` now has module 1, so the default build is no longer empty.
+   - **Mock flags:**
+     - `?mock=1`, `?readonly=1`, `?cancel=1`, `?progressfail=1`, `?notice=1`;
+     - `?backupfail=1`, `?bookwritefail=1` (task 32);
+     - `?ai=1`, `?aifail=<kind>`, `?aidelay=<ms>` (task 46).
+   - **Owner checks in the real window:** launch the app in the background from the branch's worktree:
 
-     `uv run python -u -c "import time; from music_abc.server import AppServer; s=AppServer(); s.start(); print(s.page_url()); time.sleep(36000)"`
+     `$env:MUSICABC_SOUNDBANK = '<W>\src\wildcat_abc_notation\assets\soundbank'; uv run python -m music_abc`
 
-     Give the user the printed URL plus `?mock=1#/dev/workbench`. The page has no nav link, so the user must type the whole address.
-   - **Stopping it.** Stop the background task when the user is done, then confirm that no `AppServer` process is left.
+     (PowerShell tool, `run_in_background`). Only one instance can run (single-instance guard): if the owner has a window open, the launch prints "already running" and exits.
+   - **Close the window before deleting its worktree.** Have the owner close the window before `gh pr merge --delete-branch`. Deleting a worktree under a running app removed its `.venv` and crashed pythonnet on shutdown (exit 82); the crash is harmless but confusing.
 
 ## 3. Facts later tasks must know (from reviews)
 
@@ -92,7 +96,7 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
 - `fileio.replace_with_retry(src, dst)` is the shared retried replace.
 
 **Shell and validators as built (tasks 8 to 11, 18)**
-- Task 8: pure GUI-free helpers live in `appcore.py`, and only `app.py` imports `webview`. The navigation guard hooks WebView2 `NavigationStarting`. The unsaved-sandbox close prompt is dormant (`AbcApp.sandbox_dirty`) until task 26 adds a bridge setter for it.
+- Task 8: pure GUI-free helpers live in `appcore.py`, and only `app.py` imports `webview`. The navigation guard hooks WebView2 `NavigationStarting`. The close prompt is driven by the bridge method `set_unsaved(bool)` (from task 40; it was `sandbox_set_dirty` in task 26) through the shell's shared unsaved flag.
 - Task 18: the public API method list lives in `tests/js/fixtures/api-methods.json`. Both `tests/test_api.py` and the JS mock test assert against that file, so a new bridge method means updating it. `bridge-mock.js` mirrors the validation in `progress.py`, `Settings.apply` and `workspace.py`. URL flags: `?mock=1`, `?readonly=1`, `?cancel=1`. The lesson route is `#/lesson/<id>/<step>`.
 - Task 9: `prescan(text)` returns `{issues, tunes, header}`. `VOICE_NOT_DECLARED` is a warning, so lint and exercises must fail only on errors.
 - Task 10:
@@ -250,6 +254,49 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
     - New error `fill_regex_nested`: its heuristic also flags safe patterns like `([A-G][,']*)+`; rewrite those.
     - New warning `start_unlisted_issue`: a fix start has bar or voice problems that no listed defect covers.
 
+**Session 5 (tasks 26, 27, 31, 32, 40 and 46)**
+- **Task 26** (`tools/sandbox.js` plus `sandbox-model.js`, `tools/cheatsheet.js`, `components/dialog.js`, `components/toast.js`):
+  - **Router:** `createRouter(win, onRoute, {canLeave})`. A view registers a leave guard with `ctx.setLeaveGuard`. The canonical hash rewrite runs only after the guard says yes.
+  - **Run queue:** sandbox actions run in a queue that bails once the view is left.
+  - **Dialogs:** `openDialog({buttons, input?})`; `shell/confirm.js` wraps it.
+  - **Toasts:** they use two persistent live regions.
+  - **Cheat sheets:** routes `#/cheatsheet[/<name>]`. Ctrl+/ opens the panel, and links inside lessons open the panel instead of leaving the lesson. Sheets are looked up as `m<N>` or `m0<N>`.
+  - **Import:** only through the Import... button.
+- **Shared unsaved-work flag (task 40, used by 26 and 32):**
+  - `shell/unsaved.js` `createUnsaved(send, {timeoutMs})` aggregates owners. Views call `ctx.setUnsaved(owner, bool)` and clear it on dispose.
+  - The bridge method is `set_unsaved` (renamed from `sandbox_set_dirty`). The native close prompt says "You have unsaved work".
+  - **A new view that holds unsaved text must use this flag.**
+- **Task 31** (`validators/prompt-score.js`, `exercises/types/prompt.js`, `content/data/prompt-checklist.yml`):
+  - **Checklist items:** `{id, label, hint, weight, required, min, rules[]}`. There are the 9 plan items plus `repair-*` and `followup-*` items.
+  - **Scoring:** the score coaches. It gates only through a step's `requiredItems` and `passAt`.
+  - **Output validation:** `stripFences` returns a `lineMap`. `validateOutput` reports in the line numbers of the pasted text.
+  - **Compiler:** a data-only `content/` builds; `course_missing` fires only for files outside `data/`. `header.unique` catches a second `K:` right after the first.
+- **Task 40** (`tools/prompt-workshop.js` plus its model, `components/prompt-parts.js`):
+  - **Samples:** they declare `%output-expect: CODE...`, and lint requires `validateOutput` to report exactly those codes. The compiler writes `samples/index.json`, and the stem `index` is reserved. Repaired solutions live in `tests/js/fixtures/ai-output-solutions/`.
+  - **`book_append`** renumbers **every** appended tune. Lines before the first `X:` are numbered only if they hold `K:` or music, and a BOM is stripped.
+- **Task 32** (`tools/tunebook-model.js`, `tunebook-panel.js`, `tunebook-manager.js`, `validators/grade-book.js`, `exercises/types/book.js`):
+  - **`book_backup(id)`:** writes `books/<name>.<YYYYMMDD-HHMMSS>[-N].abc.bak` and keeps the newest 10. It never prunes the file it just made, and prunes only files with the exact generated name.
+  - **When a backup is made:** before every bulk write and every Save that changes the file.
+  - **`book_delete(id)`:** moves a book to `.trash`.
+  - **`book` widget:** `spec.tools` restricts the buttons only, because the file-text editor is always available (task 39 may want a second-book field).
+- **Task 27** (`content/course.yml`, `content/m01-orientation/`):
+  - **Planned modules:** modules without lessons show as "Coming soon" and are left out of the totals. Home says "N% of the lessons available so far".
+  - **`saveTo: book`** on `write` steps: re-grade, then `book_create("My Tune Book")` if missing, then `book_append`. The button stays disabled until the next edit.
+  - **Snapshot:** the manifest snapshot now tracks the real `content/`.
+  - **Personalization:** the instrument choice feeds only the `{{instrument}}` text; lessons play "as written".
+  - **Authoring lessons (for content tasks):**
+    - a `qc` stores one choice;
+    - `listen` cannot be a preference step;
+    - a free-text `fill` blank cannot be graded, and a blank cannot have both `accept` and `regex`;
+    - say "four beats", not "quarter notes", before module 3 teaches them.
+- **Task 46** (`src/music_abc/ai.py`, `tools/ai-client.js`, `components/ai-send.js`; **required**):
+  - **SDK and request:** `anthropic>=2.16.0` (built on httpx2), imported lazily, the only network path. `client.beta.messages.create`: `claude-opus-5-5`, `max_tokens` 16000, effort `medium`, `betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`. It sends no `thinking` and no sampling parameters. Only `text` blocks are used, after a `stop_reason` check.
+  - **Key:** DPAPI-encrypted in `local_dir()/ai-key.bin`. The stored-key client is pinned to `https://api.anthropic.com`. The key never reaches JS, settings, logs or error text.
+  - **Bridge:** `ai_status` (`{configured, source, model, consent, stored_file}`), `ai_set_key`, `ai_clear_key`, `ai_generate(prompt, context?)`, `ai_cancel`. At most one SDK call is outstanding; after Cancel a new send answers `busy` until the old call returns.
+  - **Settings:** `ai_model` and `ai_consent`. There is no toggle.
+  - **Prompt inputs:** without a key they show a notice linking to Settings, and Send is disabled. Consent is asked once. Skip and Show solution are untouched.
+  - **Widget ctx:** it now carries `api`.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -307,6 +354,21 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - The nested-quantifier heuristic misses `(a|aa)+`; the 200-character cap bounds it.
   - The comment "none exist yet" above the registrations in `types/index.js` is stale.
 
+- **Session 5 follow-ups:**
+  - **Sandbox:** declining after the Back button duplicates a history entry; no leave guard is set if the sandbox module fails to load; no Delete button in the UI.
+  - **Prompt widget and workshop:**
+    - on a `paste: true` step, Show solution does not fill a sample output;
+    - `validateOutput` takes about 1.3 s on a 200 KB paste;
+    - checklist regexes are tuned on about 30 strings (plan risk R6);
+    - text typed into the paste box while a repair is open is not counted as unsaved.
+  - **Book manager:** no `#/books/<id>` deep link; a split that fails midway leaves the files it already created; widget split and merge are limited.
+  - **Module 1:** the 1.2 fix step's start report lists two overlapping key problems; the mock has no default `My Tune Book.abc`.
+  - **Claude assistant:**
+    - profile detection with `APPDATA` unset, and WIF credentials, report `none`;
+    - `ai_model` can be set from JS within a safe pattern;
+    - after Cancel, the busy wait can last until the SDK timeout (120 s, 2 retries);
+    - no lint rule says "no step requires the assistant".
+
 ## 4. Process notes learned
 
 - **PR body**: the `block-coauthor` hook reads the `--body-file` to check for attribution. Write the body with the Write tool to the scratchpad and pass the **literal path**; a shell variable (`$f`) makes the hook block the whole command. No `Co-Authored-By` / "Generated with" lines anywhere.
@@ -347,3 +409,17 @@ Manual checks: the user confirmed tasks 8 and 18 (window and shell) and the task
   - Task 23: failed progress ops were dropped after two flush-counted tries.
   - Task 24: example blocks kept playing after leaving a step.
   - Task 25: "new defect" false positives when bars shift, and a fill regex that could hang the grader.
+- **Session 5: merges.**
+  - The owner's "approved" or "merge N" was enough for the classifier, PR by PR.
+  - **The classifier blocked `git push --force-with-lease`.** To update a pushed PR branch after `main` moved, merge `origin/main` into the branch, resolve the conflicts, check that the tree matches the tested rebase (`git diff <tested> HEAD` is empty) and push normally (fast-forward). Rebase only branches that have not been pushed yet.
+- **Session 5: parallel PRs.** Parallel PRs again conflicted at the end of `app.css` and `en.json` (keep both blocks; watch for a missing comma between JSON blocks). Merging in a temporary detached worktree first caught it. Shared-infrastructure decisions (the unsaved flag) were given to one task, and the others adopted it after it merged.
+- **Session 5: owner checks.** The orchestrator launched the real app per PR from the branch's worktree, with the sound bank. Owners sometimes close the window early, so check the exit output and offer to relaunch.
+- **Session 5: Bash wrapper.** The Bash tool's wrapper breaks on heredocs that contain apostrophes (`can't`). Write scripts to the scratchpad and run them by path.
+- **Session 5: owner pivot.** A mid-session pivot (AI calls, from "no" to "optional" to "required") went through docs-only PRs (#38, #39) before code, so reviewers judged against the current plan.
+- **Session 5: usage limits.** A subscription usage limit stopped two agents mid-task. Resuming them with SendMessage kept their work; repeat any decision sent just before the stop, in case it was never read.
+- **Session 5: what reviews caught.**
+  - Task 26: a queued Ctrl+S could write text the learner had discarded.
+  - Task 31: line numbers in two different bases.
+  - Task 40: duplicate `X:` in `book_append`, then a regression with lead comments.
+  - Task 32: `book_backup` pruned the backup it had just created.
+  - Task 46: cancel and resend could run two billed calls.
