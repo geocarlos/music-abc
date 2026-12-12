@@ -73,3 +73,33 @@
 - id: whole-step
   term: Whole step
   definition: "A step of two semitones, also called a tone, such as C to D."
+- id: beat
+  term: Beat
+  definition: "One step of the steady pulse you tap along to. The meter says how many beats a bar holds."
+- id: pulse
+  term: Pulse
+  definition: "The steady beat underneath the music, like a foot tapping."
+- id: note-value
+  term: Note value
+  definition: "How long a note lasts compared with the others: whole, half, quarter or eighth. In ABC the length comes from L: and the numbers after a letter."
+- id: simple-meter
+  term: Simple meter
+  definition: "A meter where each beat splits in two, such as 2/4, 3/4 and 4/4."
+- id: compound-meter
+  term: Compound meter
+  definition: "A meter where each beat splits in three, such as 6/8: two big beats of three eighths."
+- id: rest
+  term: Rest
+  definition: "A silence that still takes time. In ABC, z is a rest, z2 twice as long, and Z a whole bar."
+- id: dotted-note
+  term: Dotted note
+  definition: "A note one and a half times as long as written. In ABC, A3/2 with L:1/4, or A>B for a dotted A and a short B."
+- id: tie
+  term: Tie
+  definition: "A hyphen joining two notes of the same pitch into one longer note, also across a bar line: g4- g2."
+- id: pickup
+  term: Pickup
+  definition: "A short first bar, also called an anacrusis. The last bar of the tune is short too, so the two together make one full bar."
+- id: beam
+  term: Beam
+  definition: "The bar that joins short notes. In ABC, notes written without spaces are beamed together. It changes the look, not the sound."

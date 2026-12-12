@@ -21,7 +21,16 @@ const decoName = (s) => String(s).toLowerCase().replace(/^!|!$/g, '');
 const HAS = {
   repeat: ['The music uses repeat signs: every |: and every :| counts once, and :: counts as two.', 'repeat sign', (v) => sum(v.bars, (b) => (b.repeatStart ? 1 : 0) + (b.repeatEnd ? 1 : 0))],
   ending: ['The music has a first or second ending ([1 or [2).', 'ending', (v) => v.bars.filter((b, i) => b.ending !== null && (i === 0 || v.bars[i - 1].ending !== b.ending)).length],
-  tie: ['The music has a tie between two notes of the same pitch.', 'tie', (v) => sum(pitchedEvents(v), ({ ev }) => ev.pitches.filter((p) => p.tieNext).length)],
+  // a tie counts only when the very next note, chord or rest is a note or chord of the same pitch (abcjs sets the tie
+  // even when it joins different notes or runs into a rest); grace notes in between are skipped
+  tie: ['The music has a tie between two notes of the same pitch.', 'tie', (v) => {
+    const list = events(v).filter((ev) => ev.type !== 'grace');
+    return list.reduce((n, ev, i) => {
+      const next = list[i + 1];
+      const joins = next && (next.type === 'note' || next.type === 'chord') ? next.pitches : [];
+      return n + (ev.type === 'note' || ev.type === 'chord' ? ev.pitches.filter((p) => p.tieNext && joins.some((q) => q.midi === p.midi)).length : 0);
+    }, 0);
+  }],
   slur: ['The music has a slur over several notes.', 'slur', (v) => sum(events(v), (ev) => ev.slurStart)],
   rest: ['The music has a rest.', 'rest', (v) => events(v).filter((ev) => ev.type === 'rest').length],
   dotted: ['The music has a dotted rhythm (a note or rest lengthened by half).', 'dotted note', (v) => events(v).filter((ev) => ev.type !== 'grace' && isDotted(ev)).length],

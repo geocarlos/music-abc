@@ -166,6 +166,15 @@ test('has.tie, has.slur, has.rest, has.dotted', () => {
   pass(tune('C-C D E |]'), { name: 'has.tie' });
   pass(tune('C2- | C2 D E |]'), { name: 'has.tie' });
   fail(tune('(CD) E F |]'), { name: 'has.tie' }, 'has 0 ties', 'as in C-C');
+  // a hyphen that does not join two notes of the same pitch is not a tie (abcjs sets it anyway)
+  fail(tune('C-D E F |]'), { name: 'has.tie' }, 'has 0 ties', 'as in C-C');
+  fail(tune('C D E F- | G A B c |]'), { name: 'has.tie' }, 'has 0 ties');
+  fail(tune('C D E F- |]'), { name: 'has.tie' }, 'has 0 ties');
+  fail(tune('C D E F- | z F G A |]'), { name: 'has.tie' }, 'has 0 ties');
+  pass(tune('C D E F- | F G A B |]'), { name: 'has.tie' });
+  pass(tune('[CE]-[CE] D E |]'), { name: 'has.tie' });
+  pass(tune('C-{D}C D E |]'), { name: 'has.tie' });
+  pass(tune('^C-^C D E |]'), { name: 'has.tie' });
   pass(tune('(CDE) F |]'), { name: 'has.slur' });
   fail(tune('C-C D E |]'), { name: 'has.slur' }, 'has 0 slurs', '(CDE)');
   pass(tune('z C D E |]'), { name: 'has.rest' });
