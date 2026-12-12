@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-12 (session 6).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-12 (session 7).
 
 ## 1. Status
 
@@ -45,21 +45,24 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 30 StaffExercise | merged | #45 |
 | 28 BuildAndEarExercises | merged | #46 |
 | docs: session 6 checkpoint, owner checks of 28 to 30 | merged | #47, #48 |
-| 33 to 39, 41 to 45 | not started | |
+| docs: session 6 end state | merged | #49 |
+| 33 ContentModule2Pitch | merged | #50 |
+| 34 ContentModule3Rhythm | in progress (branch `feat/content-module-3`) | |
+| 35 to 39, 41 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
 - **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
+- **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
 
 ## 2. Resume here
 
-1. **State of `main`** (`8ca8de4`, after PR #48; the code is unchanged since `5b92c0e`, PR #46, and PRs #47 and #48 are docs only): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+1. **State of `main`** (`8750a0c`, after PR #50, task 33): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 960, content lint 20 files, and the build gives 10 modules and 8 lessons.
 2. **Next:**
-   - **Unblocked now:** task 33 (Module 2, pitch and the staff), which needs 28 and 30.
+   - **In progress:** task 34 (Module 3, rhythm and meter) on `feat/content-module-3` in the main checkout. Its implementer stopped once on a usage limit and was resumed. After it reports: fresh review, PR, merge once reviewed and CI is green (owner instruction, session 7).
    - **Then:**
-     - 34 (Module 3) needs 29 and 33;
-     - the content chain 35 to 39 follows;
+     - the content chain 35 to 39 follows (35 needs 34);
      - 41 (Module 9) needs 39, 40 and 46.
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
@@ -363,6 +366,27 @@ Manual checks:
     - the piano spans C4 to B5 and emits names like `F#4`.
   - **Not served by `ear`:** "wrong note in a scale", mode flavour and "which harmonization clashes". Author those with `qc` plus `listen`.
 
+**Session 7 (task 33)**
+- **Task 33** (`content/m02-pitch/`, `tests/js/content-m02.test.js`):
+  - **Plan departures (widget limits):**
+    - There is no timer, so 2.3's timed 8-item set is two untimed 4-note `staff` name steps (treble, bass).
+    - `build` typed grades letters, not `,` or `'`, so 2.2's BUILD is a `fill`.
+    - No `ear` kind asks "same or different note name", so 2.2 uses two `listen` steps.
+    - `fill` cannot hide the notes it shows, so 2.1's "letters of an engraved phrase" is a `staff` name step.
+    - 2.4's LISTEN plus QC is an `ear` interval step with the pool `[m2, M2]`.
+    - No rests in Module 2 (the plan's 2.2 example lost its `z`).
+  - **Checks patterns for later content tasks:**
+    - **`fix` steps:** add `compareToSolution: {ignore: [beaming]}`; a defect check alone passes any edit that removes the defect (even replacing the note with `z`).
+    - **`live` goals:** `notes.letters` ignores octaves, so pin pitches too (for example with `notes.inRange`).
+    - **Clef:** anchor `header.matches` (`^C\s+clef=bass$`) to reject a second clef. `K:C bass` and the `V:` clef form are rejected; prompts say to write `clef=bass`.
+    - **`write` steps:** a `write` without `passAt` is all-or-nothing. Checkpoint 2's write keeps it that way on purpose, because `passAt: 0.7` would let a treble tune pass.
+    - **Note presence:** no check can require that a given pitch is present (`notes.inRange` only bounds).
+  - **Explain labels and names before they appear:**
+    - widget labels need explaining first (the ear widget says "Minor second"/"Major second");
+    - octave-numbered names (`E4`) are explained in the `m2-l1` key point, before the staff widget shows them.
+  - **Checkpoint 2:** weights 3/3/4. Its write rubric: parses, `clef=bass`, 4 bars that match, notes from `C,` to `c`.
+  - **Deferred:** the `m2-l3-s1` live goal has no bar-length check; the checkpoint write's `clef=bass` match is unanchored; `m2-l2-s4` is acknowledgement-only.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -528,3 +552,15 @@ Manual checks:
   - **Launch it for the owner** and give a short list per module: what to click, and what should happen.
   - **Real lessons first:** once a content task puts a widget in real lessons (task 33 for staff, build and ear; task 34 for rhythm), check on the real course instead, still with a separate data folder, so the owner's own progress is not changed.
   - **The scripts are not in the repo:** the session 6 scripts (a course generator and a PowerShell launcher) lived in the session scratchpad and are gone. Rebuild them from this note, or add a reusable launcher under `tools/` if checks keep coming.
+- **Owner checks (session 7): the real-course launcher.** The launcher ran from the main checkout:
+  1. run `npm run content:build`;
+  2. set `APPDATA` and `LOCALAPPDATA` to a scratch folder;
+  3. seed progress so the module under check is unlocked, using a short Python script run with `.venv\Scripts\python.exe` and the same `APPDATA`: `ProgressStore().update("set_lesson_status", {"lesson": "m1-l1", "status": "completed"})` for each earlier blocking lesson (ids are format-checked only);
+  4. set `MUSICABC_SOUNDBANK`;
+  5. run `.venv\Scripts\python.exe -m music_abc` in the background.
+
+  To see how far the owner got, read the scratch `MusicABC\progress.json` after the window closes. The scripts were again scratchpad-only.
+- **Session 7: merges.** The owner's "merge the PR once reviewed and CI is green" was enough for the classifier. When the owner asks to merge before a manual check, say so in the PR body and record the check as open here.
+- **Session 7: docs during a running task.** Checkpoint updates went through a sibling worktree (`../music-abc-docs` on `docs/...`), so the implementer's working tree in the main checkout stayed untouched.
+- **Session 7: usage limit.** The task 34 implementer hit the 5-hour limit and was resumed with SendMessage, as in session 5.
+- **Session 7: what reviews caught.** Task 33: two wrong statements in learner hints (staff positions), widget labels and octave names used before they were taught, a `live` goal that ignored octaves, and `fix` steps that accepted any in-range edit.

@@ -31,7 +31,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
-**Status legend** (updated 2026-12-12, session 6): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+**Status legend** (updated 2026-12-12, session 7): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
 
 | # | Task | Depends on | Area |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 30 | StaffExercise ✅ | 22, 27 | exercises |
 | 31 | PromptScoreAndPromptExercise ✅ | 25 | exercises |
 | 32 | TunebookManagerAndBookExercise ✅ | 13, 26 | tools/exercises |
-| 33 | ContentModule2Pitch | 28, 30 | content |
+| 33 | ContentModule2Pitch ✅ | 28, 30 | content |
 | 34 | ContentModule3Rhythm | 29, 33 | content |
 | 35 | ContentModule4KeysScales | 34 | content |
 | 36 | ContentModule5IntervalsChords | 35 | content |
@@ -648,7 +648,7 @@ Tune-list manager UI over a book file and the `book` widget.
   - Manual: reorder with mouse and keyboard, renumber rewrites `X:`, all tunes still render; content-plan 8.3 flow works (PR note).
 - **Review focus**: manager and grader share `book.js`; no destructive operation without preview or backup.
 
-## 33. ContentModule2Pitch
+## 33. ContentModule2Pitch ✅
 Author Module 2 (4 lessons) and Checkpoint 2.
 
 - **Depends on**: 28, 30
