@@ -36,7 +36,7 @@ function svgEl(name, cls) {
  * @param {HTMLElement} root container owned by the notation until `destroy()`
  * @param {NotationOptions} [opts]
  * @returns {{
- *   render: (text:string, o?:{tuneIndex?:number, zoom?:number}) => {visualObj:(object|null), warnings:string[], lineOffset:number},
+ *   render: (text:string, o?:{tuneIndex?:number, zoom?:number, abcOptions?:object}) => {visualObj:(object|null), warnings:string[], lineOffset:number},
  *   setTimings: (noteTimings:object[]) => void,
  *   setCursorType: (type:'bar'|'dot'|'highlight') => void,
  *   showEvent: (ev:object, o?:{scroll?:boolean}) => void,
@@ -45,6 +45,7 @@ function svgEl(name, cls) {
  *   onPointerPick: (fn:(clientX:number, clientY:number) => void) => (() => void),
  *   selectRange: (startChar:number, endChar:number) => void,
  *   highlightRange: (startChar:number, endChar:number, kind?:'error'|'warn'|'info'|'select') => void,
+ *   onRender: (fn:(info:{svg:(SVGSVGElement|null), visualObj:(object|null), paper:HTMLElement}) => void) => (() => void),
  *   clearHighlights: (kind?:string) => void,
  *   showText: (on:boolean) => void,
  *   readonly hasTune: boolean,
@@ -54,6 +55,10 @@ function svgEl(name, cls) {
  * }} `render` returns `warnings` as the raw abcjs strings of the rendered tune and `lineOffset`, the number to
  *   add to their line numbers to get lines of `text` (feed both to the editor's `setWarnings`).
  *   Highlights survive a re-render of the same text (a resize) and are dropped when the text changes.
+ *   `onRender` is the overlay hook (task 30, the staff input): `fn` is called at the end of EVERY `render`, after the score,
+ *   the cursor overlay and the highlights exist, with the fresh `<svg>` (null when nothing was drawn). abcjs replaces the svg on each
+ *   render, so an overlay must be rebuilt in `fn` (never cached across renders), and it should read geometry from the svg
+ *   (see `components/staff-input.js`) instead of assuming pixels, so zoom and width changes stay correct. Returns an unsubscribe.
  */
 export function createNotation(root, opts = {}) {
   let alive = true;
@@ -105,6 +110,7 @@ export function createNotation(root, opts = {}) {
   let barCache = new WeakMap(); // event -> bar line elements that start its measure
   let currentEvent = null;
   let pickHandlers = [];
+  let renderHooks = []; // overlay hooks, see `onRender`
   let marks = []; // [{start, end, kind}] range highlights
   let markEls = []; // [{el, cls}]
   let lastText = '';
@@ -133,11 +139,30 @@ export function createNotation(root, opts = {}) {
    * Render one tune of `text`.
    * @param {string} text ABC text (one tune or a whole file); line breaks are normalized to "\n" so that the
    *   character offsets abcjs reports match the editor's value
-   * @param {{tuneIndex?:number, zoom?:number}} [o]
+   * @param {{tuneIndex?:number, zoom?:number, abcOptions?:object}} [o] `abcOptions`: extra abcjs render options merged last
+   *   (the staff input asks for `paddingtop`/`paddingbottom`, room for ledger lines)
    * @returns {{visualObj:(object|null), warnings:string[], lineOffset:number}}
    */
   function render(text, o = {}) {
     if (!alive) return { visualObj: null, warnings: [], lineOffset: 0 };
+    const result = drawTune(text, o);
+    for (const fn of renderHooks.slice()) {
+      try { fn({ svg, visualObj, paper }); } catch (e) { console.error('overlay hook failed:', e); }
+    }
+    return result;
+  }
+
+  /**
+   * Register an overlay hook: `fn({svg, visualObj, paper})` runs at the end of every `render` (see the factory's doc).
+   * @param {(info:{svg:(SVGSVGElement|null), visualObj:(object|null), paper:HTMLElement}) => void} fn
+   * @returns {() => void} unsubscribe
+   */
+  function onRender(fn) {
+    renderHooks.push(fn);
+    return () => { renderHooks = renderHooks.filter((f) => f !== fn); };
+  }
+
+  function drawTune(text, o) {
     const src = normalizeText(text);
     clearCursorState();
     paper.textContent = '';
@@ -159,6 +184,7 @@ export function createNotation(root, opts = {}) {
       staffwidth: staffWidthFor(paper.clientWidth, Number.isFinite(pad) ? pad : 0),
       wrap: { minSpacing: 1.8, maxSpacing: 2.7, preferredMeasuresPerLine: 16 },
       selectionColor: selectionColor(),
+      ...(o.abcOptions && typeof o.abcOptions === 'object' ? o.abcOptions : {}), // extra abcjs options, e.g. headroom for an overlay
     });
     visualObj = res.tunes[0] || null;
     svg = paper.querySelector('svg');
@@ -426,6 +452,7 @@ export function createNotation(root, opts = {}) {
     cleanups.forEach((fn) => fn());
     cleanups.length = 0;
     pickHandlers = [];
+    renderHooks = [];
     marks = []; markEls = []; lit = [];
     visualObj = null; svg = null; barLine = null; dotMark = null; boxLayer = null; currentEvent = null;
     root.replaceChildren();
@@ -434,7 +461,7 @@ export function createNotation(root, opts = {}) {
 
   return {
     render, setTimings, setCursorType, showEvent, hideCursor, pick, onPointerPick, selectRange,
-    highlightRange, clearHighlights, showText, destroy,
+    highlightRange, clearHighlights, onRender, showText, destroy,
     get hasTune() { return !!visualObj; },
     get visualObj() { return visualObj; },
     get paper() { return paper; },

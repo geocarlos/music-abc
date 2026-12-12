@@ -30,6 +30,7 @@ import { listChecks, validateArgs } from './checks/index.js';
 import { PRESCAN_CODES } from './prescan.js';
 import { MAX_HINTS } from './feedback.js';
 import { expectedBuild, INTERVALS } from './build.js';
+import { isClef, keySignature, parseName, positionOf } from './staff.js';
 import { isLessonId, isCheckpointId, isStepId, parseId } from './progress-rules.js';
 
 // ---- vocabulary -------------------------------------------------------------------------------------------
@@ -153,6 +154,7 @@ export const TYPE_TABLE = Object.freeze({
     },
     required: ['mode', 'clef'],
     oneOf: [['targets', 'targetAbc']],
+    rules: ['staffSpec'],
   },
   rhythm: {
     summary: 'tap a rhythm; accessible fallback picks the pattern',
@@ -523,6 +525,20 @@ const RULES = {
     if (env.promptItems && Array.isArray(s.checklist)) for (const c of s.checklist) if (!env.promptItems.has(c)) err('checklist', 'unknown_ref', `${show(c)} is not an item of prompt-checklist.yml`);
     if (env.samples && Array.isArray(s.outputSamples)) for (const c of s.outputSamples) if (!env.samples.has(c)) err('outputSamples', 'unknown_ref', `${show(c)} is not a known output sample`);
     if (s.mode === 'repair' && !(Array.isArray(s.outputSamples) && s.outputSamples.length) && s.paste !== true) err('mode', 'repair_source', 'a repair step needs outputSamples or paste: true (something to repair)');
+  },
+  staffSpec(s, env) {
+    const { err } = env.r;
+    if (s.fallback === false) err('fallback', 'staff_fallback', 'cannot be false: the choice-button fallback is always on, so that no lesson depends on placing notes with the mouse');
+    if (typeof s.key === 'string' && !keySignature(s.key)) err('key', 'staff_key', `${show(s.key)} needs double accidentals in its signature, which the staff widget does not draw; use another key`);
+    if (s.rhythm === true && typeof s.targetAbc !== 'string') err('rhythm', 'staff_rhythm', 'needs targetAbc: plain targets carry no note values, so the lengths would never be graded');
+    if (Array.isArray(s.targets) && s.targets.length > 64) err('targets', 'staff_targets', 'at most 64 targets (the staff input holds 64 notes)');
+    if (s.mode === 'place' && isClef(s.clef) && Array.isArray(s.targets)) {
+      for (const t of s.targets) { const n = parseName(t); if (n && positionOf(s.clef, n.letter, n.octave) === null) err('targets', 'staff_range', `${show(t)} is more than four ledger lines away from the ${s.clef} staff`); }
+    }
+    if (Array.isArray(s.choices)) {
+      const names = s.choices.map((c) => parseName(c));
+      s.choices.forEach((c, i) => { if (!names[i]) err('choices', 'staff_choice', `${show(c)} is not a pitch name such as E4 or Bb3`); });
+    }
   },
   bookRefs(s, env) { if (typeof s.file === 'string' && env.tunebooks && !env.tunebooks.has(s.file)) env.r.err('file', 'unknown_ref', `${s.file} is not in data/tunebooks`); },
 };

@@ -28,6 +28,8 @@ import { createEngine, runRubric, render } from '../../src/music_abc/assets/js/v
 import { PRESCAN_SEVERITY } from '../../src/music_abc/assets/js/validators/prescan.js';
 import { validateOutput } from '../../src/music_abc/assets/js/validators/prompt-score.js';
 import { EXPECT_CODES } from '../../src/music_abc/assets/js/validators/spec.js';
+import { staffProblems } from '../../src/music_abc/assets/js/validators/staff.js';
+import { buildModel } from '../../src/music_abc/assets/js/validators/model.js';
 import { gradeBuild, expectedBuild } from '../../src/music_abc/assets/js/validators/build.js';
 import { buildGrid, onsetsFromAbc, meterInfo } from '../../src/music_abc/assets/js/validators/rhythm.js';
 import { fillTemplate, gradeFix, hasNestedQuantifier } from '../../src/music_abc/assets/js/validators/grade-edit.js';
@@ -211,6 +213,7 @@ function lintStep(rep, l, b, ctx, engineFor, fileExpect) {
   if (typeof spec.solution === 'string') check('solution', spec.solution);
   if (isObj(spec.clip) && typeof spec.clip.abc === 'string') check('clip.abc', spec.clip.abc);
   if (typeof spec.targetAbc === 'string') check('targetAbc', spec.targetAbc);
+  if (type === 'staff') for (const p of staffProblems(spec, { abcjs: loadAbcjs(), buildModel })) rep.add(p.severity, p.code, l.file, at(p.field).lineOf(), `step ${spec.id} (staff), field ${p.field} (${p.code}): ${p.message}`);
   if (Array.isArray(spec.fallbackOptions)) spec.fallbackOptions.forEach((o, i) => { if (isObj(o) && typeof o.abc === 'string') check(`fallbackOptions[${i + 1}].abc`, o.abc); });
 
   if (type === 'fill' && typeof spec.abc === 'string' && isObj(spec.blanks)) {
