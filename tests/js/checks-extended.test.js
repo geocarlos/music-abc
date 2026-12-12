@@ -72,6 +72,25 @@ test('bar.startsWithChordTone', () => {
   pass(tune('"C/E"E G c G |]'), { name: 'bar.startsWithChordTone' });
 });
 
+test('bar.startsWithChordTone requireNotes and chords (off by default)', () => {
+  const rest = '"C"E G c G | "F"z4 | "G"B d g d | "C"c4 |]';
+  pass(tune(rest), { name: 'bar.startsWithChordTone' }); // default: a rest-only bar is skipped
+  pass(tune(rest), { name: 'bar.startsWithChordTone', requireNotes: false });
+  fail(tune(rest), { name: 'bar.startsWithChordTone', requireNotes: true }, 'Bar 2 has no notes');
+  pass(tune(SYMBOLS), { name: 'bar.startsWithChordTone', requireNotes: true });
+  const list = ['C', 'F', 'G7', 'C'];
+  pass(tune(SYMBOLS), { name: 'bar.startsWithChordTone', chords: list, requireNotes: true });
+  pass(tune('"C"E G c G | "Fmaj"A c f c | "G7"B d g d | "C"c4 |]'), { name: 'bar.startsWithChordTone', chords: list });
+  pass(tune('"Am"E G c G | "Amin"A c f c |]'), { name: 'bar.startsWithChordTone', chords: ['Am', 'Am'] });
+  fail(tune('"C"E G c G | "Dm"A c f c | "G7"B d g d | "C"c4 |]'), { name: 'bar.startsWithChordTone', chords: list }, 'Bar 2 should be under the chord F, but the chord there is Dm');
+  fail(tune('"C"E G c G | A c f c | B d g d | c4 |]'), { name: 'bar.startsWithChordTone', chords: list }, 'Bar 2 should be under the chord F, but the chord there is C');
+  fail(tune('"C"E G c G | "N.C."A c f c | "G7"B d g d | "C"c4 |]'), { name: 'bar.startsWithChordTone', chords: list }, 'Bar 2 should be under the chord F');
+  fail(tune('E G c G | "F"A c f c | "G7"B d g d | "C"c4 |]'), { name: 'bar.startsWithChordTone', chords: list }, 'Bar 1 should be under the chord C, but the chord there is none');
+  fail(tune('"C"E G c G | "F"z4 | "G7"B d g d | "C"c4 |]'), { name: 'bar.startsWithChordTone', chords: list, requireNotes: true }, 'Bar 2 has no notes');
+  fail(tune('"C"E G c G | "F"A c f c |]'), { name: 'bar.startsWithChordTone', chords: ['C', 'G'] }, 'Bar 2 should be under the chord G');
+  fail(tune(SYMBOLS), { name: 'bar.startsWithChordTone', chords: ['C', 'Foo'] }, 'does not know');
+});
+
 test('chord.pitchClassSet', () => {
   const chords = tune('[ACE] [FAc] | [GBd] [A,CE] |]');
   pass(chords, { name: 'chord.pitchClassSet', chord: 'Am' });

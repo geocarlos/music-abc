@@ -468,6 +468,8 @@
   "check.harmony.bad_symbol": "Bar {bar}{scope}: the chord symbol “{symbol}” is not one this app knows (line {line}). Use names such as C, Am, G7 or Fmaj7.",
   "check.harmony.no_chords": "The tune{scope} has no chord symbols to compare with. Write chord symbols in quotes above the notes, for example \"Am\".",
   "check.bar.startsWithChordTone.wrong": "Bar {bar}{scope} starts on “{found}”, which is not in the chord {chord} ({tones}) (line {line}, column {col}). Start the bar on one of those notes.",
+  "check.bar.startsWithChordTone.noNote": "Bar {bar}{scope} has no notes (line {line}). Write notes in every bar, starting on a note of its chord.",
+  "check.bar.startsWithChordTone.chord": "Bar {bar}{scope} should be under the chord {expected}, but the chord there is {found} (line {line}). Keep the given chord symbols as they are.",
   "check.bar.startsWithChordTone.ratio": "Only {found} of the bars{scope} start on a chord tone; at least {expected} are needed. The first miss is {first} in bar {bar} (line {line}).",
   "check.chord.pitchClassSet.none": "The tune{scope} has no written chord {at} to compare with {symbol}; it has {found} written {unit}. Write the notes together in brackets, for example [CEG].",
   "check.bass.rootOnBeatOne.wrong": "Bar {bar}{scope}: the bass starts on “{found}”, but the chord there is {chord}; start on {expected} (line {line}, column {col}).",

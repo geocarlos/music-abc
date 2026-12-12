@@ -368,7 +368,7 @@ const strings = JSON.parse(fs.readFileSync(path.join(repo, 'src', 'music_abc', '
 const abcjs = loadAbcjs();
 const module1 = () => [...real.outputs].filter(([k]) => /^lessons\/m1-l\d\.json$/.test(k)).flatMap(([, v]) => JSON.parse(v).blocks.filter((b) => b.kind === 'exercise').map((b) => b.spec));
 
-test('content/ builds and lints clean, with all 10 modules listed and modules 1 to 4 written so far', () => {
+test('content/ builds and lints clean, with all 10 modules listed and modules 1 to 5 written so far', () => {
   assert.equal(real.ok, true, text(real));
   assert.deepEqual(real.problems, []);
   assert.deepEqual(real.manifest.modules.map((m) => m.id), ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']);
@@ -379,7 +379,9 @@ test('content/ builds and lints clean, with all 10 modules listed and modules 1 
   assert.equal(real.manifest.modules[2].checkpoint.id, 'm3-cp');
   assert.deepEqual(real.manifest.modules[3].lessons.map((l) => l.id), ['m4-l1', 'm4-l2', 'm4-l3', 'm4-l4', 'm4-l5']);
   assert.equal(real.manifest.modules[3].checkpoint.id, 'm4-cp');
-  assert.ok(real.manifest.modules.slice(4).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
+  assert.deepEqual(real.manifest.modules[4].lessons.map((l) => l.id), ['m5-l1', 'm5-l2', 'm5-l3', 'm5-l4', 'm5-l5']);
+  assert.equal(real.manifest.modules[4].checkpoint.id, 'm5-cp');
+  assert.ok(real.manifest.modules.slice(5).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
 });
 
 test('modules without lessons do not break unlocking, progress or "next"', () => {
@@ -392,7 +394,7 @@ test('modules without lessons do not break unlocking, progress or "next"', () =>
   assert.equal(done.modules[0].status, 'completed');
   assert.equal(done.next, 'm2-l1');
   for (const m of done.modules.slice(1)) assert.equal(m.status, 'not_started');
-  assert.deepEqual(done.modules.slice(4).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
+  assert.deepEqual(done.modules.slice(5).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
 });
 
 test('module 1: every solution passes the runtime grader and every start fails it', () => {

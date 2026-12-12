@@ -148,3 +148,39 @@
 - id: pentatonic-scale
   term: Pentatonic scale
   definition: "A scale of five notes. The major pentatonic in C is C D E G A."
+- id: interval
+  term: Interval
+  definition: "The distance between two notes, named by counting letters with the lower note as 1. C up to E is a third and C up to G is a fifth."
+- id: major-third
+  term: Major third
+  definition: "An interval of three letters and four semitones, such as C up to E. It sounds bright."
+- id: minor-third
+  term: Minor third
+  definition: "An interval of three letters and three semitones, such as C up to E flat. It sounds darker than a major third."
+- id: perfect-fifth
+  term: Perfect fifth
+  definition: "An interval of five letters and seven semitones, such as C up to G. It sounds open and steady."
+- id: chord
+  term: Chord
+  definition: "Several notes sounding together. In ABC, notes in square brackets such as [CEG] make a chord."
+- id: triad
+  term: Triad
+  definition: "A chord of three notes stacked in thirds: the root, a third above it and a fifth above it. C E G is the C major triad."
+- id: root
+  term: Root
+  definition: "The note a chord is named after and built upon. The root of an A minor chord is A."
+- id: seventh-chord
+  term: Seventh chord
+  definition: "A triad with one more third stacked on top, which adds a note a seventh above the root. G B D F is a G seventh chord."
+- id: dominant-seventh
+  term: Dominant seventh
+  definition: "A major triad plus a note 10 semitones above the root, written C7 on C. It sounds tense and pulls towards the chord a fifth below."
+- id: chord-symbol
+  term: Chord symbol
+  definition: "A chord name in quotes before a note, such as \"Am\". The player turns it into an accompaniment."
+- id: progression
+  term: Progression
+  definition: "A series of chords, one after another. I-IV-V-I and I-V-vi-IV are common ones."
+- id: roman-numeral
+  term: Roman numeral
+  definition: "A number that names a chord by the scale note it sits on: I, IV and V are major chords and vi is a minor chord. The same numerals work in every key."

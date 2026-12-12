@@ -33,21 +33,32 @@ export async function graderFor(spec) {
 }
 
 /**
+ * Workbench options of a step: the Chords toggle starts off only for `chordsOff: true` (lesson 5.4).
+ * @param {object} spec @param {{value:string, label:string, lockedLines?:number[], showEditor?:boolean}} o @param {{audioAvailable?:boolean}} ctx
+ * @returns {object}
+ */
+export function workbenchOptionsFor(spec, o, ctx) {
+  return {
+    value: o.value, label: o.label, lockedLines: o.lockedLines, showEditor: o.showEditor !== false,
+    chords: !(spec && spec.chordsOff === true), ctrlEnterPlays: false, audioAvailable: ctx.audioAvailable,
+    instrumentDefault: Number.isInteger(spec && spec.instrument) ? spec.instrument : undefined,
+  };
+}
+
+/**
  * A workbench (score, player, optional editor) in `host`, wired to the step.
  * @param {HTMLElement} host
  * @param {object} spec the step
  * @param {import('./index.js').WidgetContext} ctx
  * @param {{value:string, label:string, lockedLines?:number[], showEditor?:boolean}} o
- * @returns {{wb:object, text:()=>string, reset:(value:string, lockedLines?:number[])=>void, setValue:(value:string, lockedLines?:number[])=>void,
- *   mark:(marks:{ranges:object[], lines:number[], messages:Record<number,string>})=>void, clearMarks:()=>void, focus:()=>void, destroy:()=>void}}
+ * @returns {object}
  */
 export function mountEditor(host, spec, ctx, o) {
   const root = h('div', { cls: 'ex-wb' });
   host.append(root);
   let pending = null; // marks of the last check, re-applied if a late render of the same text wipes them
   const wb = createWorkbench(root, {
-    value: o.value, label: o.label, lockedLines: o.lockedLines, showEditor: o.showEditor !== false,
-    ctrlEnterPlays: false, audioAvailable: ctx.audioAvailable, instrumentDefault: Number.isInteger(spec.instrument) ? spec.instrument : undefined,
+    ...workbenchOptionsFor(spec, o, ctx),
     onChange: () => { pending = null; ctx.onEdit(); },
   });
   const apply = (marks) => {
