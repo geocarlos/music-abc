@@ -5,8 +5,10 @@ import { qcType } from './qc.js';
 import { listenType } from './listen.js';
 import { matchType } from './match.js';
 import { orderType } from './order.js';
+import { rhythmType } from './rhythm.js'; // task 29
 
 registerType('qc', qcType);
 registerType('listen', listenType);
 registerType('match', matchType);
 registerType('order', orderType);
+registerType('rhythm', rhythmType);

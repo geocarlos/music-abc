@@ -30,6 +30,7 @@ import { substituteTokens } from './lesson-model.js';
  * @param {Record<string, Function>} opts.shortcuts the shell's shortcut table
  * @param {(stepId:string)=>void} [opts.onStatus] a step's status changed (the lesson view updates its badges)
  * @param {(key:string, value:string|number)=>void} [opts.setPersonalization] passed to widgets as `ctx.setPersonalization`
+ * @param {()=>number} [opts.getTapOffset] the stored `tap_offset_ms`, passed to widgets as `ctx.tapOffset` (the `rhythm` widget)
  * @param {(abc:string)=>Promise<{ok:boolean, x?:number, error?:string}>} [opts.saveToBook] passed to widgets as `ctx.saveToBook` (the `saveTo: book` option of `write`)
  * @returns {{focusTitle:()=>void, destroy:()=>void}}
  */
@@ -86,6 +87,7 @@ export function createStepRunner(opts) {
     announce, api: opts.api || null,
     setPersonalization: opts.setPersonalization || (() => {}),
     saveToBook: opts.saveToBook || null,
+    tapOffset: opts.getTapOffset || (() => 0), // the learner's calibrated tap offset in ms (rhythm)
   };
   if (!type) {
     stage.append(h('p', { cls: 'notice error', text: t('exercise.unknownType', { type: String(spec.type) }), attrs: { role: 'alert' } }));

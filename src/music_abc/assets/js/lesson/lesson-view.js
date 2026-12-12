@@ -192,6 +192,7 @@ export function mountLesson(route, ctx) {
     const runner = createStepRunner({
       main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done, api: ctx.api,
       fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization,
+      getTapOffset: () => Number((ctx.store.get('settings') || {}).tap_offset_ms) || 0,
       saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },
       onResult: (r) => {

@@ -413,3 +413,40 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .ws-section h2 { margin: 0; font-size: 1.15rem; }
 .ws-section p { margin: 0; }
 .ws-wb { min-width: 0; }
+
+/* task 29: rhythm, tap pad, metronome */
+.tap-pad {
+  display: block; width: 100%; max-width: 28rem; min-height: 6rem; margin: 8px 0 4px; padding: 12px;
+  font: inherit; font-size: 1.25rem; font-weight: 600; color: var(--text); background: var(--surface);
+  border: 3px solid var(--border-ui); border-radius: var(--radius); cursor: pointer; touch-action: manipulation; user-select: none;
+}
+.tap-pad:hover:not(:disabled) { background: var(--surface-2); }
+.tap-pad:disabled { opacity: 0.6; cursor: not-allowed; }
+.tap-pad.hit { animation: tap-flash 160ms ease-out; }
+@keyframes tap-flash { from { border-color: var(--accent); background: var(--surface-2); } to { border-color: var(--border-ui); } }
+.tap-count { margin: 0 0 8px; min-height: 1.4em; }
+.rt-controls { margin: 8px 0; }
+.rt-keep { display: inline-flex; align-items: center; gap: 4px; min-height: var(--target); }
+.rt-beat { min-width: 8ch; font-weight: 600; }
+.rt-status { margin: 6px 0; }
+.rt-timeline { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.rt-bar { display: flex; align-items: center; gap: 8px; }
+.rt-barno { flex: none; width: 4.5rem; color: var(--text-muted); font-size: 0.85rem; }
+.rt-track {
+  position: relative; flex: 1; min-width: 0; height: 2.25rem; border: 1px solid var(--border-ui); border-radius: var(--radius);
+  background: var(--surface);
+}
+.rt-tick { position: absolute; left: var(--x); top: 0; bottom: 0; padding: 0 3px; border-left: 1px solid var(--border-soft); font-size: 0.7rem; color: var(--text-muted); }
+.rt-mark {
+  position: absolute; left: var(--x); top: 50%; transform: translate(-50%, -50%); min-width: 1.5rem; height: 1.5rem; line-height: 1.4rem;
+  text-align: center; font-weight: 700; border: 2px solid var(--text); border-radius: 50%; background: var(--bg); color: var(--text);
+}
+.rt-mark[data-state="hit"] { border-color: var(--success); color: var(--success); }
+.rt-mark[data-state="early"], .rt-mark[data-state="late"] { border-color: var(--warning); color: var(--warning); border-style: dashed; }
+.rt-mark[data-state="missed"] { border-color: var(--danger); color: var(--danger); border-style: dashed; }
+.rt-mark[data-state="extra"] { border-color: var(--text-muted); color: var(--text-muted); border-radius: 4px; }
+.rt-fallback { margin: 12px 0; }
+.rt-fallback summary { cursor: pointer; font-weight: 600; min-height: var(--target); }
+.rt-options .ex-clip { margin: 4px 0 4px 28px; }
+.calibrate { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 12px; }
+.calibrate p { margin: 0; }

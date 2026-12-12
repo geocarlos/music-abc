@@ -8,6 +8,7 @@ import { announce, clamp, Status } from '../core/util.js';
 import { call } from '../bridge.js';
 import { sharedLoader } from '../lesson/loader.js';
 import { confirmDialog } from './confirm.js';
+import { createTapCalibration } from '../components/tap-calibration.js';
 
 let uid = 0;
 
@@ -64,6 +65,13 @@ export function renderSettings(main, ctx) {
     if (tap.value.trim() === '' || !Number.isFinite(n)) { tap.value = String((store.get('settings') || {}).tap_offset_ms || 0); return; }
     tap.value = String(clamp(n, -500, 500));
     ctx.updateSettings({ tap_offset_ms: clamp(n, -500, 500) });
+  });
+
+  // 4-tap calibration: the measured offset goes through the same update path (and clamp) as the number field
+  const calibrateRoot = h('div', { cls: 'calibrate' });
+  const calibration = createTapCalibration(calibrateRoot, {
+    disabled: readOnly,
+    onApply: (ms) => ctx.updateSettings({ tap_offset_ms: clamp(Math.round(ms), -500, 500) }),
   });
 
   // ---- tune folder -------------------------------------------------------------------------------------
@@ -164,6 +172,7 @@ export function renderSettings(main, ctx) {
     h('h2', { text: t('settings.appearance') }), ...field('settings.theme', theme), ...field('settings.cursor', cursor),
     scaleRow, ...field('settings.motion', motion),
     h('h2', { text: t('settings.tapping') }), ...field('settings.tapOffset', tap, t('settings.tapOffsetHelp')),
+    h('h3', { text: t('calibrate.title') }), calibrateRoot,
     h('h2', { text: t('settings.files') }),
     h('div', { cls: 'field' }, h('span', { cls: 'field-label', text: t('settings.workspace') }), folder, choose),
     h('p', { cls: 'muted field-help', text: t('settings.workspaceHelp') }),
@@ -183,5 +192,5 @@ export function renderSettings(main, ctx) {
     if (document.activeElement !== tap) tap.value = String(now.tap_offset_ms || 0);
     showFolder(now);
   });
-  return { title: t('settings.title'), layout: 'single', heading, dispose() { alive = false; off(); } };
+  return { title: t('settings.title'), layout: 'single', heading, dispose() { alive = false; off(); calibration.destroy(); } };
 }
