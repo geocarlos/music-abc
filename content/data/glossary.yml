@@ -40,3 +40,36 @@
 - id: bar-line
   term: Bar line
   definition: "The | symbol that separates bars. |] marks the end of a piece."
+- id: pitch
+  term: Pitch
+  definition: "How high or low a note sounds."
+- id: note-name
+  term: Note name
+  definition: "One of the seven letters A to G. After G the letters start again at A."
+- id: staff
+  term: Staff
+  definition: "The five lines and four spaces on which notes are written."
+- id: clef
+  term: Clef
+  definition: "The sign at the start of the staff that says which note sits on which line."
+- id: treble-clef
+  term: Treble clef
+  definition: "The clef for higher notes. Its lines are E G B D F from the bottom. In ABC: clef=treble."
+- id: bass-clef
+  term: Bass clef
+  definition: "The clef for lower notes. Its lines are G B D F A from the bottom. In ABC: clef=bass."
+- id: middle-c
+  term: Middle C
+  definition: "The C near the middle of the piano. In ABC it is C; in other tools it is C4."
+- id: octave
+  term: Octave
+  definition: "The distance to the next note with the same name. In ABC, c is a C an octave above C, and C, is an octave below."
+- id: ledger-line
+  term: Ledger line
+  definition: "A short extra line for a note above or below the staff."
+- id: semitone
+  term: Semitone
+  definition: "The smallest step between two notes, also called a half step, such as E to F."
+- id: whole-step
+  term: Whole step
+  definition: "A step of two semitones, also called a tone, such as C to D."
