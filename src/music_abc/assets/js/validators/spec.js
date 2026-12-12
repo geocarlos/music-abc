@@ -123,7 +123,7 @@ export const TYPE_TABLE = Object.freeze({
   },
   live: {
     summary: 'change running ABC and hear the effect',
-    fields: { task: S(), goal: O({ checks: L(CHECK, { min: 1, max: 6 }) }, ['checks']), ack: B() },
+    fields: { task: S(), goal: O({ checks: L(CHECK, { min: 1, max: 6 }) }, ['checks']), ack: B(), chordsOff: B() },
     required: ['abc', 'task'],
   },
   fill: {

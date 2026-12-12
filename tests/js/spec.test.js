@@ -60,7 +60,7 @@ test('the tables cover exactly the 14 types of app plan 4.5', () => {
   const fields = (t) => Object.keys(TYPE_TABLE[t].fields).sort();
   assert.deepEqual(fields('qc'), ['answer', 'clip', 'mode', 'options', 'stores']);
   assert.deepEqual(fields('listen'), ['clip', 'question']);
-  assert.deepEqual(fields('live'), ['ack', 'goal', 'task']);
+  assert.deepEqual(fields('live'), ['ack', 'chordsOff', 'goal', 'task']);
   assert.deepEqual(fields('fill'), ['blanks']);
   assert.deepEqual(fields('fix'), ['compareToSolution', 'defects']);
   assert.deepEqual(fields('staff'), ['choices', 'clef', 'fallback', 'key', 'mode', 'ordered', 'rhythm', 'targetAbc', 'targets']);

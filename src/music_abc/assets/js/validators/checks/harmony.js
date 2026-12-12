@@ -82,7 +82,11 @@ export function registerHarmony(register) {
   register('bar.startsWithChordTone', {
     voice: { ...VOICE, doc: 'Voice id (V:); default: the first melodic voice.' },
     minRatio: { type: 'ratio', default: 1, doc: 'Share of bars that must start on a chord tone; 1 = all, and every other bar is reported.' },
+    requireNotes: { type: 'bool', default: false, doc: 'A bar without a pitched note (only rests) fails instead of being skipped.' },
+    chords: { type: 'string[]', doc: 'The chord symbols the bars must be under, one per bar in order (an opening pickup is not counted), for example ["C","Am","F","C"]. The chord in force at the start of each bar must be that chord (spelling variants such as Am and Amin are equal); a bar with no symbol, N.C. or another chord fails. Default: any symbols.' },
   }, (ctx, a) => {
+    const given = a.chords ? a.chords.map((c) => parseChordSymbol(c)) : null;
+    if (given && given.some((g) => !g)) return [issue('check.bad_args', { name: 'bar.startsWithChordTone', arg: 'chords', problem: 'holds a chord symbol this app does not know' })];
     const out = [];
     for (const t of ctx.tunes) {
       const { voices, problems } = selectVoices(t, a.voice, 'first');
@@ -92,10 +96,25 @@ export function registerHarmony(register) {
         if (!tl.list.length) { out.push(noChordsIssue(t)); continue; }
         const bad = [];
         let total = 0;
+        let at = -1;
         for (const bar of v.bars) {
           if (isOpeningPickup(bar, tl)) continue;
+          at++;
           const ev = bar.events.find((e) => (e.type === 'note' || e.type === 'chord') && e.pitches.length);
-          if (!ev) continue;
+          const want = given && given[at];
+          if (!ev) {
+            if (a.requireNotes) { total++; bad.push(issue('check.bar.startsWithChordTone.noNote', {}, { tune: t.index, voice: v.id, bar: bar.number, line: bar.line })); }
+            continue;
+          }
+          if (want) {
+            const sym = tl.at(bar.number, ev.onset);
+            const have = sym && !noChord(sym.text) ? parseChordSymbol(sym.text) : null;
+            if (!have || have.symbol !== want.symbol) {
+              total++;
+              bad.push(issue('check.bar.startsWithChordTone.chord', { expected: a.chords[at], found: sym ? sym.text : 'none' }, locate(t, v, bar, ev)));
+              continue;
+            }
+          }
           if (lowest(ev).tiePrev) continue; // a tied-over note is not a new start
           const c = chordFor(t, v, tl, bar, ev, ev.onset);
           if (c.skip) continue;
@@ -121,7 +140,7 @@ export function registerHarmony(register) {
   }, {
     summary: 'The first note of each bar belongs to the chord symbol in force there (an opening pickup bar without a chord and a bar that starts on a tied-over note are skipped).',
     messages: [
-      'check.bar.startsWithChordTone.wrong', 'check.bar.startsWithChordTone.ratio', 'check.harmony.no_chord',
+      'check.bar.startsWithChordTone.wrong', 'check.bar.startsWithChordTone.ratio', 'check.bar.startsWithChordTone.noNote', 'check.bar.startsWithChordTone.chord', 'check.harmony.no_chord',
       'check.harmony.bad_symbol', 'check.harmony.no_chords', 'check.voice_missing',
     ],
   });

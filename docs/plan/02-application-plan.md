@@ -290,7 +290,7 @@ Per-type fields (`check` always references registered checks by name, never code
 |---|---|---|
 | `qc` | `mode: single\|multi\|preference`; `options:[{id,text,explain?}]` (2 to 5); `answer:[id]` (omitted for `preference`); `clip?:{abc,play?:bool}` | exact id match; preference always passes and stores the choice (`personalization` key via `stores: style\|instrument`) |
 | `listen` | `clip:{abc, chordsOff?, voicesOff?:int[], programFromAbc:true}`; `question` as a `qc` body (`mode`, `options`, `answer`); `audioAlt` required | as `qc`; `clip` plays with `Player.playSnippet` |
-| `live` | `abc`; `task` text; `goal?: {checks:[...]}` (e.g. `header.equals K D`, `tempo.faster`, `source.changed`); `ack?: true` ("I tried it" button) | goal checks if given, else passes when ABC differs from start plus the ack; shows diff vs start on pass |
+| `live` | `abc`; `task` text; `goal?: {checks:[...]}` (e.g. `header.equals K D`, `tempo.faster`, `source.changed`); `ack?: true` ("I tried it" button); `chordsOff?: true` starts the player with Chords switched off (lesson 5.4) | goal checks if given, else passes when ABC differs from start plus the ack; shows diff vs start on pass |
 | `fill` | `abc` with blanks written `@{b1}`; `blanks:{b1:{accept:[strings] \| regex \| choices:[...], normalize?:[trim,collapse-space]}}` ; case never normalized for notes | per blank exact/regex/set; blank-level green/red; the filled template must parse (lint verifies with each accepted answer) |
 | `fix` | `abc` (broken); `defects:[{id,label,hidden?:bool,check:{...}}]` (1 to 5); `solution`; `compareToSolution?:{ignore:[beaming,spelling]}` | each defect is a named check; pass = all defects resolved AND `parse.noWarnings` AND no new defects; feedback lists fixed/remaining with locations |
 | `staff` | `mode: place\|name`; `clef`, `key?`, `targets:["E4","G4"]` or `targetAbc`; `rhythm?: bool`; `choices?:[...]` for name mode; `fallback: choices` (default on) | placed MIDI + spelling vs targets (order if `ordered`); name mode exact letter+octave; always offers the choice-button fallback |
@@ -389,7 +389,7 @@ Each check is a pure function `(ctx, args) -> {ok, issues[]}` where `ctx = {text
 | header | `header.has`, `header.equals`, `header.matches`, `header.kLast`, `header.required[]`, `header.unique` |
 | bars | `bars.match` (all bars equal meter incl. pickup rule), `bars.count`, `bars.min`, `bar.duration {voice, bar, beats}`, `voices.aligned`, `voices.count`, `voices.barCountEqual` |
 | notes | `notes.inRange {low, high}`, `notes.pitchClassesWithin`, `notes.startsOn/endsOn tonic`, `notes.hasAccidentalInScale`, `notes.letters` (sequence), `notes.onlyMappedDrums` |
-| harmony | `bar.startsWithChordTone` (against chord symbols), `chord.pitchClassSet`, `bass.rootOnBeatOne`, `bass.belowMelody`, `harmony.thirdAbove {ratio: 0.8}` (letter-step distance 2 or 5) |
+| harmony | `bar.startsWithChordTone` (against chord symbols; `requireNotes`, `chords` pin the symbols), `chord.pitchClassSet`, `bass.rootOnBeatOne`, `bass.belowMelody`, `harmony.thirdAbove {ratio: 0.8}` (letter-step distance 2 or 5) |
 | constructs | `has.repeat`, `has.ending`, `has.tie`, `has.slur`, `has.rest`, `has.dotted`, `has.decoration {name?}`, `has.chordSymbols`, `has.lyrics`, `has.tuplet`, `has.grace`, `repeats.balanced`, `variation.maxIdenticalBars` |
 | lyrics | `lyrics.slotsMatchNotes` |
 | playback | `midi.programs.distinct`, `midi.programs.inBank`, `tempo.faster {than}`, `source.changed` |
