@@ -46,7 +46,7 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 28 BuildAndEarExercises | merged | #46 |
 | docs: session 6 checkpoint, owner checks of 28 to 30 | merged | #47, #48 |
 | docs: session 6 end state | merged | #49 |
-| 33 ContentModule2Pitch | merged (manual run-through open) | #50 |
+| 33 ContentModule2Pitch | merged | #50 |
 | 34 ContentModule3Rhythm | in progress (branch `feat/content-module-3`) | |
 | 35 to 39, 41 to 45 | not started | |
 
@@ -54,7 +54,7 @@ Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
 - **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
-- **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. Lessons 2.2 to 2.4 and the 70% checkpoint pass are still unchecked.
+- **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
 
 ## 2. Resume here
 
@@ -67,7 +67,6 @@ Manual checks:
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
-   - **Task 33:** finish Module 2 in the real app (lessons 2.2 to 2.4) and pass the checkpoint at 70%. Use the launcher described in section 4, "Owner checks (session 7)".
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
