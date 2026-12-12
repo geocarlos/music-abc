@@ -22,7 +22,7 @@ function heading(level, text, id) {
  * Render a route into the two panes.
  * @param {import('./router.js').Route} route
  * @param {{lessonPane: HTMLElement, main: HTMLElement, store: object, updateSettings: Function, api?: object, progress?: object,
- *   shortcuts?: Record<string, Function>, onStepResult?: Function, onCheckpointResult?: Function, setPersonalization?: Function,
+ *   shortcuts?: Record<string, Function>, onStepResult?: Function, onCheckpointResult?: Function, setPersonalization?: Function, recordEar?: Function,
  *   replaceRoute?: Function, setLeaveGuard?: Function}} ctx
  * @returns {{title: string, layout: 'single'|'split', heading: HTMLElement, dispose: () => void}} what was shown;
  *   call `dispose` before rendering the next route

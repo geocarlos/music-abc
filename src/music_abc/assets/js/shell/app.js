@@ -303,6 +303,7 @@ export async function boot() {
       onStepResult: (r) => progress.recordStep({ step: r.step, passed: r.passed, helped: r.helped, contentVersion: r.contentVersion }),
       onCheckpointResult: (r) => progress.recordCheckpoint(r),
       setPersonalization: (key, value) => progress.setPersonalization(key, value),
+      recordEar: (counts) => progress.recordEar(counts),
       replaceRoute: (r) => router.replace(r),
       setLeaveGuard: (fn) => { leaveGuard = fn; },
       setUnsaved: (owner, on) => unsaved.set(owner, on),

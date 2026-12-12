@@ -31,6 +31,7 @@ import { substituteTokens } from './lesson-model.js';
  * @param {(stepId:string)=>void} [opts.onStatus] a step's status changed (the lesson view updates its badges)
  * @param {(key:string, value:string|number)=>void} [opts.setPersonalization] passed to widgets as `ctx.setPersonalization`
  * @param {()=>number} [opts.getTapOffset] the stored `tap_offset_ms`, passed to widgets as `ctx.tapOffset` (the `rhythm` widget)
+ * @param {(counts:{kind:string, asked:number, correct:number})=>void} [opts.recordEar] passed to widgets as `ctx.recordEar` (the `ear` widget reports accuracy counts)
  * @param {(abc:string)=>Promise<{ok:boolean, x?:number, error?:string}>} [opts.saveToBook] passed to widgets as `ctx.saveToBook` (the `saveTo: book` option of `write`)
  * @returns {{focusTitle:()=>void, destroy:()=>void}}
  */
@@ -86,6 +87,7 @@ export function createStepRunner(opts) {
     onEdit: () => { if (alive && engine) { engine.edit(); refresh(); } },
     announce, api: opts.api || null,
     setPersonalization: opts.setPersonalization || (() => {}),
+    recordEar: opts.recordEar || (() => {}),
     saveToBook: opts.saveToBook || null,
     tapOffset: opts.getTapOffset || (() => 0), // the learner's calibrated tap offset in ms (rhythm)
   };

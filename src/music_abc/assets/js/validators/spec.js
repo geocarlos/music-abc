@@ -29,8 +29,9 @@
 import { listChecks, validateArgs } from './checks/index.js';
 import { PRESCAN_CODES } from './prescan.js';
 import { MAX_HINTS } from './feedback.js';
-import { expectedBuild, INTERVALS } from './build.js';
 import { isClef, keySignature, parseName, positionOf } from './staff.js';
+import { expectedBuild } from './build.js';
+import { poolProblems } from './ear.js';
 import { isLessonId, isCheckpointId, isStepId, parseId } from './progress-rules.js';
 
 // ---- vocabulary -------------------------------------------------------------------------------------------
@@ -480,7 +481,9 @@ const RULES = {
     if (written !== s.meter) env.r.err('abc', 'meter_mismatch', `has M:${m[1]} but the step's meter is ${show(s.meter)}; the tap grid would not match the notation`);
   },
   earPool(s, env) {
-    if (s.kind === 'interval' && Array.isArray(s.pool)) for (const p of s.pool) if (typeof p === 'string' && !Object.hasOwn(INTERVALS, p)) env.r.err('pool', 'unknown_ref', `${show(p)} is not an interval id (${Object.keys(INTERVALS).join(', ')})`);
+    // pool ids per kind live in ear.js (the generator and the content spec cannot disagree)
+    if (typeof s.kind !== 'string' || !Array.isArray(s.pool)) return;
+    for (const problem of poolProblems(s.kind, s.pool)) env.r.err('pool', 'unknown_ref', problem);
   },
   buildTarget(s, env) {
     const t = s.target;
