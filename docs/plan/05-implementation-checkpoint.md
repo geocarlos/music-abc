@@ -44,6 +44,7 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 29 RhythmExercise | merged | #44 |
 | 30 StaffExercise | merged | #45 |
 | 28 BuildAndEarExercises | merged | #46 |
+| docs: session 6 checkpoint, owner checks of 28 to 30 | merged | #47, #48 |
 | 33 to 39, 41 to 45 | not started | |
 
 Manual checks:
@@ -53,7 +54,7 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (after PR #47 and this record of the owner checks; code unchanged since `5b92c0e`, PR #46): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+1. **State of `main`** (`8ca8de4`, after PR #48; the code is unchanged since `5b92c0e`, PR #46, and PRs #47 and #48 are docs only): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
 2. **Next:**
    - **Unblocked now:** task 33 (Module 2, pitch and the staff), which needs 28 and 30.
    - **Then:**
@@ -525,3 +526,5 @@ Manual checks:
   - **Separate data:** set `APPDATA` and `LOCALAPPDATA` to a scratch folder so the owner's real progress and settings are untouched. Run `.venv\Scripts\python.exe -m music_abc` directly, because `uv` also uses `LOCALAPPDATA`. Set `MUSICABC_SOUNDBANK`.
   - **Restore:** run `npm run content:build` when the window closes.
   - **Launch it for the owner** and give a short list per module: what to click, and what should happen.
+  - **Real lessons first:** once a content task puts a widget in real lessons (task 33 for staff, build and ear; task 34 for rhythm), check on the real course instead, still with a separate data folder, so the owner's own progress is not changed.
+  - **The scripts are not in the repo:** the session 6 scripts (a course generator and a PowerShell launcher) lived in the session scratchpad and are gone. Rebuild them from this note, or add a reusable launcher under `tools/` if checks keep coming.
