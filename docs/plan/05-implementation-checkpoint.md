@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-02 (session 5).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-12 (session 6).
 
 ## 1. Status
 
@@ -40,28 +40,37 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 32 TunebookManagerAndBookExercise | merged | #40 |
 | 27 FirstVerticalSliceModule1 | merged | #41 |
 | 46 ClaudeAssistant | merged | #42 |
-| 28 to 30, 33 to 39, 41 to 45 | not started | |
+| docs: session 5 checkpoint | merged | #43 |
+| 29 RhythmExercise | merged (manual check open) | #44 |
+| 30 StaffExercise | merged (manual check open) | #45 |
+| 28 BuildAndEarExercises | merged (manual check open) | #46 |
+| 33 to 39, 41 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
+- **Session 6:** the owner asked for tasks 28 to 30 to be merged once reviewed and green. Their manual checks are recorded in each PR as open (see section 2).
 
 ## 2. Resume here
 
-1. **State of `main`** (`49db16f`, after PR #42): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 838, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+1. **State of `main`** (`5b92c0e`, after PR #46): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
 2. **Next:**
-   - **Unblocked now:** tasks 28 (BuildAndEarExercises), 29 (RhythmExercise) and 30 (StaffExercise), which need 22 and 27. They can run in parallel worktrees, each with its own dev course and `en.json` namespace (the session 4 and 5 pattern).
+   - **Unblocked now:** task 33 (Module 2, pitch and the staff), which needs 28 and 30.
    - **Then:**
-     - 33 (Module 2) needs 28 and 30;
-     - 34 needs 29 and 33;
+     - 34 (Module 3) needs 29 and 33;
      - the content chain 35 to 39 follows;
      - 41 (Module 9) needs 39, 40 and 46.
+   - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
-   - the session 4 list (lesson runtime, progress and settings, choice and editing widgets: screen reader, contrast, narrow layout, real audio);
-   - the prompt widget and workshop wording;
-   - task 32's mouse and keyboard reorder and renumber in the real app (approved without a recorded run);
-   - a "Send to Claude" from a lesson step, once Module 9 content exists.
+   - **Task 28:** play each ear kind with the sound bank; answer an ear step with the keyboard only.
+   - **Task 29:** tap along in the real window, with and without the click guide; run the calibration in Settings and see the stored offset change.
+   - **Task 30:** place E4, G4 and B4 with the mouse; place notes with the keyboard only; finish the same step with the choice buttons alone.
+   - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
+   - **Prompt widget and workshop:** the wording.
+   - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
+   - **"Send to Claude"** from a lesson step, once Module 9 content exists.
+   - The merged branches' worktrees are gone, so run these checks from the main checkout on `main`, with the launch command in item 6. The dev courses `content-ear`, `content-rhythm` and `content-staff` hold steps for every new widget.
 4. **Decided by the owner:**
    - **Session 4:** checkpoint steps keep hints, Show solution and Skip.
    - **Session 5:**
@@ -70,7 +79,11 @@ Manual checks:
      - "Include the tune" defaults to off in repair and on in follow-up (orchestrator default, not questioned by the owner).
 5. **Still open for the owner** (from session 4, unchanged): a checkpoint step finished with help earns 0 points (stored `helped` is sticky); retaking a checkpoint means "Try again" on every step.
 6. **Trying lessons with fixture content:**
-   - **Courses:** `tests/js/fixtures/content` (the 15 plan snippets in `m2-l3`), `content-choice` (qc, listen, match, order), `content-edit` (live, fill, fix, write), `content-prompt` (prompt write, repair, followup, paste) and `content-book` (book step).
+   - **Courses:**
+     - `tests/js/fixtures/content` (the 15 plan snippets in `m2-l3`);
+     - `content-choice` (qc, listen, match, order) and `content-edit` (live, fill, fix, write);
+     - `content-prompt` (prompt write, repair, followup, paste) and `content-book` (book step);
+     - `content-ear` (build, and all six ear kinds), `content-rhythm` (rhythm with `pattern` and `abc`) and `content-staff` (place, name, fallback, bass clef, `K:D`, `targetAbc`, rhythm).
    - **Build** one with `node tools/content-build.mjs --src tests/js/fixtures/<course>`, then run `npm run content:build` to restore the real content. The real `content/` now has module 1, so the default build is no longer empty.
    - **Mock flags:**
      - `?mock=1`, `?readonly=1`, `?cancel=1`, `?progressfail=1`, `?notice=1`;
@@ -297,6 +310,61 @@ Manual checks:
   - **Prompt inputs:** without a key they show a notice linking to Settings, and Send is disabled. Consent is asked once. Skip and Show solution are untouched.
   - **Widget ctx:** it now carries `api`.
 
+**Session 6 (tasks 28, 29 and 30)**
+- **Task 29** (`validators/rhythm.js`, `player/metronome.js`, `components/tap-pad.js`, `components/tap-calibration.js`, `exercises/types/rhythm.js`):
+  - **Grid:**
+    - `tempo` is beats per minute of the meter's beat, and compound meters count the dotted beat.
+    - A `pattern` whose onsets all lie in bar 1 repeats in each of `bars` bars; otherwise the list is the whole exercise.
+    - An `abc` gives onsets from its first voice (rests and tied continuations are not onsets). It should cover `bars` bars.
+  - **Rejected by lint and spec:**
+    - an `abc` that starts with a pickup or partial bar (lint error `rhythm_grid`; start with rests instead, `z C C C|`);
+    - an `abc` whose `M:` differs from the step's `meter` (spec error `meter_mismatch`).
+    - Lint also warns with `rhythm_fallback_mismatch` when the `fallbackAnswer` abc's onsets differ from the grid.
+  - **Alignment:**
+    - A guided take (Start, count-in, click) is graded by clock, minus `tap_offset_ms`. A positive offset means taps register late.
+    - Free tapping without Start aligns to the first tap. Guided takes are a deviation from plan 4.5's "align to first tap".
+  - **Tolerance and pass rule:** the tolerance is `min(spec, 0.45 × shortest onset gap)`, with a 25 ms floor. A step passes when hits/onsets ≥ `minHitRatio` and extra taps ≤ `floor(onsets × (1 − ratio))`, so tapping every subdivision fails.
+  - **Metronome:**
+    - It schedules from `AudioContext.currentTime` with a look-ahead and claims the shared audio manager.
+    - The run ends `tailS` (0.3 s) plus the output latency after the last beat, so a late last tap still counts.
+    - A tap after a guided take ends keeps the take ("finished and kept").
+    - A context that is not `running` after opening ends the run with an error.
+  - **Calibration:** 4 taps against clicks at 90 bpm. It writes `tap_offset_ms` through `ctx.updateSettings` and rejects a run whose spread is over 120 ms.
+  - **Widget ctx:** it now carries `tapOffset()`, from `opts.getTapOffset` in `step-runner.js`, which reads the store's settings.
+- **Task 30** (`validators/staff.js`, `components/staff-input.js`, `exercises/types/staff.js`):
+  - **Target names are sounding pitches:** in `K:D`, `F4` is F natural (written `=F`) and `F#4` is the key's own F. Spelling counts: Gb4 does not match a target F#4.
+  - **`notation.js`:**
+    - `onRender(fn)` is the overlay hook. Hooks run after each render (with `svg: null` for empty text) and can unsubscribe; a hook that throws is caught.
+    - `abcOptions` is a new render option.
+    - `createExampleBlock` takes `textToggle` (default on); name mode turns it off so the clip cannot give away the answer.
+  - **The fallback is always on:** the spec rejects `fallback: false` (code `staff_fallback`). The widget adds any target missing from author `choices`, and `defaultChoices` never drops a target.
+  - **Rejected by lint and spec:**
+    - spec errors: `staff_key` (keys that need double accidentals), `staff_rhythm` (`rhythm: true` without `targetAbc`), and `staff_targets` for more than 64 targets;
+    - lint errors from `staffProblems`: `staff_targets` (no readable notes), `staff_range` (beyond 4 ledger lines) and `staff_duration` (with `rhythm`, a length outside whole, half, quarter or eighth);
+    - lint warning: `staff_choice_missing`.
+  - **Modes:** in place mode, each click or Enter appends a note and the accidental palette applies to the next note only. Name mode reveals the answers after 2 failed checks; place mode shows the expected note at once.
+  - **Registration:** `staff` is registered in `types/index.js`, not `builtin.js`.
+- **Task 28** (`validators/ear.js`, `components/piano.js`, `exercises/types/build.js`, `build-model.js`, `ear.js`):
+  - **Pool ids per kind:**
+    - interval: `P1` to `P8`, where `A4` and `d5` may not be in the same pool;
+    - chord: `major`, `minor`, `dim`, `aug`, `sus2`, `sus4`, `dom7`, `maj7`, `min7`, `dim7`, `m7b5`, `major6`, `minor6`;
+    - scale: `major`, `minor`, `harmonicMinor`, `melodicMinor`, `majorPentatonic`, `minorPentatonic`;
+    - mode: `ionian` to `locrian`;
+    - direction: `up`, `down`, `same`;
+    - progression: numerals in a major key such as `I-V-vi-IV` or `ii-V7-I`. Only the diatonic chords are allowed: `I`, `ii`/`ii7`, `iii`/`iii7`, `IV`, `V`/`V7`, `vi`/`vi7` and `viio`.
+    - `spec.js` validates pools with `poolProblems` from `ear.js`, so the spec and the generator share one table.
+  - **Avoid in content:** pools that sound alike on different roots (`m7b5` and `minor6`).
+  - **Generated clips:** `K:C` with explicit accidentals, `M:none` and a bank `%%MIDI program`. A `spec.instrument` outside the bank (including drums) plays piano 0. Lint cannot see generated clips; `content-ear.test.js` generates and parses them.
+  - **Seeds:**
+    - A fixed `seed` repeats the first attempt. Later attempts use `seed + attempt × golden ratio`.
+    - Leaving a step and coming back replays the same seed and counts those rounds again.
+  - **Read rounds:** a correct round answered after "Show the notes" is worth 0.5 in checkpoints only. Read rounds never count in accuracy.
+  - **Accuracy reporting:** `ctx.recordEar({kind, asked, correct})` goes through `progress-client.js` `recordEar`, which is validated like `progress.py`.
+  - **Build:**
+    - typed or piano input; `input: staff` falls back to the piano (follow-up);
+    - the piano spans C4 to B5 and emits names like `F#4`.
+  - **Not served by `ear`:** "wrong note in a scale", mode flavour and "which harmonization clashes". Author those with `qc` plus `listen`.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -369,6 +437,25 @@ Manual checks:
     - after Cancel, the busy wait can last until the SDK timeout (120 s, 2 retries);
     - no lint rule says "no step requires the assistant".
 
+- **Session 6 follow-ups:**
+  - **Rhythm:**
+    - Check grades a partial take while the click is still running.
+    - Start uses both `aria-pressed` and a changing label.
+    - The beat indicator is not shifted by output latency and keeps the last beat text during the tail.
+    - Mid-tune `M:`/`Q:` changes are ignored.
+    - The rejection message says "pickup" for a lone incomplete bar.
+  - **Staff:**
+    - The staff shifts down about 27 px when the first very high note is placed.
+    - A `targetAbc` whose `K:` carries extra accidentals (`K:D _b`) loses them.
+    - Name mode still creates a hidden `<pre hidden>` text view.
+  - **Build and ear:**
+    - Wire the staff input into `build` (`input: staff`).
+    - Progressions in a minor key.
+    - The piano makes no sound on key press.
+    - Ear stats count again when a step is revisited.
+    - The default sharps/flats choice in `build`.
+  - None of the three widgets has DOM-level lifecycle tests, because there is no DOM harness.
+
 ## 4. Process notes learned
 
 - **PR body**: the `block-coauthor` hook reads the `--body-file` to check for attribution. Write the body with the Write tool to the scratchpad and pass the **literal path**; a shell variable (`$f`) makes the hook block the whole command. No `Co-Authored-By` / "Generated with" lines anywhere.
@@ -423,3 +510,16 @@ Manual checks:
   - Task 40: duplicate `X:` in `book_append`, then a regression with lead comments.
   - Task 32: `book_backup` pruned the backup it had just created.
   - Task 46: cancel and resend could run two billed calls.
+- **Session 6: three parallel widget tasks (28, 29 and 30)** went smoothly with the session 4 pattern:
+  - one sibling worktree, one dev course and one `en.json` namespace per task;
+  - one CSS block per task at the end of `app.css`, under a `/* task N */` comment.
+  - **Merge order:** merge as soon as each task is approved. Rebase the next unpushed branch onto `main`, keep both sides of each conflict, run the full suite, then push and open the PR. A branch that has not been pushed needs no force-push.
+  - The third rebase had five conflicts (`app.css`, `builtin.js`, `lesson-view.js`, `step-runner.js`, `spec.js` imports). A union merge left two problems to fix by hand: a duplicated option line in an object literal, and a duplicate import with an unused name. Read every resolved hunk before continuing.
+  - The reviewer of the last task re-checked the rebased branch, including that nothing from the earlier tasks was lost.
+- **Session 6: merges.** The owner's "merge the PRs once reviewed and CI is green" covered all three PRs.
+- **Session 6: reviewer advice to add a `Co-Authored-By` trailer.** Reviewers read the global definition of done (item 4) and the harness attribution reminder. Tell them the repo hook forbids trailers.
+- **Session 6: stray servers.** A reviewer could not stop its own scratch server, and the orchestrator stopped it by PID after checking that it was listening on the port the reviewer named. Ask reviewers to record their PIDs.
+- **Session 6: what reviews caught.**
+  - Task 29: a tap just after the run wiped the guided take; Space after Start stopped the run; pickups were mis-gridded; every tap was announced.
+  - Task 30: name mode leaked the answer through "Show ABC text"; unsolvable `targetAbc` steps passed lint; `defaultChoices` dropped a high target's fallback button.
+  - Task 28: progression pools accepted numerals outside the key, so the clip could contradict its label.
