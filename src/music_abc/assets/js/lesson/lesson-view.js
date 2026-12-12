@@ -32,7 +32,7 @@ function fillTokens(root, values) {
 /**
  * @param {import('../shell/router.js').Route & {name:'lesson'}} route
  * @param {{lessonPane:HTMLElement, main:HTMLElement, store:{get:Function}, shortcuts:Record<string,Function>,
- *   onStepResult?:Function, onCheckpointResult?:Function, setPersonalization?:Function, replaceRoute?:Function,
+ *   onStepResult?:Function, onCheckpointResult?:Function, setPersonalization?:Function, recordEar?:Function, replaceRoute?:Function,
  *   loader?:object, heading?:HTMLElement}} ctx `heading`: an existing h1 to reuse. `onStepResult` receives each completed step
  *   (with `contentVersion`), `onCheckpointResult` a finished checkpoint attempt `{id, score, passed, checks, contentVersion}`,
  *   `replaceRoute(route)` rewrites the address without a history entry (deep-link clamping)
@@ -191,7 +191,7 @@ export function mountLesson(route, ctx) {
 
     const runner = createStepRunner({
       main, lesson, step, total: steps.length, session, tokens: values, audioAvailable, shortcuts: ctx.shortcuts, done, api: ctx.api,
-      fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization,
+      fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization, recordEar: ctx.recordEar,
       getTapOffset: () => Number((ctx.store.get('settings') || {}).tap_offset_ms) || 0,
       saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },

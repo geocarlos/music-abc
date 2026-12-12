@@ -21,6 +21,7 @@ import { isStepId, isCheckpointId } from '../validators/progress-rules.js';
 
 const CONTENT_VERSION = /^[A-Za-z0-9._-]{1,64}$/;
 const BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
+const EAR_KINDS = ['interval', 'chord', 'scale', 'mode', 'progression', 'direction'];
 const CHECK_ID = /^[A-Za-z0-9_.-]{1,60}$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\x00-\x1f]/;
@@ -149,6 +150,18 @@ export function createProgressClient({ api, store, onError = () => {}, debounceM
         if (!text || [...text].length > 40 || CONTROL.test(text)) return reject('set_personalization', 'style must be 1 to 40 characters on one line');
         enqueue('set_personalization', { style: text });
       } else reject('set_personalization', `unknown key ${JSON.stringify(key)}`);
+    },
+    /**
+     * Queue ear-training accuracy as counts only, validated like progress.py: `kind` is one of the six ear kinds,
+     * `asked` a whole number 1 to 1000, `correct` a whole number 0 to `asked`. Anything else is warned about and not queued.
+     * @param {{kind:string, asked:number, correct:number}} counts
+     */
+    recordEar(counts) {
+      const { kind, asked, correct } = counts && typeof counts === 'object' ? counts : {};
+      if (!EAR_KINDS.includes(kind)) return reject('record_ear', 'unknown ear kind');
+      if (!Number.isInteger(asked) || asked < 1 || asked > 1000) return reject('record_ear', 'asked must be a whole number from 1 to 1000');
+      if (!Number.isInteger(correct) || correct < 0 || correct > asked) return reject('record_ear', 'correct must be a whole number from 0 to asked');
+      enqueue('record_ear', { kind, asked, correct });
     },
     flush,
     /** Anything queued or being sent. */

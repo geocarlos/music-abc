@@ -322,3 +322,24 @@ test('with the mock bridge, write failures and read-only mode are visible and no
     assert.deepEqual((await api.get_state()).progress.lessons, {}, flag);
   }
 });
+
+test('recordEar queues counts only and rejects what progress.py would reject (task 28)', async () => {
+  const { client, bridge } = setup();
+  const warned = [];
+  const orig = console.warn;
+  console.warn = (m) => warned.push(m);
+  try {
+    const bad = [undefined, null, 'interval', {}, { kind: 'rhythm', asked: 3, correct: 1 }, { kind: 'interval', asked: 0, correct: 0 }, { kind: 'interval', asked: 1001, correct: 1 },
+      { kind: 'interval', asked: 3, correct: 4 }, { kind: 'interval', asked: 3, correct: -1 }, { kind: 'interval', asked: 2.5, correct: 1 }, { kind: 'interval', asked: '3', correct: 1 },
+      { kind: '__proto__', asked: 3, correct: 1 }];
+    for (const c of bad) client.recordEar(c);
+    assert.equal(warned.length, bad.length);
+    client.recordEar({ kind: 'interval', asked: 10, correct: 7, abc: 'X:1\nK:C\nCDE|', picked: 'P5' }); // anything but the counts is dropped
+    client.recordEar({ kind: 'progression', asked: 1, correct: 0 });
+    await client.flush();
+  } finally { console.warn = orig; }
+  assert.deepEqual(bridge.log, [
+    { op: 'record_ear', payload: { kind: 'interval', asked: 10, correct: 7 } },
+    { op: 'record_ear', payload: { kind: 'progression', asked: 1, correct: 0 } },
+  ]);
+});

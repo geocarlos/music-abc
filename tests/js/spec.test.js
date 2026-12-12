@@ -268,6 +268,14 @@ test('type rules: qc, fill, order, match, rhythm, ear, build, book details', () 
   assert.ok(codes({ ...VALID.ear, passAt: 1.5 }).includes('range'));
   assert.ok(codes({ ...VALID.ear, rounds: 0 }).includes('range'));
   assert.deepEqual(codes({ ...VALID.ear, kind: 'chord', pool: ['major', 'minor'] }), []);
+  // task 28: pools of every kind are checked against the generator's tables (validators/ear.js)
+  assert.deepEqual(codes({ ...VALID.ear, kind: 'scale', pool: ['major', 'harmonicMinor'] }), []);
+  assert.deepEqual(codes({ ...VALID.ear, kind: 'mode', pool: ['dorian', 'lydian'] }), []);
+  assert.deepEqual(codes({ ...VALID.ear, kind: 'progression', pool: ['I-IV-V-I', 'ii-V7-I'] }), []);
+  assert.deepEqual(codes({ ...VALID.ear, kind: 'direction', pool: ['up', 'down', 'same'] }), []);
+  for (const [kind, pool] of [['chord', ['major', 'nope']], ['scale', ['dorian']], ['mode', ['major']], ['progression', ['tonic']], ['progression', ['i-VI-III-VII']], ['direction', ['left']], ['interval', ['A4', 'd5']]]) {
+    assert.ok(codes({ ...VALID.ear, kind, pool }).includes('unknown_ref'), `${kind} ${pool}`);
+  }
   assert.deepEqual(codes({ ...VALID.build, target: { kind: 'chord', root: 'A', quality: 'm' }, input: 'staff' }), []);
   assert.deepEqual(codes({ ...VALID.build, target: { kind: 'interval', root: 'C', pattern: 7 } }), []);
   assert.ok(codes({ ...VALID.build, target: { kind: 'scale', root: 'Bb' } }).includes('missing_field'));

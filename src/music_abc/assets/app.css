@@ -476,3 +476,35 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .ex-staff-buttons, .ex-staff-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ex-staff-select { font: inherit; min-height: var(--target); }
 .ex-staff-score { min-width: 0; }
+/* task 28: build, ear, piano */
+.piano { display: grid; grid-template-columns: repeat(var(--piano-cols, 14), minmax(0.55rem, 1fr)); grid-template-rows: 5.5rem 3rem; min-width: calc(var(--piano-whites, 7) * 2.6rem); position: relative; }
+.pk { font: inherit; font-size: 0.8rem; cursor: pointer; margin: 0; padding: 0 0 4px; display: flex; align-items: flex-end; justify-content: center; border: 1px solid #444b57; }
+.pk-white { grid-row: 1 / span 2; background: #ffffff; color: #111111; border-radius: 0 0 var(--radius) var(--radius); }
+.pk-black { grid-row: 1; background: #1b1f24; color: #ffffff; border-radius: 0 0 4px 4px; z-index: 1; font-size: 0.7rem; }
+.pk-white:hover { background: #e3ecfb; }
+.pk-black:hover { background: #3a4150; }
+.pk:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 2; }
+.pk-black:focus-visible { outline-color: #ffffff; box-shadow: 0 0 0 3px var(--focus); }
+.pk:disabled { cursor: not-allowed; opacity: 0.6; }
+.build, .ear { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.build-input { font: inherit; padding: 4px 8px; min-height: var(--target); border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--bg); color: var(--text); max-width: 32rem; }
+.build-acc { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.build-acc legend { float: left; padding: 0 12px 0 0; font-weight: 600; }
+.build-acc-opt { display: inline-flex; align-items: center; gap: 4px; min-height: var(--target); }
+.build-piano { overflow-x: auto; padding-bottom: 4px; }
+.build-tools, .ear-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.build-notes, .ear-log { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.build-note, .ear-log-item { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--surface); }
+.build-note[data-state="right"] { border-color: var(--success); }
+.build-note[data-state="wrong"] { border-color: var(--danger); border-style: dashed; }
+.build-note[data-state="right"] .note-mark { color: var(--success); }
+.build-note[data-state="wrong"] .note-mark { color: var(--danger); }
+.note-name { font-weight: 600; }
+.build-note .btn.small { min-height: 0; padding: 0 6px; font-size: 0.85rem; }
+.ear-round { margin: 0; font-weight: 600; }
+.ear-result { margin: 0; font-weight: 600; min-height: 1.4em; }
+.ear-result[data-state="right"] { color: var(--success); }
+.ear-result[data-state="wrong"] { color: var(--danger); }
+.ear-abc { margin: 0; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--surface); font-family: var(--font-mono); font-size: 0.85rem; overflow-x: auto; }
+.ear-notes { display: flex; flex-direction: column; gap: 6px; }
+.ear-notetext, .ear-summary { margin: 0; }

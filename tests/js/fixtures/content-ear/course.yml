@@ -1,0 +1,12 @@
+title: Build and ear widgets dev course
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Build and ear
+    color: "#3366aa"
+    icon: note
+    estimatedMinutes: 20
