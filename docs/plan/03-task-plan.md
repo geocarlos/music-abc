@@ -31,7 +31,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 
 ## Dependency overview
 
-**Status legend** (updated 2026-12-02, session 5): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
+**Status legend** (updated 2026-12-12, session 6): ✅ done (merged, acceptance criteria met) · ☑️ partially done (code merged; manual acceptance check still pending, see `05-implementation-checkpoint.md` section 2) · 🚫 blocked · no mark = not started.
 
 | # | Task | Depends on | Area |
 |---|---|---|---|
@@ -62,9 +62,9 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 25 | ExerciseTypesEditingGroup ✅ | 12, 22 | exercises |
 | 26 | SandboxAndTuneLibrary ✅ | 8, 21, 23 | tools |
 | 27 | FirstVerticalSliceModule1 ✅ | 17, 24, 25, 26 | content |
-| 28 | BuildAndEarExercises | 22, 27 | exercises |
-| 29 | RhythmExercise | 22, 27 | exercises |
-| 30 | StaffExercise | 22, 27 | exercises |
+| 28 | BuildAndEarExercises ☑️ | 22, 27 | exercises |
+| 29 | RhythmExercise ☑️ | 22, 27 | exercises |
+| 30 | StaffExercise ☑️ | 22, 27 | exercises |
 | 31 | PromptScoreAndPromptExercise ✅ | 25 | exercises |
 | 32 | TunebookManagerAndBookExercise ✅ | 13, 26 | tools/exercises |
 | 33 | ContentModule2Pitch | 28, 30 | content |
@@ -564,7 +564,7 @@ Module 1 content end to end plus the manual listening check, proving the whole p
   - Module 1 is completable in the real app and progress survives restart; the saved tune appears in `My Tune Book.abc` with `X:` assigned.
 - **Review focus**: interleaving (no more than 3 consecutive non-interactive blocks), concise wording, genre-neutral examples, the personalization choice in 1.1 step 4 actually stored.
 
-## 28. BuildAndEarExercises
+## 28. BuildAndEarExercises ☑️
 `build` and `ear` widgets with the keyboard graphic.
 
 - **Depends on**: 22, 27
@@ -581,7 +581,7 @@ Module 1 content end to end plus the manual listening check, proving the whole p
   - `npm test` and lint green.
 - **Review focus**: clips use only bank instruments; accuracy persisted via bridge only as counts.
 
-## 29. RhythmExercise
+## 29. RhythmExercise ☑️
 Metronome, tap pad and the `rhythm` widget with accessible fallback.
 
 - **Depends on**: 22, 27
@@ -597,7 +597,7 @@ Metronome, tap pad and the `rhythm` widget with accessible fallback.
   - Never blocks progress: skip marks `completed_with_help` (engine test reused).
 - **Review focus**: scheduling not driven by `setTimeout` drift; no timers imposed on the learner.
 
-## 30. StaffExercise
+## 30. StaffExercise ☑️
 Pure pitch mapping, the staff input overlay and the `staff` widget (costliest widget, scheduled late, fallback always on).
 
 - **Depends on**: 22, 27
