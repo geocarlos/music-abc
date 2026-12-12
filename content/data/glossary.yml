@@ -103,3 +103,48 @@
 - id: beam
   term: Beam
   definition: "The bar that joins short notes. In ABC, notes written without spaces are beamed together. It changes the look, not the sound."
+- id: accidental
+  term: Accidental
+  definition: "A sign that raises or lowers a note by a semitone. In ABC it goes before the letter and lasts to the end of the bar, for that same note: ^C sharp, _B flat, =F natural."
+- id: sharp
+  term: Sharp
+  definition: "An accidental that raises a note by one semitone. In ABC, ^C is C sharp."
+- id: flat
+  term: Flat
+  definition: "An accidental that lowers a note by one semitone. In ABC, _B is B flat."
+- id: natural
+  term: Natural
+  definition: "An accidental that cancels a sharp or flat and gives the plain note. In ABC, =F is F natural."
+- id: enharmonic
+  term: Enharmonic
+  definition: "Two names for the same sound, such as C sharp and D flat. They are the same key on a piano."
+- id: scale
+  term: Scale
+  definition: "A set of notes in order, climbing from a home note by a fixed pattern of steps."
+- id: major-scale
+  term: Major scale
+  definition: "The scale with the step pattern whole, whole, half, whole, whole, whole, half. C major uses only the white keys."
+- id: key-signature
+  term: Key signature
+  definition: "The sharps or flats that apply to a whole tune. In ABC the K: line sets it: K:G has one sharp, F, and K:F has one flat, B."
+- id: tonic
+  term: Tonic
+  definition: "The home note of a key, the note it is named after. A tune in G feels at rest on G."
+- id: minor-scale
+  term: Minor scale
+  definition: "A scale with a darker colour than major. The simplest is natural minor. In ABC, K:Am is A minor."
+- id: natural-minor
+  term: Natural minor
+  definition: "The plain minor scale, with the step pattern whole, half, whole, whole, half, whole, whole. The natural minor scale that starts on A uses only white keys."
+- id: relative-minor
+  term: Relative minor
+  definition: "The minor key that shares a key signature with a major key. It starts on the sixth note of the major scale: A minor for C major, E minor for G major."
+- id: harmonic-minor
+  term: Harmonic minor
+  definition: "A minor scale with a raised seventh note, which leads up to the home note. In A minor, G becomes ^g."
+- id: mode
+  term: Mode
+  definition: "A scale that uses the notes of a major scale but starts on a different home note. In ABC, K:Ddor is D dorian and K:Gmix is G mixolydian."
+- id: pentatonic-scale
+  term: Pentatonic scale
+  definition: "A scale of five notes. The major pentatonic in C is C D E G A."
