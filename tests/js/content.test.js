@@ -368,12 +368,14 @@ const strings = JSON.parse(fs.readFileSync(path.join(repo, 'src', 'music_abc', '
 const abcjs = loadAbcjs();
 const module1 = () => [...real.outputs].filter(([k]) => /^lessons\/m1-l\d\.json$/.test(k)).flatMap(([, v]) => JSON.parse(v).blocks.filter((b) => b.kind === 'exercise').map((b) => b.spec));
 
-test('content/ builds and lints clean, with all 10 modules listed and only module 1 written so far', () => {
+test('content/ builds and lints clean, with all 10 modules listed and modules 1 and 2 written so far', () => {
   assert.equal(real.ok, true, text(real));
   assert.deepEqual(real.problems, []);
   assert.deepEqual(real.manifest.modules.map((m) => m.id), ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']);
   assert.deepEqual(real.manifest.modules[0].lessons.map((l) => l.id), ['m1-l1', 'm1-l2', 'm1-l3']);
-  assert.ok(real.manifest.modules.slice(1).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
+  assert.deepEqual(real.manifest.modules[1].lessons.map((l) => l.id), ['m2-l1', 'm2-l2', 'm2-l3', 'm2-l4']);
+  assert.equal(real.manifest.modules[1].checkpoint.id, 'm2-cp');
+  assert.ok(real.manifest.modules.slice(2).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
 });
 
 test('modules without lessons do not break unlocking, progress or "next"', () => {
@@ -384,9 +386,9 @@ test('modules without lessons do not break unlocking, progress or "next"', () =>
   const lessons = Object.fromEntries(m1.map((l) => [l.id, { status: 'completed', steps: Object.fromEntries(l.steps.map((s) => [s.id, { passed: true, helped: false }])) }]));
   const done = evaluateProgress(real.manifest, { lessons });
   assert.equal(done.modules[0].status, 'completed');
-  assert.equal(done.next, null);
+  assert.equal(done.next, 'm2-l1');
   for (const m of done.modules.slice(1)) assert.equal(m.status, 'not_started');
-  assert.deepEqual(done.modules.slice(1).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
+  assert.deepEqual(done.modules.slice(2).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
 });
 
 test('module 1: every solution passes the runtime grader and every start fails it', () => {
