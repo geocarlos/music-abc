@@ -87,3 +87,5 @@ import { promptType } from './prompt.js'; // task 31
 registerType('prompt', promptType);
 import { bookType } from './book.js'; // task 32
 registerType('book', bookType);
+import { staffType } from './staff.js'; // task 30
+registerType('staff', staffType);

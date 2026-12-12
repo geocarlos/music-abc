@@ -11,7 +11,7 @@ import { playSnippet } from '../player/snippet.js';
  * Create an example block in `root` (its contents are replaced). abcjs must already be loaded.
  * @param {HTMLElement} root
  * @param {{abc:string, label?:string, tempo?:number, chordsOff?:boolean, voicesOff?:number[],
- *   audioAvailable?:boolean, abcjs?:object, play?:typeof playSnippet}} opts `abc` is one complete tune;
+ *   audioAvailable?:boolean, textToggle?:boolean, abcjs?:object, play?:typeof playSnippet}} opts `abc` is one complete tune;
  *   `label` names the example for assistive technology; `audioAvailable: false` (from `offline_sound`) shows the
  *   missing-bank notice instead of trying to play
  * @returns {{play:()=>void, stop:()=>void, readonly playing:boolean, readonly notation:object, destroy:()=>void}}
@@ -41,7 +41,7 @@ export function createExampleBlock(root, opts) {
   bar.append(btn, note);
   root.append(bar, scoreRoot);
 
-  const notation = createNotation(scoreRoot, { label });
+  const notation = createNotation(scoreRoot, { label, textToggle: opts.textToggle !== false });
   const draw = () => { if (alive) notation.render(abc); };
   draw();
   const stopWatching = onWidthChange(scoreRoot, draw, 150);

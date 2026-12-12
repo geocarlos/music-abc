@@ -27,11 +27,12 @@ export function audioAltBlock(audioAlt, open) {
  * Mount an example block (score plus Play button) for a clip into `box`.
  * @param {HTMLElement} box @param {string} abc @param {string} label @param {import('./index.js').WidgetContext} ctx
  * @param {typeof createExampleBlock} [make] seam for tests
+ * @param {object} [extra] more example-block options (`textToggle: false` hides the ABC text view)
  * @returns {{destroy:()=>void}|null} the block, to be destroyed with the widget (it stops playback), or null when it cannot be shown (abcjs missing)
  */
-export function mountClip(box, abc, label, ctx, make = createExampleBlock) {
+export function mountClip(box, abc, label, ctx, make = createExampleBlock, extra = {}) {
   try {
-    return make(box, { abc, label, audioAvailable: ctx.audioAvailable });
+    return make(box, { abc, label, audioAvailable: ctx.audioAvailable, ...extra });
   } catch (e) {
     console.warn('clip not shown:', e);
     return null;

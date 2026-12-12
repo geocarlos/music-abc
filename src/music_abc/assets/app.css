@@ -450,3 +450,29 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .rt-options .ex-clip { margin: 4px 0 4px 28px; }
 .calibrate { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 12px; }
 .calibrate p { margin: 0; }
+
+/* task 30: staff input */
+.si { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.si-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.si-acc[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.si-dur { font: inherit; min-height: var(--target); }
+.si-dur-label { display: inline-flex; align-items: center; gap: 4px; }
+.si-stage { border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--paper); color: var(--ink); padding: 4px; min-width: 0; }
+.si-stage:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.si-status { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+.si-hit { fill: transparent; cursor: crosshair; touch-action: manipulation; }
+.si-ghost, .si-cursor { pointer-events: none; }
+.si-head { fill: var(--accent); fill-opacity: 0.45; stroke: var(--accent); stroke-width: 1; }
+.si-ledger { stroke: var(--accent); stroke-opacity: 0.6; stroke-width: 1; }
+.si-cursor { visibility: hidden; }
+.si-cursor .si-head { fill: none; stroke-dasharray: 3 2; stroke-width: 1.5; fill-opacity: 1; }
+.si-stage:focus .si-cursor { visibility: visible; }
+.ex-staff { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.ex-staff-help, .ex-staff-abc { margin: 0; }
+.ex-staff-abc code { font-family: var(--font-mono); }
+.ex-staff-fallback { border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 8px 12px; margin: 0; min-width: 0; }
+.ex-staff-fallback legend { font-weight: 600; padding: 0 4px; }
+.ex-staff-fallback p { margin: 0 0 6px; }
+.ex-staff-buttons, .ex-staff-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ex-staff-select { font: inherit; min-height: var(--target); }
+.ex-staff-score { min-width: 0; }

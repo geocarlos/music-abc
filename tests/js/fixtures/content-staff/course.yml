@@ -1,0 +1,12 @@
+title: Staff widget dev course
+tokens:
+  style:
+    default: folk
+  instrument:
+    default: piano
+modules:
+  - id: m1
+    title: Staff input
+    color: "#3366aa"
+    icon: note
+    estimatedMinutes: 20
