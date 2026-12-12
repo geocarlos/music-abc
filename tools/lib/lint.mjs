@@ -29,6 +29,7 @@ import { PRESCAN_SEVERITY } from '../../src/music_abc/assets/js/validators/presc
 import { validateOutput } from '../../src/music_abc/assets/js/validators/prompt-score.js';
 import { EXPECT_CODES } from '../../src/music_abc/assets/js/validators/spec.js';
 import { gradeBuild, expectedBuild } from '../../src/music_abc/assets/js/validators/build.js';
+import { buildGrid, onsetsFromAbc, meterInfo } from '../../src/music_abc/assets/js/validators/rhythm.js';
 import { fillTemplate, gradeFix, hasNestedQuantifier } from '../../src/music_abc/assets/js/validators/grade-edit.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -246,6 +247,22 @@ function lintStep(rep, l, b, ctx, engineFor, fileExpect) {
     for (const p of sol.problems) rep.err('rubric_problem', l.file, b._line, `step ${spec.id}: rubric ${p.detail}`);
     if (!sol.passed) rep.err('solution_fails', l.file, at('solution').lineOf(), `step ${spec.id}: the solution does not pass its own rubric (${sol.percent}%): ${sol.results.filter((r) => !r.ok).map((r) => `${r.label}: ${r.message}`).join('; ')}`);
     if (runRubric(eng.analyze(typeof spec.abc === 'string' ? spec.abc : ''), spec.rubric, opts).passed) rep.err('start_passes', l.file, at('abc').lineOf(), `step ${spec.id}: the starting text already passes the rubric, so there is nothing to write`);
+  }
+  if (type === 'rhythm') {
+    const abcjs = loadAbcjs();
+    let grid = null;
+    try { grid = buildGrid(spec, { abcjs }); } catch (e) { rep.err('rhythm_grid', l.file, b._line, `step ${spec.id}: ${e.message}`); }
+    if (grid) for (const p of grid.problems) rep.err('rhythm_grid', l.file, b._line, `step ${spec.id}: the rhythm grid is unusable: ${p}`);
+    const answer = Array.isArray(spec.fallbackOptions) ? spec.fallbackOptions.find((o) => isObj(o) && o.id === spec.fallbackAnswer) : null;
+    const info = meterInfo(spec.meter);
+    if (grid && grid.onsets.length && answer && typeof answer.abc === 'string' && info) {
+      const got = onsetsFromAbc(answer.abc, info.wholePerBeat, abcjs).onsets;
+      const span = (Math.floor((got[got.length - 1] || 0) / info.beatsPerBar + 1e-9) + 1) * info.beatsPerBar;
+      const want = grid.onsets.filter((x) => x < span - 1e-9);
+      if (got.length !== want.length || got.some((x, i) => Math.abs(x - want[i]) > 1e-6)) {
+        rep.warn('rhythm_fallback_mismatch', l.file, b._line, `step ${spec.id}: the fallback answer "${spec.fallbackAnswer}" does not have the same onsets as the tapped rhythm (it has beats ${got.join(', ')}; the step expects ${want.join(', ')})`);
+      }
+    }
   }
   if (type === 'build' && isObj(spec.target) && expectedBuild(spec.target)) {
     const o = { acceptEnharmonic: spec.acceptEnharmonic, octaveAgnostic: spec.octaveAgnostic, rootPosition: spec.rootPosition };

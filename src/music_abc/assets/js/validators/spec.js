@@ -163,7 +163,7 @@ export const TYPE_TABLE = Object.freeze({
     },
     required: ['meter', 'tempo', 'bars', 'countIn', 'fallbackOptions', 'fallbackAnswer'],
     oneOf: [['abc', 'pattern']],
-    rules: ['fallbackAnswerKnown'],
+    rules: ['fallbackAnswerKnown', 'rhythmAbcMeter'],
   },
   ear: {
     summary: 'ear training rounds against generated truth',
@@ -469,6 +469,13 @@ const RULES = {
   },
   fallbackAnswerKnown(s, env) {
     if (typeof s.fallbackAnswer === 'string' && Array.isArray(s.fallbackOptions) && !ids(s.fallbackOptions).includes(s.fallbackAnswer)) env.r.err('fallbackAnswer', 'unknown_ref', `${show(s.fallbackAnswer)} is not a fallbackOptions id`);
+  },
+  rhythmAbcMeter(s, env) {
+    if (typeof s.abc !== 'string' || typeof s.meter !== 'string') return;
+    const m = /^M:\s*([^\s%]+)/m.exec(s.abc);
+    if (!m) return;
+    const written = m[1] === 'C' ? '4/4' : m[1] === 'C|' ? '2/2' : m[1];
+    if (written !== s.meter) env.r.err('abc', 'meter_mismatch', `has M:${m[1]} but the step's meter is ${show(s.meter)}; the tap grid would not match the notation`);
   },
   earPool(s, env) {
     if (s.kind === 'interval' && Array.isArray(s.pool)) for (const p of s.pool) if (typeof p === 'string' && !Object.hasOwn(INTERVALS, p)) env.r.err('pool', 'unknown_ref', `${show(p)} is not an interval id (${Object.keys(INTERVALS).join(', ')})`);
