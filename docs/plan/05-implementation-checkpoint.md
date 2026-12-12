@@ -41,19 +41,19 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 27 FirstVerticalSliceModule1 | merged | #41 |
 | 46 ClaudeAssistant | merged | #42 |
 | docs: session 5 checkpoint | merged | #43 |
-| 29 RhythmExercise | merged (manual check open) | #44 |
-| 30 StaffExercise | merged (manual check open) | #45 |
-| 28 BuildAndEarExercises | merged (manual check open) | #46 |
+| 29 RhythmExercise | merged | #44 |
+| 30 StaffExercise | merged | #45 |
+| 28 BuildAndEarExercises | merged | #46 |
 | 33 to 39, 41 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
-- **Session 6:** the owner asked for tasks 28 to 30 to be merged once reviewed and green. Their manual checks are recorded in each PR as open (see section 2).
+- **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
 
 ## 2. Resume here
 
-1. **State of `main`** (`5b92c0e`, after PR #46): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
+1. **State of `main`** (after PR #47 and this record of the owner checks; code unchanged since `5b92c0e`, PR #46): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 954, content lint 14 files, and the build gives 10 modules and 3 lessons. There are no extra worktrees or open PRs, and the main checkout is clean on `main`.
 2. **Next:**
    - **Unblocked now:** task 33 (Module 2, pitch and the staff), which needs 28 and 30.
    - **Then:**
@@ -63,14 +63,11 @@ Manual checks:
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
-   - **Task 28:** play each ear kind with the sound bank; answer an ear step with the keyboard only.
-   - **Task 29:** tap along in the real window, with and without the click guide; run the calibration in Settings and see the stored offset change.
-   - **Task 30:** place E4, G4 and B4 with the mouse; place notes with the keyboard only; finish the same step with the choice buttons alone.
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
    - **"Send to Claude"** from a lesson step, once Module 9 content exists.
-   - The merged branches' worktrees are gone, so run these checks from the main checkout on `main`, with the launch command in item 6. The dev courses `content-ear`, `content-rhythm` and `content-staff` hold steps for every new widget.
+   - Before asking the owner for any of these, prepare them as described in section 4, "Owner checks".
 4. **Decided by the owner:**
    - **Session 4:** checkpoint steps keep hints, Show solution and Skip.
    - **Session 5:**
@@ -523,3 +520,8 @@ Manual checks:
   - Task 29: a tap just after the run wiped the guided take; Space after Start stopped the run; pickups were mis-gridded; every tap was announced.
   - Task 30: name mode leaked the answer through "Show ABC text"; unsolvable `targetAbc` steps passed lint; `defaultChoices` dropped a high target's fallback button.
   - Task 28: progression pools accepted numerals outside the key, so the clip could contradict its label.
+- **Owner checks (session 6, required from now on).** Never list a manual check as "open" without a ready way to do it. The owner ran `uv run music-abc`, found nothing to check (the new widgets were only in test courses), and was rightly annoyed. Before asking:
+  - **Content:** open the app on content that shows the feature. For widgets that are not in real lessons yet, build a check course: copy the dev-course lessons, give each one its own module numbered 4 or higher (with no Modules 1 to 3, every such module is unlocked), and put a bold "CHECK (task N)" line with numbered actions at the top of each lesson's first key point. Lint it.
+  - **Separate data:** set `APPDATA` and `LOCALAPPDATA` to a scratch folder so the owner's real progress and settings are untouched. Run `.venv\Scripts\python.exe -m music_abc` directly, because `uv` also uses `LOCALAPPDATA`. Set `MUSICABC_SOUNDBANK`.
+  - **Restore:** run `npm run content:build` when the window closes.
+  - **Launch it for the owner** and give a short list per module: what to click, and what should happen.
