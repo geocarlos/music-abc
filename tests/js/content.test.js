@@ -347,6 +347,14 @@ test('content may not carry www. or protocol-relative addresses, and no namespac
   assert.deepEqual(scanAssetUrls(path.join(dir, 'assets'), dir).map((x) => x.file), ['assets/js/content/a.js']);
 });
 
+test('the bundled font licence is skipped, but anything else under fonts/ is still scanned', () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, 'assets', 'fonts'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'assets', 'fonts', 'OFL.txt'), 'see https://github.com/tokotype/PlusJakartaSans\n');
+  fs.writeFileSync(path.join(dir, 'assets', 'fonts', 'extra.css'), '@import url("https://fonts.googleapis.com/css");\n');
+  assert.deepEqual(scanAssetUrls(path.join(dir, 'assets'), dir).map((x) => x.file), ['assets/fonts/extra.css']);
+});
+
 test('fill: blanks with accept values are still checked when another blank is regex-only', () => {
   const step = (a) => `type: fill\nid: m2-l4-s1\nprompt: "Fill."\nabc: |\n${indent(`${HEAD}C @{b1} @{b2} F |]`)}\nblanks:\n  b1: {accept: ${a}}\n  b2: {regex: "^[A-G]$"}`;
   const bad = run(withStep(step('["D", "D3"]'))(fixture()));

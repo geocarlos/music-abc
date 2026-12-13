@@ -29,7 +29,7 @@ const auto = block(':root[data-theme="auto"]');
 const PAIRS = [
   ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text', 'surface-2', 4.5],
   ['text-muted', 'bg', 4.5], ['text-muted', 'surface', 4.5], ['text-muted', 'surface-2', 4.5],
-  ['accent', 'bg', 4.5], ['accent', 'surface', 4.5], ['accent', 'surface-2', 4.5], ['on-accent', 'accent', 4.5],
+  ['accent', 'bg', 4.5], ['accent', 'surface', 4.5], ['accent', 'surface-2', 4.5], ['on-accent', 'accent-fill', 4.5], ['accent-fill', 'bg', 3],
   ['danger', 'bg', 4.5], ['danger', 'surface', 4.5], ['success', 'bg', 4.5], ['warning', 'bg', 4.5],
   ['ink', 'paper', 4.5],
   ['border-ui', 'bg', 3], ['border-ui', 'surface', 3], ['focus', 'bg', 3], ['focus', 'surface', 3],

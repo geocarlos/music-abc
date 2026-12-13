@@ -62,6 +62,7 @@ const URL_RE = /\b(?:https?|ftp|wss?):\/\/[^\s"'<>)\]}`,;]*/gi;
 const LOOSE_RE = /\bwww\.[a-z0-9-]+\.[a-z]{2,}[^\s"'<>)\]}`,;]*|(?<![:\w/.])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s"'<>)\]}`,;]*)?/gi;
 const SCAN_EXT = /\.(?:js|mjs|css|html|json|svg|md|txt|abc|yml|yaml)$/i;
 const SCAN_SKIP = new Set(['vendor', 'soundbank', 'content']); // directly under assets/: third-party code, generated sound bank, generated content
+const SCAN_SKIP_FILES = new Set(['fonts/OFL.txt']); // the bundled font's licence names the upstream addresses; the rest of fonts/ is still scanned
 
 /**
  * Find external addresses (http, https, ftp, ws, wss) in text files.
@@ -93,7 +94,7 @@ export function scanAssetUrls(assetsDir, rootDir) {
   const files = [];
   const walk = (dir, top) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (e.isDirectory()) { if (!(top && SCAN_SKIP.has(e.name))) walk(path.join(dir, e.name), false); } else if (e.isFile() && SCAN_EXT.test(e.name)) {
+      if (e.isDirectory()) { if (!(top && SCAN_SKIP.has(e.name))) walk(path.join(dir, e.name), false); } else if (e.isFile() && SCAN_EXT.test(e.name) && !SCAN_SKIP_FILES.has(path.relative(assetsDir, path.join(dir, e.name)).split(path.sep).join('/'))) {
         files.push([path.relative(rootDir, path.join(dir, e.name)).split(path.sep).join('/'), fs.readFileSync(path.join(dir, e.name), 'utf8').replace(/\r\n?/g, '\n')]);
       }
     }

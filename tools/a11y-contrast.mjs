@@ -11,17 +11,22 @@ const TOKENS_CSS = fileURLToPath(new URL('../src/music_abc/assets/tokens.css', i
 /** Text on a background: 4.5:1. UI and graphics: 3:1. */
 export const TEXT = 4.5;
 export const UI = 3;
+/** Two colours that must be told apart by lightness as well as hue. */
+export const DISTINCT = 1.5;
 
 /** [foreground token, background token, minimum ratio, what it is]. */
 export const PAIRS = [
   ['text', 'bg', TEXT, 'body text'], ['text', 'surface', TEXT, 'text on panels'], ['text', 'surface-2', TEXT, 'text on raised panels'],
   ['text-muted', 'bg', TEXT, 'muted text'], ['text-muted', 'surface', TEXT, 'muted text on panels'], ['text-muted', 'surface-2', TEXT, 'muted text on raised panels'],
   ['accent', 'bg', TEXT, 'links'], ['accent', 'surface', TEXT, 'links on panels'], ['accent', 'surface-2', TEXT, 'links on raised panels'],
-  ['on-accent', 'accent', TEXT, 'skip link, selected buttons'],
+  ['on-accent', 'accent-fill', TEXT, 'primary buttons, skip link, selected buttons (near-black on brand orange)'],
+  ['accent-fill', 'bg', UI, 'brand orange button fill against the page'],
   ['danger', 'bg', TEXT, 'error text'], ['danger', 'surface', TEXT, 'error text on panels'], ['danger', 'surface-2', TEXT, 'error text on raised panels'],
   ['success', 'bg', TEXT, 'success text'], ['success', 'surface', TEXT, 'success text on panels'], ['success', 'surface-2', TEXT, 'success text on raised panels'],
   ['warning', 'bg', TEXT, 'warning text'], ['warning', 'surface', TEXT, 'warning text on panels'], ['warning', 'surface-2', TEXT, 'warning text on raised panels'],
   ['ink', 'paper', TEXT, 'notation ink'],
+  // Distinctness (not WCAG): danger must not read as the accent, as body text or as notation ink.
+  ['danger', 'accent', DISTINCT, 'danger apart from the accent'], ['danger', 'text', DISTINCT, 'danger apart from body text'], ['danger', 'ink', DISTINCT, 'danger apart from notation ink'],
   ['border-ui', 'bg', UI, 'control borders'], ['border-ui', 'surface', UI, 'control borders on panels'], ['border-ui', 'surface-2', UI, 'control borders on raised panels'],
   ['focus', 'bg', UI, 'focus ring'], ['focus', 'surface', UI, 'focus ring on panels'], ['focus', 'surface-2', UI, 'focus ring on raised panels'], ['focus', 'paper', UI, 'focus ring on the score'],
   // Notation colours: the playback cursor (bar, dot, highlight) and the marks drawn over the score.
@@ -34,6 +39,7 @@ export const FIXED_PAIRS = [
   ['#111111', '#ffffff', TEXT, 'white key label'], ['#ffffff', '#1b1f24', TEXT, 'black key label'],
   ['#444b57', '#ffffff', UI, 'key border on a white key'], ['#111111', '#ffffff', UI, 'focus ring on a white key'],
   ['#ffffff', '#1b1f24', UI, 'focus ring on a black key'],
+  ['#111111', '#ffe9e0', UI, 'focus ring on a hovered white key'], ['#111111', '#ffe9e0', TEXT, 'white key label when hovered'],
 ];
 
 /**
