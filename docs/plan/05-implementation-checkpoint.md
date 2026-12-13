@@ -61,8 +61,10 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 41 ContentModule9WritingWithAi | merged | #67 |
 | docs: task 41 done | merged | #70 |
 | 42 CapstoneModule10 | merged | #69 |
-| docs: task 42 markers and owner check | merged | #71 |
-| 43 to 45 | not started | |
+| docs: task 42 markers and owner check | merged | #71, #72 |
+| 43 AccessibilityAndThemePolish | merged | #73 |
+| docs: task 43 markers, owner check, session 8 notes | merged | #74 |
+| 44 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -76,14 +78,30 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`da22e3f`, after PRs #69 and #70): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1174, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8).
+1. **State of `main`** (`19b17eb`, after PR #73, task 43): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1211, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3).
 2. **Next:**
-   - **Now:** task 43 (accessibility and theme polish) is unblocked, then 44 and 45.
+   - **Now:** the task 43 owner check (item 3). Task 44 (packaging, sound bank, installer) is unblocked, then 45.
+   - Task 43 follow-ups (in PR #73): zoom writes not debounced and announced at the limit; the static scan counts `title` as a name and does not scan result-state DOM; the shortcuts-panel `max-width` reset is not asserted; piano colours are fixed hex values; `listen` audioAlt collapsed when sound works; untranslated abcjs mode names in the aria summary; screen-reader-only instrument hint; rhythm announces every tap.
    - Task 42 follow-ups (in PR #69): no leave guard on lesson steps (the unsaved flag drives only the window-close prompt); a skipped or helped build step is not auto-saved; Tune B voices must be `V:1` and `V:2`; empty chord symbols, one-note slurs and a lone `|:` pass the older checks.
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 42 owner check (done, session 8):** build and export a capstone book. Close any open preview window, then run `uv run music-abc --preview` (Module 10 is unlocked there; checked with `evaluateProgress(..., {unlockAll: true})`).
+3. **Task 43 owner check (makes 43 ✅):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
+   1. Press Tab from the top: Skip link, top bar, page, with a visible focus ring. Press `?`: the Keyboard shortcuts list opens, focus on Close; press `?` or Escape: it closes and focus returns. Press `Ctrl +`, `Ctrl -`, `Ctrl 0`: the size changes in 10% steps and resets. Close and reopen: the size is kept.
+   2. Lesson 1.1, step 1 (listen): Tab to the checkboxes, Space on "A steady pulse" and "A melody that moves up and down", Ctrl+Enter, Alt+N. Step 2 (qc): arrow Down to a choice, Ctrl+Enter.
+   3. Lesson 1.2, step 1 (match): Enter on a line, Tab to its target, Enter; a wrong pairing shows a cross plus words; Ctrl+Enter when all are placed. Step 2 (fill): type `4` in the meter blank, Tab, type `C`, Ctrl+Enter. Step 3 (fix): in the editor, end of the `L:` line, Enter, type `K:C`, Ctrl+Enter. Press `?` in the editor: it types `?` and opens nothing.
+   4. Lesson 1.3, step 1 (write): Ctrl+End in the editor, type four bars ending `|]`, Ctrl+Enter. Typing in a header line is refused with a message.
+   5. Lesson 6.5, step 1 (order): Tab to an item, Space to pick up, Up/Down, Space to drop; Escape cancels. The greyed Move buttons at the list ends are skipped by Tab.
+   6. Lesson 9.2, step 1 (prompt): type a prompt, Ctrl+Enter; checklist rows say present or missing in words. Show solution (Enter twice) finishes it.
+   7. Lesson 8.1, step 1 (book): Tab to Edit file text, Enter, Ctrl+End, Enter twice, type a second tune (`X:2`, `T:`, `M:`, `L:`, `K:G`, `G A B c | d4 |]`), Ctrl+Enter.
+   8. Lesson 2.4, step 1 (ear): Show the notes, choose the interval, Tab to Answer, Enter, Enter on Next round; after four rounds Ctrl+Enter. Step 2 (build): Tab to the piano, arrows and Enter/Space to pick notes, Ctrl+Enter.
+   9. Lesson 3.1, step 1 (rhythm): Tab to the Tap pad, Space once per beat, eight times, Ctrl+Enter; or open "Cannot tap? Choose the pattern instead", Down to a pattern, Ctrl+Enter.
+   10. Lesson 2.1, step 2 (staff): finish step 1 first; Tab to "Staff input, treble clef", arrows Up/Down move the cursor, Enter places a note; place E, G, B; Ctrl+Enter.
+   11. Ctrl+/ in a lesson: the cheat sheet opens. Pick the Module 4, 5, 8 and 9 sheets: no horizontal scroll bar, nothing clipped, tables readable. Repeat at 150% zoom. Ctrl+/ or Escape closes it.
+   12. Settings: Reduced motion On, play a long tune: the cursor does not scroll smoothly, the tap pad does not flash. Theme Dark, then Light: text and focus stay clearly visible (also on the piano keys).
+   13. NVDA on: landmarks with `D`; options and the score summary are read; results are spoken once; match and order announce pick-up and drop; the staff announces the cursor; the `?` and Ctrl+/ dialogs read their titles.
+   Report pass or fail per item.
+   **Task 42 owner check (done, session 8):** build and export a capstone book. Close any open preview window, then run `uv run music-abc --preview` (Module 10 is unlocked there; checked with `evaluateProgress(..., {unlockAll: true})`).
    1. Open Module 10, lesson **Plan your mini tune book**. Step 1: choose the plan whose tunes differ in at least two of key, meter, tempo and mood; Check.
    2. Step 2: type a prompt for Tune C, or press Show solution; Check (or continue after the solution).
    3. Step 3 (plan): either edit the book in **Edit file text** as the prompt says, or press **Show solution**, copy the shown text, press **Try again**, **Edit file text**, select all, paste. Press **Back to the tune list**, then **Check**. A pass says the book was saved as My Capstone in Tune Books.
@@ -653,3 +671,12 @@ Manual checks:
 - **Session 7: mark tasks as soon as they qualify** (owner instruction): update `03-task-plan.md` markers right after each merge, ✅ or ☑️, without waiting to be asked. A fresh read-only error read of a module stands in for the owner's run-through; listening checks still need a real listen.
 - **Session 7: the attribution hook checks `--body-file` before the command runs**, so write the PR body with the Write tool first, in a separate call. The commit hook can read a `-F` file only through a `C:/...` path.
 - **Session 7: merging docs PRs.** The classifier blocked `gh pr merge` for docs PRs that the owner's "merge once reviewed" did not cover; the owner approved them one by one.
+
+- **Session 8: merges.** The owner named each PR ("merge 69 and 70", "merge 71", "merge 72") and later said "merge the PR once reviewed and CI is green" for task 43. Docs PRs were merged from the sibling worktree `../music-abc-docs` with `gh pr merge <n> --merge`; the remote branch was deleted with `git push origin --delete <branch>` and the worktree removed by hand, so the main checkout never switched branches under an agent.
+- **Session 8: a shell cwd can lock the content build.** The orchestrator's Bash shell was left with its cwd inside `src/music_abc/assets/content/cheatsheets`, and the reviewer's `npm run content:build` failed with `EPERM ... rename assets\content`. Keep shells at the repo root (`cd /c/Users/.../music-abc` at the start of a command) and never `cd` into generated folders.
+- **Session 8: usage limit and account switch.** The task 43 implementer stopped on the 5-hour limit mid fix round. After the owner switched subscription, SendMessage resumed it with the whole fix list repeated, and it finished from its saved state.
+- **Session 8: owner requests mid-task.** The owner's cheat sheet overflow report was relayed to the running task 43 implementer with SendMessage (it is WCAG reflow, so in scope), and landed in the same commit.
+- **Session 8: what reviews caught.**
+  - Task 42: the all-six badge counted lessons finished with help; long build drafts were lost silently on leaving (now the unsaved flag, plus lesson text, since lesson steps have no leave guard); export file names (`.abc.abc`, Windows reserved names, the template placeholder); Reset leaving the unsaved flag stale.
+  - Task 43: `dialog.confirm { max-width: 32rem }` silently capped the cheat sheet (44rem) and shortcuts (40rem) panels, and `overflow-wrap: anywhere` in table cells then crushed column 1; the dark-theme focus ring on white piano keys was 2.2:1; blocking every key while a dialog is open broke the Ctrl+/ toggle. Lesson: when two classes set the same property, check the computed value, not the rule you wrote.
+- **Session 8: the `--preview` reachability check** used `evaluateProgress(manifest, emptySnapshot, {unlockAll: true})` from `validators/progress-rules.js` on the built `assets/content/manifest.json` (Module 10 lessons unlocked) before handing over the task 42 check.
