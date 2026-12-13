@@ -59,7 +59,8 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 39 ContentModule8TuneBooks | merged | #62 |
 | docs: task 39 markers | merged | #63, #64, #65, #66 |
 | 41 ContentModule9WritingWithAi | merged | #67 |
-| 42 CapstoneModule10 | PR open (reviewed, approved) | #69 |
+| docs: task 41 done | merged | #70 |
+| 42 CapstoneModule10 | merged | #69 |
 | 43 to 45 | not started | |
 
 Manual checks:
@@ -73,14 +74,24 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`9b8c406`, after PR #67, task 41): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1150, content lint 81 files, and the build gives 10 modules and 49 lessons (Modules 1 to 9 written). Tasks 1 to 41 and 46 are done (task 41 confirmed by the owner in session 8). Task 42 is PR #69 (branch `feat/capstone-module-10`, commit `d6bdaa0`): reviewed and approved, with 1174 `npm test`, lint 83 files, build 10 modules and 51 lessons.
+1. **State of `main`** (`da22e3f`, after PRs #69 and #70): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1174, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 41 and 46 are done (task 41 confirmed by the owner in session 8). Task 42 merged as PR #69 and is ☑️ (owner check pending, item 3).
 2. **Next:**
-   - **Now:** merge PR #69 (task 42) once CI is green and the owner approves, then its owner check (item 3). Task 43 follows, then 44 and 45.
+   - **Now:** the owner check of task 42 (item 3). Task 43 (accessibility and theme polish) is unblocked, then 44 and 45.
+   - Task 42 follow-ups (in PR #69): no leave guard on lesson steps (the unsaved flag drives only the window-close prompt); a skipped or helped build step is not auto-saved; Tune B voices must be `V:1` and `V:2`; empty chord symbols, one-note slurs and a lone `|:` pass the older checks.
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 42 owner check (makes 42 ✅):** build and export a capstone book in `uv run music-abc --preview`, Module 10 (steps in PR #69 and below, to be written when it merges). The Module 9 steps below are kept for reference; the owner confirmed them in session 8.
-   **Done (task 41):** complete Module 9 offline with the provided samples. Close any open preview window, run `uv run music-abc --preview`. If Send to Claude is enabled (a key in preview Settings, `ANTHROPIC_API_KEY`, or a CLI profile), do not press it; every step works either way.
+3. **Task 42 owner check (makes 42 ✅):** build and export a capstone book. Close any open preview window, then run `uv run music-abc --preview` (Module 10 is unlocked there; checked with `evaluateProgress(..., {unlockAll: true})`).
+   1. Open Module 10, lesson **Plan your mini tune book**. Step 1: choose the plan whose tunes differ in at least two of key, meter, tempo and mood; Check.
+   2. Step 2: type a prompt for Tune C, or press Show solution; Check (or continue after the solution).
+   3. Step 3 (plan): either edit the book in **Edit file text** as the prompt says, or press **Show solution**, copy the shown text, press **Try again**, **Edit file text**, select all, paste. Press **Back to the tune list**, then **Check**. A pass says the book was saved as My Capstone in Tune Books.
+   4. Open **Build, polish and ship**. Step 1 should say "Continuing from your saved book My Capstone in Tune Books".
+   5. Write tunes A, B and C (or use Show solution, copy, Try again, paste, as in 3). **Back to the tune list**, **Check**: every required item passes and the status says the book was saved.
+   6. **Preview** a tune from the list and play it.
+   7. Press **Export file...**, choose a folder, save. The status says "Exported as <name>". If you have another ABC tool (or wildcat), open the file there.
+   8. Step 2: tick all five self-review boxes, Check. Step 3: pick a reflection answer. The lesson completes.
+   9. Home, **What you can do**: open O3 to O6. Module 10 steps passed without help are listed as evidence, and their links open those steps; steps finished with Show solution or Skip are counted separately ("finished with the solution or a skip"). In **Tune Books**, My Capstone exists.
+   Module 9 (task 41, done): complete Module 9 offline with the provided samples. Close any open preview window, run `uv run music-abc --preview`. If Send to Claude is enabled (a key in preview Settings, `ANTHROPIC_API_KEY`, or a CLI profile), do not press it; every step works either way.
    1. Lesson 9.1: in steps 1 to 3 delete the extra `e` in bar 3, the two `!...!` decorations, and one of the two `K:D` lines, pressing Check each time. Step 4: choose the first and third options. Step 5: play the clip and choose "Hanging".
    2. Lesson 9.2: type a prompt (or Show solution), press Check; do the match and order steps.
    3. Lesson 9.3: step 1 delete the fence lines and the two chatter lines; step 2 delete the `d` in bar 2 and add `G` at the end of bar 3; do the match step; step 4 (Lantern Walk preloaded) write a repair prompt (or Show solution), Check.
