@@ -222,6 +222,8 @@ export function checkpointState(id, record) {
  * Derive the state of the whole course.
  * @param {object} manifest compiled manifest (see the file comment)
  * @param {object} [snapshot] progress snapshot (`lessons`, `checkpoints`); may lack keys or be null
+ * @param {{unlockAll?: boolean}} [opts] `unlockAll` (preview mode) marks every module, lesson and checkpoint unlocked with no
+ *   `lockedBy`; completion, `cleared`, counts, the review queue and `next` are still derived by the normal rules
  * @returns {{
  *   modules: Array<{id:string, n:number, status:string, cleared:boolean, unlocked:boolean, lockedBy:(string|null),
  *     requiredDone:number, requiredTotal:number,
@@ -232,7 +234,7 @@ export function checkpointState(id, record) {
  *   lesson, or a module id when the whole module is locked). `next` is the first unlocked, unfinished blocking lesson (or the
  *   module checkpoint when its lessons are done); null when nothing is left. `unknown` lists progress ids the manifest does not know.
  */
-export function evaluateProgress(manifest, snapshot) {
+export function evaluateProgress(manifest, snapshot, opts) {
   const { modules: mods, problems } = normalizeManifest(manifest);
   const lessonsRec = isObj(snapshot) && isObj(snapshot.lessons) ? snapshot.lessons : {};
   const cpRec = isObj(snapshot) && isObj(snapshot.checkpoints) ? snapshot.checkpoints : {};
@@ -278,6 +280,14 @@ export function evaluateProgress(manifest, snapshot) {
       else if (!m.lessonsDone) c.lockedBy = blocker;
       else c.unlocked = true;
       if (m.unlocked && next === null && c.unlocked && !c.passed) next = c.id;
+    }
+  }
+  if (isObj(opts) && opts.unlockAll === true) {
+    // Preview: lift every lock only after `next` was derived by the normal rules.
+    for (const m of out) {
+      m.unlocked = true; m.lockedBy = null;
+      for (const l of m.lessons) { l.unlocked = true; l.lockedBy = null; }
+      if (m.checkpoint) { m.checkpoint.unlocked = true; m.checkpoint.lockedBy = null; }
     }
   }
   // progress for ids the manifest does not list

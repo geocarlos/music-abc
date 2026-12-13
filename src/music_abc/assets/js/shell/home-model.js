@@ -28,6 +28,7 @@ function resumeStep(entry, record) {
  * Everything the home screen and the map show, derived once.
  * @param {object} manifest compiled manifest (may be null: no content)
  * @param {object} [progress] progress snapshot
+ * @param {{unlockAll?: boolean}} [opts] preview mode: pass `{unlockAll: true}` to `evaluateProgress`
  * @returns {{ev: object, modules: Array<object>, meta: Map<string, object>, percent: number,
  *   minutesLeft: number, minutesKnown: boolean, cleared: number, total: number, planned: number, progress: object}}
  *   each module: `{id, n, title, color, icon, status, planned, cleared, unlocked, lockReason, percent, doneUnits, totalUnits,
@@ -37,9 +38,9 @@ function resumeStep(entry, record) {
  *   rest of the course ignores it. `state` is `not_started | in_progress | completed | completed_with_help`; `lockReason` is
  *   `{kind: 'lesson'|'module', id, title, href}` or null.
  */
-export function buildCourse(manifest, progress) {
+export function buildCourse(manifest, progress, opts) {
   const snapshot = isObj(progress) ? progress : {};
-  const ev = evaluateProgress(manifest, snapshot);
+  const ev = evaluateProgress(manifest, snapshot, opts);
   const meta = new Map();
   const rawModules = new Map();
   for (const m of arr(manifest && manifest.modules)) {

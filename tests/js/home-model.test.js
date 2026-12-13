@@ -242,3 +242,14 @@ test('a module with no lessons yet is planned: not finished, not locked, no time
   assert.equal(continueTarget(done), null);
   assert.equal(done.ev.next, null);
 });
+
+test('buildCourse with unlockAll leaves nothing locked; without it Module 2 is locked as before', () => {
+  const locked = buildCourse(manifest, {});
+  assert.equal(locked.modules[0].lessons[1].locked, true);
+  const open = buildCourse(manifest, {}, { unlockAll: true });
+  for (const m of open.modules) {
+    assert.equal(m.unlocked, true);
+    for (const it of [...m.lessons, ...(m.checkpoint ? [m.checkpoint] : [])]) assert.equal(it.locked, false, it.id);
+  }
+  assert.equal(lockReason(open, 'm1-l2'), null);
+});

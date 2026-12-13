@@ -36,6 +36,10 @@ class ParseArgsTests(unittest.TestCase):
         a = parse_args([])
         self.assertFalse(a.debug)
         self.assertFalse(a.reset_progress)
+        self.assertFalse(a.preview)
+
+    def test_preview_flag(self):
+        self.assertTrue(parse_args(["--preview"]).preview)
 
     def test_flags(self):
         a = parse_args(["--debug", "--reset-progress"])
@@ -123,6 +127,12 @@ class SingleInstanceTests(unittest.TestCase):
 
     def test_mutex_name_is_a_session_local_named_mutex(self):
         self.assertTrue(appcore.MUTEX_NAME.startswith("Local\\"))
+
+    def test_preview_has_its_own_mutex(self):
+        self.assertEqual(appcore.mutex_name(False), appcore.MUTEX_NAME)
+        self.assertEqual(appcore.mutex_name(True), appcore.PREVIEW_MUTEX_NAME)
+        self.assertNotEqual(appcore.MUTEX_NAME, appcore.PREVIEW_MUTEX_NAME)
+        self.assertTrue(appcore.PREVIEW_MUTEX_NAME.startswith("Local\\"))
 
 
 class NavigationGuardTests(unittest.TestCase):

@@ -17,7 +17,23 @@ APP_NAME = "Music ABC"
 APP_DIR_NAME = "MusicABC"
 WORKSPACE_DIR_NAME = "Music ABC"
 
+PREVIEW_SUFFIX = "-preview"
+PREVIEW_WORKSPACE_DIR_NAME = "MusicABC Preview"
+
 ABC_EXTENSIONS = {".abc"}
+
+_preview = False
+
+
+def set_preview(on: bool) -> None:
+    """Switch to the preview profile (``music-abc --preview``). Called once at startup, before any path is
+    resolved: config, local data and the default workspace then all live in separate ``preview`` folders."""
+    global _preview
+    _preview = bool(on)
+
+
+def is_preview() -> bool:
+    return _preview
 
 
 def is_frozen() -> bool:
@@ -49,14 +65,18 @@ def _env_dir(var: str, fallback: Path) -> Path:
     return Path(value) if value else fallback
 
 
+def _app_dir_name() -> str:
+    return APP_DIR_NAME + PREVIEW_SUFFIX if _preview else APP_DIR_NAME
+
+
 def config_dir() -> Path:
-    d = _env_dir("APPDATA", Path.home() / "AppData" / "Roaming") / APP_DIR_NAME
+    d = _env_dir("APPDATA", Path.home() / "AppData" / "Roaming") / _app_dir_name()
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def local_dir() -> Path:
-    d = _env_dir("LOCALAPPDATA", Path.home() / "AppData" / "Local") / APP_DIR_NAME
+    d = _env_dir("LOCALAPPDATA", Path.home() / "AppData" / "Local") / _app_dir_name()
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -100,8 +120,8 @@ def documents_dir(lookup: Callable[[], Path | None] = _windows_documents_folder)
 
 
 def workspace_default(lookup: Callable[[], Path | None] = _windows_documents_folder) -> Path:
-    """Default workspace: ``<Documents>\\Music ABC``. Not created here."""
-    return documents_dir(lookup) / WORKSPACE_DIR_NAME
+    """Default workspace: ``<Documents>\\Music ABC`` (``MusicABC Preview`` in preview). Not created here."""
+    return documents_dir(lookup) / (PREVIEW_WORKSPACE_DIR_NAME if _preview else WORKSPACE_DIR_NAME)
 
 
 def is_abc(path: Path) -> bool:

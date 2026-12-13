@@ -36,7 +36,7 @@ test('every method returns an ok-shaped result', async () => {
 test('get_state has the documented shape', async () => {
   const s = await createMockApi('?mock=1&theme=dark').get_state();
   assert.equal(s.ok, true);
-  for (const k of ['version', 'settings', 'settings_read_only', 'progress', 'workspace', 'offline_sound', 'content_hash']) {
+  for (const k of ['version', 'settings', 'settings_read_only', 'progress', 'workspace', 'offline_sound', 'content_hash', 'preview']) {
     assert.ok(k in s, k);
   }
   assert.equal(s.settings.theme, 'dark');

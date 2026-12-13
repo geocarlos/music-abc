@@ -24,6 +24,8 @@
     "loading": "Loading...",
     "ready": "Ready.",
     "mockBanner": "Development mock: nothing is saved.",
+    "previewBanner": "Preview mode: every module is unlocked; progress and settings are kept separately from your normal app.",
+    "previewTip": "Preview mode keeps its own progress, settings, tune books and WebView data. It has no saved Claude key, so add one again here if you use the AI tools.",
     "bridgeMissing": "Music ABC could not reach its backend. Open this page inside the app, or add ?mock=1 to the address for development.",
     "startFailed": "The app could not start.",
     "comingSoon": "This part is not built yet.",

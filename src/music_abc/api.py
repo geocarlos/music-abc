@@ -88,8 +88,10 @@ class Api:
                  assets_dir: "str | Path | None" = None,
                  soundbank_dir: "str | Path | None" = None,
                  workspace_factory: Callable[[Path], Workspace] = Workspace,
-                 ai: "AiService | None" = None) -> None:
+                 ai: "AiService | None" = None,
+                 preview: bool = False) -> None:
         self._settings = settings
+        self._preview = bool(preview)
         self._progress = progress
         self._workspace = workspace
         self._dialogs = dialogs
@@ -129,7 +131,8 @@ class Api:
         return {"ok": True, "version": __version__, "settings": self._settings.ui_dict(),
                 "settings_read_only": bool(self._settings.read_only),
                 "progress": self._progress.snapshot(), "workspace": self._workspace_info(),
-                "offline_sound": self._offline_sound(), "content_hash": self._manifest_hash()}
+                "offline_sound": self._offline_sound(), "content_hash": self._manifest_hash(),
+                "preview": self._preview}
 
     # ----- progress ------------------------------------------------------------------------------
 

@@ -203,7 +203,7 @@ export async function boot() {
   const store = createStore({
     route: null, settings: state.settings, settingsReadOnly: !!state.settings_read_only,
     progress: state.progress, workspace: state.workspace, version: state.version,
-    offlineSound: !!state.offline_sound, contentHash: state.content_hash,
+    offlineSound: !!state.offline_sound, contentHash: state.content_hash, preview: !!state.preview,
   });
   applySettings(state.settings, true);
   if (state.version === 'mock') Status.pin('mock', t('shell.mockBanner'));
@@ -264,6 +264,14 @@ export async function boot() {
   noticeBar.hidden = true;
   $('#topbar').after(noticeBar);
   mountProgressNotice(noticeBar, { store, client: progress });
+  if (state.preview) {
+    const banner = document.createElement('div');
+    banner.className = 'preview-banner';
+    banner.setAttribute('role', 'note');
+    banner.title = t('shell.previewTip');
+    banner.textContent = t('shell.previewBanner');
+    noticeBar.after(banner);
+  }
 
   // The cheat sheet panel (Ctrl+/ and the top-bar button) is loaded on first use. Links to `#/cheatsheet/<name>` inside
   // lessons open the panel instead of leaving the lesson; typing the address by hand shows the page.
