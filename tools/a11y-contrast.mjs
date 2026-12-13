@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Contrast ratios of the design-token colour pairs, for both themes, plus the cursor and highlight colours drawn on the
+// notation paper. Text pairs need 4.5:1 (WCAG 1.4.3), UI components, focus rings, cursors and highlights need 3:1
+// (WCAG 1.4.11). `tests/js/contrast.test.js` fails when a pair is below its minimum.
+//   node tools/a11y-contrast.mjs        prints the table and exits 1 when a pair fails
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const TOKENS_CSS = fileURLToPath(new URL('../src/music_abc/assets/tokens.css', import.meta.url));
+
+/** Text on a background: 4.5:1. UI and graphics: 3:1. */
+export const TEXT = 4.5;
+export const UI = 3;
+
+/** [foreground token, background token, minimum ratio, what it is]. */
+export const PAIRS = [
+  ['text', 'bg', TEXT, 'body text'], ['text', 'surface', TEXT, 'text on panels'], ['text', 'surface-2', TEXT, 'text on raised panels'],
+  ['text-muted', 'bg', TEXT, 'muted text'], ['text-muted', 'surface', TEXT, 'muted text on panels'], ['text-muted', 'surface-2', TEXT, 'muted text on raised panels'],
+  ['accent', 'bg', TEXT, 'links'], ['accent', 'surface', TEXT, 'links on panels'], ['accent', 'surface-2', TEXT, 'links on raised panels'],
+  ['on-accent', 'accent', TEXT, 'skip link, selected buttons'],
+  ['danger', 'bg', TEXT, 'error text'], ['danger', 'surface', TEXT, 'error text on panels'], ['danger', 'surface-2', TEXT, 'error text on raised panels'],
+  ['success', 'bg', TEXT, 'success text'], ['success', 'surface', TEXT, 'success text on panels'], ['success', 'surface-2', TEXT, 'success text on raised panels'],
+  ['warning', 'bg', TEXT, 'warning text'], ['warning', 'surface', TEXT, 'warning text on panels'], ['warning', 'surface-2', TEXT, 'warning text on raised panels'],
+  ['ink', 'paper', TEXT, 'notation ink'],
+  ['border-ui', 'bg', UI, 'control borders'], ['border-ui', 'surface', UI, 'control borders on panels'], ['border-ui', 'surface-2', UI, 'control borders on raised panels'],
+  ['focus', 'bg', UI, 'focus ring'], ['focus', 'surface', UI, 'focus ring on panels'], ['focus', 'surface-2', UI, 'focus ring on raised panels'], ['focus', 'paper', UI, 'focus ring on the score'],
+  // Notation colours: the playback cursor (bar, dot, highlight) and the marks drawn over the score.
+  ['accent', 'paper', UI, 'cursor on the score'], ['danger', 'paper', UI, 'error mark on the score'],
+  ['warning', 'paper', UI, 'warning mark on the score'], ['success', 'paper', UI, 'correct mark on the score'],
+];
+
+/** Fixed colours that do not change with the theme (the piano keys): [foreground, background, minimum, what]. */
+export const FIXED_PAIRS = [
+  ['#111111', '#ffffff', TEXT, 'white key label'], ['#ffffff', '#1b1f24', TEXT, 'black key label'],
+  ['#444b57', '#ffffff', UI, 'key border on a white key'], ['#111111', '#ffffff', UI, 'focus ring on a white key'],
+  ['#ffffff', '#1b1f24', UI, 'focus ring on a black key'],
+];
+
+/**
+ * Read the colour tokens of one `tokens.css` block.
+ * @param {string} css
+ * @param {string} selector e.g. `:root` or `:root[data-theme="dark"]`
+ * @returns {Record<string,string>}
+ */
+export function readBlock(css, selector) {
+  const start = css.indexOf(selector + ' {');
+  if (start < 0) throw new Error(`tokens.css has no block ${selector}`);
+  const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+}
+
+/** @param {string} hex `#rrggbb` @returns {number} relative luminance (WCAG 2.x) */
+export function luminance(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`not a #rrggbb colour: ${hex}`);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** @returns {number} contrast ratio, 1 to 21 */
+export function ratio(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Both themes' token maps.
+ * @param {string} [css] defaults to the real `tokens.css`
+ * @returns {{light: Record<string,string>, dark: Record<string,string>, auto: Record<string,string>}}
+ */
+export function readThemes(css = fs.readFileSync(TOKENS_CSS, 'utf8')) {
+  return { light: readBlock(css, ':root'), dark: readBlock(css, ':root[data-theme="dark"]'), auto: readBlock(css, ':root[data-theme="auto"]') };
+}
+
+/**
+ * Every pair in both themes.
+ * @param {{light: Record<string,string>, dark: Record<string,string>}} [themes]
+ * @returns {Array<{theme:string, fg:string, bg:string, min:number, what:string, ratio:number, ok:boolean}>}
+ */
+export function checkContrast(themes = readThemes()) {
+  const rows = [];
+  for (const theme of ['light', 'dark']) {
+    for (const [fg, bg, min, what] of PAIRS) {
+      const r = ratio(themes[theme][fg], themes[theme][bg]);
+      rows.push({ theme, fg, bg, min, what, ratio: r, ok: r >= min });
+    }
+    for (const [fg, bg, min, what] of FIXED_PAIRS) {
+      const r = ratio(fg, bg);
+      rows.push({ theme, fg, bg, min, what, ratio: r, ok: r >= min });
+    }
+  }
+  return rows;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const rows = checkContrast();
+  for (const r of rows) {
+    console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.theme.padEnd(5)} ${r.fg} on ${r.bg}: ${r.ratio.toFixed(2)} (needs ${r.min}) ${r.what}`);
+  }
+  const bad = rows.filter((r) => !r.ok);
+  console.log(bad.length ? `${bad.length} pair(s) below target` : `all ${rows.length} pairs pass`);
+  process.exit(bad.length ? 1 : 0);
+}

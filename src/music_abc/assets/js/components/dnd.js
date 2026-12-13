@@ -44,13 +44,19 @@ export function createSortable(root, opts) {
   const getOrder = () => lis().map(idOf);
   const textOf = (id) => String(byId.get(id).text);
 
+  /** A Move button at the end of the list is really disabled (out of the tab order); focus it held moves to its partner. */
+  function setEnd(btn, partner, atEnd) {
+    if (atEnd && document.activeElement === btn) (partner.disabled ? btn.closest('li') : partner).focus();
+    btn.disabled = atEnd;
+  }
+
   function sync() {
     const all = lis();
     all.forEach((li, i) => {
       const id = idOf(li);
       const [up, down] = li.querySelectorAll('button');
-      up.setAttribute('aria-disabled', String(i === 0));
-      down.setAttribute('aria-disabled', String(i === all.length - 1));
+      setEnd(up, down, i === 0);
+      setEnd(down, up, i === all.length - 1);
       li.querySelector('.dnd-pos').textContent = String(i + 1);
       const held = grabbed && grabbed.id === id;
       li.classList.toggle('grabbed', !!held);
@@ -88,8 +94,7 @@ export function createSortable(root, opts) {
     const mk = (label, delta) => {
       const b = h('button', { cls: 'btn dnd-btn', text: label, attrs: { type: 'button', 'aria-label': `${label}: ${textOf(id)}` } });
       b.addEventListener('click', () => {
-        if (b.getAttribute('aria-disabled') === 'true') return;
-        if (move(id, delta)) { changed(where(id)); b.focus(); }
+        if (move(id, delta)) { changed(where(id)); (b.disabled ? b.parentNode.querySelector('button:not(:disabled)') || b.closest('li') : b).focus(); }
       });
       return b;
     };

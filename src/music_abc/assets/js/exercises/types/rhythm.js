@@ -126,7 +126,6 @@ export const rhythmType = {
     const say = (text) => { status.textContent = text || ''; status.hidden = !text; };
     const syncStart = () => {
       bStart.textContent = state.active ? t('ex.rhythm.stop') : t('ex.rhythm.start');
-      bStart.setAttribute('aria-pressed', String(state.active));
     };
 
     const pad = make(padRoot, {

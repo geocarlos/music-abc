@@ -71,4 +71,38 @@ Do this with headphones or speakers on, after a clean reset.
 ## Accessibility spot check
 
 - [ ] Tab through step 1.1.1 with the keyboard only: options, Check, Hint and Next step are all reachable and show a focus ring.
-- [ ] Zoom to 200% (Settings or Ctrl and plus): nothing is cut off in the lesson or on home.
+- [ ] Zoom to 150%, the largest size (Settings or Ctrl and plus): nothing is cut off in the lesson or on home.
+
+## Keyboard-only pass (task 43)
+
+Start with `uv run music-abc --preview` (every module unlocked). Put the mouse aside. One lesson step per widget family. Each line: open the step, then use only the keys listed. `Tab` and `Shift+Tab` move between controls; the focus ring must always be visible and the order must follow the screen (top bar, lesson pane, practice area, Check, Hint, Show solution, Previous, Next).
+
+- [ ] Choice (listen, qc): 1.1 step 1. `Tab` to the first checkbox, `Space` on "A steady pulse" and "A melody that moves up and down", `Ctrl+Enter`. Feedback says it is right. `Alt+N` goes to step 2 (qc): `Tab` to the options, `Down` to move, `Ctrl+Enter`.
+- [ ] Choice (match): 1.2 step 1. For each line: `Enter` on the line, `Tab` to its target, `Enter`. A wrong pairing is marked with a cross and words. `Ctrl+Enter` when all six are placed.
+- [ ] Choice (order): 6.5 step 1. `Tab` to the first item, `Down` to the item you want, `Space` to pick it up, `Up`/`Down` to move, `Space` to drop; `Escape` puts it back. The Move buttons at the top and bottom of the list are skipped by `Tab` when they cannot move.
+- [ ] Editing (fill, fix): 1.2 step 2: `Tab` to the meter list, type `4`, `Tab`, type `C`, `Ctrl+Enter`. 1.2 step 3: in the editor go to the end of the `L:` line, `Enter`, type `K:C`, `Ctrl+Enter`. `Escape` then `Tab` leaves the editor.
+- [ ] Editing (write): 1.3 step 1. In the editor press `Ctrl+End`, type four bars of four beats ending with `|]`, `Ctrl+Enter`. Typing in a locked header line is refused with a spoken message.
+- [ ] Prompt: 9.2 step 1. Type a prompt, `Ctrl+Enter`; the checklist rows read "present" or "missing" in words.
+- [ ] Book: 8.1 step 1. `Tab` to "Edit file text", `Enter`, `Ctrl+End`, add a blank line and a second tune with `X:2`, `Ctrl+Enter`.
+- [ ] Ear and build: 2.4 step 1: `Tab` to "Show the notes", `Enter`; pick the interval with `Space` or `Down`; `Tab` to "Answer", `Enter`; focus lands on "Next round". Repeat for four rounds, `Ctrl+Enter`. 2.4 step 2: `Tab` to the piano, `Right` four times to E, `Enter`, `Right`, `Space`, `Ctrl+Enter`.
+- [ ] Rhythm: 3.1 step 1. `Tab` to the tap pad and press `Space` once per beat, eight times, `Ctrl+Enter`. Or open "Cannot tap? Choose the pattern instead", choose a pattern with `Down`, `Ctrl+Enter`.
+- [ ] Staff: 2.1 step 2. `Tab` to the staff ("Staff input, treble clef"), `Down` x4 to E, `Enter`, `Up` x2, `Enter`, `Up` x2, `Enter`, `Ctrl+Enter`. The buttons under the staff do the same.
+- [ ] Shortcuts: `?` opens the shortcuts list (not while typing in a text box or the editor). `Escape` closes it and focus returns to where it was. `Ctrl+/` opens the cheat sheet. While either is open, `Space`, `Alt+H` and `Alt+N` do nothing to the page behind.
+- [ ] Zoom: `Ctrl +` and `Ctrl -` change the size in steps of 10% between 80% and 150%, `Ctrl 0` resets it. Close and reopen the app: the size is kept. No control is smaller than 32 px.
+- [ ] Reduced motion: Settings, Reduced motion = On: the playing cursor does not scroll smoothly, the tap pad does not flash, wrong answers are marked with a cross and words, nothing shakes. Auto follows Windows (Settings, Accessibility, Visual effects, Animation effects).
+- [ ] Cheat sheet: from any lesson press `Ctrl+/`, pick the Module 4 and Module 5 sheets (and 8 and 9): no horizontal scroll bar, long ABC fragments wrap, tables stay readable. Repeat at 150% zoom.
+
+## NVDA pass (task 43)
+
+Run with NVDA on, one lesson per widget family, in both themes. Each should be understandable without seeing the screen.
+
+- [ ] Landmarks: `D` jumps between regions (navigation, lesson, practice area); "Skip to content" works; the page title changes with the route and NVDA announces it.
+- [ ] Choice (1.1 steps 1 and 2, 1.2 step 1, 6.5 step 1): each option reads as a checkbox/radio with its text; after Check, the result and the reason are spoken once (polite live region); the "Text alternative to the sound" disclosure is reachable and readable; match and order announce "Picked up", "Dropped. ... position 2 of 4".
+- [ ] Editing (1.2 steps 2 and 3, 1.3 step 1): the editor has a name; problems are listed as buttons ("Line 5: ..."); the score reads as an image with a label such as "4 bars in C major, 4/4"; "Show ABC text" gives the same music as text.
+- [ ] Prompt (9.2 step 1): the box is named "Your prompt"; checklist items read "present" or "missing".
+- [ ] Book (8.1 step 1): the tune list, Preview and merge controls have names; the result table reads with its row and column headers.
+- [ ] Build and ear (2.4 steps 1 and 2): piano keys read as "E4" and so on, Enter adds a note and the note list updates; ear rounds read "Round 2 of 4" and the correct/not correct result.
+- [ ] Rhythm (3.1 step 1): "Start" reads as a button (its label changes to "Stop"); taps are not announced one by one; the result lists late or missed beats in words.
+- [ ] Staff (2.1 step 2): the staff reads "Staff input, treble clef"; moving with the arrows announces "Cursor: E4 (line 1). Notes: ...".
+- [ ] Shortcuts list and cheat sheet dialogs: the title is read on open, Escape closes, focus returns.
+- [ ] Pass and fail are never only a colour: crosses, ticks and words are read.

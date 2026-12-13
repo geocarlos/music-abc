@@ -10,6 +10,7 @@ const ITEMS = [
   { id: 'books', route: 'books', icon: 'i-books', label: 'nav.books' },
   { id: 'prompts', route: 'prompts', icon: 'i-prompt', label: 'nav.prompts' },
   { id: 'cheatsheet', icon: 'i-help', label: 'nav.cheatsheet' },
+  { id: 'shortcuts', icon: 'i-keys', label: 'nav.shortcuts' },
   { id: 'settings', route: 'settings', icon: 'i-sliders', label: 'nav.settings', end: true },
 ];
 
@@ -26,10 +27,10 @@ function icon(id) {
 /**
  * Build the top bar inside `root` (the `<nav>` element).
  * @param {HTMLElement} root
- * @param {{onCheatSheet: () => void}} handlers
+ * @param {{onCheatSheet: () => void, onShortcuts: () => void}} handlers
  * @returns {{setActive(routeName: string): void}} `setActive` marks the current page with `aria-current`
  */
-export function createNav(root, { onCheatSheet }) {
+export function createNav(root, { onCheatSheet, onShortcuts }) {
   const links = new Map();
   for (const item of ITEMS) {
     if (item.end) {
@@ -40,7 +41,7 @@ export function createNav(root, { onCheatSheet }) {
     const el = document.createElement(item.route ? 'a' : 'button');
     el.className = 'nav-item';
     if (item.route) el.href = '#/' + item.route;
-    else { el.type = 'button'; el.addEventListener('click', onCheatSheet); }
+    else { el.type = 'button'; el.addEventListener('click', item.id === 'shortcuts' ? onShortcuts : onCheatSheet); }
     // Keep keyboard focus where it is when a bar button is clicked (so Space still reaches the page).
     if (!item.route) el.addEventListener('pointerdown', (e) => e.preventDefault());
     el.append(icon(item.icon), document.createTextNode(t(item.label)));

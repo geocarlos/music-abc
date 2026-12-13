@@ -33,7 +33,8 @@
     "interactivePane": "Practice area",
     "splitter": "Resize the lesson pane",
     "settingsNotSaved": "Your settings could not be saved. They will apply until you close the app.",
-    "routeChanged": "{title}"
+    "routeChanged": "{title}",
+    "zoomChanged": "Zoom {percent}%"
   },
   "nav": {
     "label": "Main navigation",
@@ -42,6 +43,7 @@
     "books": "Tune Books",
     "prompts": "Prompt Workshop",
     "cheatsheet": "Cheat sheet",
+    "shortcuts": "Shortcuts",
     "settings": "Settings"
   },
   "view": {
@@ -934,6 +936,30 @@
   "exercise.book.exportFailed": "The book could not be exported. {error}",
   "exercise.book.noApp": "Saving and exporting need the app.",
   "exercise.book.continued": "Continuing from your saved book {name} in Tune Books.",
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "caption": "Keyboard shortcuts and what they do",
+    "note": "Letter keys and Space only work outside text boxes and the editor, so they never get in the way of typing.",
+    "keys": "Keys",
+    "action": "What it does",
+    "close": "Close",
+    "failed": "The shortcuts list could not be opened.",
+    "row": {
+      "check": "Check your answer",
+      "hint": "Show the next hint",
+      "next": "Next step",
+      "previous": "Previous step",
+      "play": "Play or pause the music (when focus is not on a button, link or text box)",
+      "save": "Save (Sandbox and Tune Books)",
+      "cheatsheet": "Open or close the cheat sheet",
+      "shortcuts": "Open or close this list",
+      "zoomIn": "Make the app larger",
+      "zoomOut": "Make the app smaller",
+      "zoomReset": "Reset the size to 100%",
+      "escape": "Close a dialog, or cancel a picked-up item",
+      "editorTab": "In the editor: let Tab move focus out (Ctrl+M does the same)"
+    }
+  },
   "cheatsheet": {
     "title": "Cheat sheet",
     "pick": "Sheet",

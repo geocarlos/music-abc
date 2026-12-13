@@ -9,6 +9,7 @@
  *
  * The cursor overlay is a <g> appended inside the rendered <svg> (abcjs replaces the svg on every render, so
  * the overlay is rebuilt each time). Coordinates of timing events are SVG user units. */
+import { scrollBehavior } from '../core/motion.js';
 import { renderAbc } from '../core/abc-engine.js';
 import { t } from '../core/i18n.js';
 import { normalizeText, tuneLineOffset } from '../editor/editor-model.js';
@@ -348,7 +349,7 @@ export function createNotation(root, opts = {}) {
     const margin = 12;
     if (r.top < p.top + margin || r.bottom > p.bottom - margin) {
       const target = scroller.scrollTop + (r.top - p.top) - Math.min(p.height * 0.2, 120);
-      scroller.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+      scroller.scrollTo({ top: Math.max(0, target), behavior: scrollBehavior() });
     }
   }
 
