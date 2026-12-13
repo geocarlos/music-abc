@@ -57,8 +57,9 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | app: `--preview` mode for owner checks | merged | #60 |
 | docs: tasks 36 and 38 done, `--preview` owner checks | merged | #61 |
 | 39 ContentModule8TuneBooks | merged | #62 |
-| docs: task 39 markers | merged | #63, #64 |
-| 41 to 45 | not started | |
+| docs: task 39 markers | merged | #63, #64, #65, #66 |
+| 41 ContentModule9WritingWithAi | merged | #67 |
+| 42 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -70,17 +71,24 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`76edd49`, after PR #64): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 40 and 46 are done.
+1. **State of `main`** (`9b8c406`, after PR #67, task 41): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1150, content lint 81 files, and the build gives 10 modules and 49 lessons (Modules 1 to 9 written). Tasks 1 to 40 and 46 are done; task 41 is ☑️ (merged; owner's offline Module 9 run pending, item 3).
 2. **Next:**
-   - **Unblocked now:** task 41 (Module 9, writing with AI), which needs 39, 40 and 46; 42 onwards follow.
-   - Session 7 ran tasks 33 to 39 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
+   - **Unblocked now:** task 42 (Module 10, capstone), which needs 41; 43 to 45 follow.
+   - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **No manual checks are blocking.** These optional owner checks are still open:
+3. **Task 41 owner check (makes 41 ✅):** complete Module 9 offline with the provided samples. Close any open preview window, run `uv run music-abc --preview`. If Send to Claude is enabled (a key in preview Settings, `ANTHROPIC_API_KEY`, or a CLI profile), do not press it; every step works either way.
+   1. Lesson 9.1: in steps 1 to 3 delete the extra `e` in bar 3, the two `!...!` decorations, and one of the two `K:D` lines, pressing Check each time. Step 4: choose the first and third options. Step 5: play the clip and choose "Hanging".
+   2. Lesson 9.2: type a prompt (or Show solution), press Check; do the match and order steps.
+   3. Lesson 9.3: step 1 delete the fence lines and the two chatter lines; step 2 delete the `d` in bar 2 and add `G` at the end of bar 3; do the match step; step 4 (Lantern Walk preloaded) write a repair prompt (or Show solution), Check.
+   4. Lesson 9.4: three follow-ups (or Show solution each); the tune is Kite Hill. In the live step change bar 4 to `c B A G`, Play, Check, see "What you changed". Answer the qc.
+   5. Lesson 9.5: answer the qc; write the book prompt (or Show solution). Book step: Edit file text, delete the `e` in bar 3 of River Steps, add a blank line before Hill Song, add `C:Anonymous` and `R:ballad` to Hill Song, press Back to the tune list, then Renumber X:, then Check. Answer the final qc.
+   6. Checkpoint 9: the provided two-voice answer is preloaded with no problems; type a prompt covering at least 7 of the 9 items (or Show solution), Check: it passes.
+   These optional owner checks are still open:
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
-   - **"Send to Claude"** from a lesson step, once Module 9 content exists.
+   - **"Send to Claude"** from a Module 9 lesson step with a real key (Module 9 now exists).
    - Before asking the owner for any of these, prepare them as described in section 4, "Owner checks".
 4. **Decided by the owner:**
    - **Session 4:** checkpoint steps keep hints, Show solution and Skip.
@@ -430,6 +438,14 @@ Manual checks:
 - **Seeded fixtures:** fields below `K:` give `HEADER_FIELD_IN_BODY` (a warning, caught by `parse.noPrescanErrors` at warn level), not `K_NOT_LAST`.
 - **Checkpoint shape:** M8 is one all-or-nothing `book` step with 10 rubric items; `sorted` accepts title order or key order.
 
+**Session 7 (task 41, Module 9)**
+- **Outcomes:** AI prompting is O4 in the plan's outcome table (O5 is voices).
+- **Prompt checklist:** the workshop test pins the core items at exactly 9; new items must be prefixed `repair-` or `followup-`. A step can score a subset of items with its own pass mark (9.5 uses 7 items, pass at 5). It is a rule-based coach: a bare keyword list passes, and pasting the checklist labels scores 9/9 (pinned in `content-m09.test.js`).
+- **Prompt `paste` steps:** Show solution fills only the prompt, not the sample; Try again (shown only when the step is terminal) calls `widget.reset()`, which reloads `samples[0]` and clears the prompt.
+- **Send to Claude key sources** (`ai.py` `source()`): Settings key, then `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN`, then a CLI profile. `--preview` has its own Settings and consent, but the environment and profile are shared, so Send can be enabled in preview. Write lesson text that is true with and without a key.
+- **Book widget:** while Edit file text is on, every other toolbar button is disabled; the learner presses **Back to the tune list** first.
+- **abcjs warnings:** unknown decorations warn; a 5-beat bar in 4/4 and a repeated `K:` do not.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -615,6 +631,7 @@ Manual checks:
   - Task 36: the checkpoint melody write accepted rest bars and changed chord symbols (fixed with new check options, since voices come in Module 7).
   - Task 37: valid fixes rejected by `compareToSolution`, and a silent `!f!` offered as the example decoration.
   - Task 38: none must-fix; a wording round for the shared-staff clef, the drum channel line and a forward reference.
+  - Task 41: approved; nits on a disabled Renumber button in text mode, a hint missing Try again, key wording that named only Settings, and two near-identical sample titles. The commit had landed on local `main`, because `gh pr merge --delete-branch` run from the shared checkout had switched it to `main`. Merge docs PRs from a sibling worktree while an implementer runs.
   - Task 39: the 8.1 fallback described a hidden Merge box that never happens (the empty My Tune Book always exists), and an 8.4 prompt claimed a tune used only C to G when it had an A. Lesson: check prose about UI state against the code that builds it.
 - **Session 7: briefing implementers with earlier review lessons** cut fix rounds: each content brief listed the patterns reviews had caught so far (verify every factual sentence, explain labels first, `compareToSolution` on fixes, block degenerate writes, don't promise what the rubric can't grade).
 - **Session 7: mark tasks as soon as they qualify** (owner instruction): update `03-task-plan.md` markers right after each merge, ✅ or ☑️, without waiting to be asked. A fresh read-only error read of a module stands in for the owner's run-through; listening checks still need a real listen.

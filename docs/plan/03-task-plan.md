@@ -75,7 +75,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 38 | ContentModule7VoicesInstruments ✅ | 37 | content |
 | 39 | ContentModule8TuneBooks ✅ | 32, 38 | content |
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
-| 41 | ContentModule9WritingWithAi | 39, 40 | content |
+| 41 | ContentModule9WritingWithAi ☑️ | 39, 40 | content |
 | 42 | CapstoneModule10 | 41 | content |
 | 43 | AccessibilityAndThemePolish | 42 | polish |
 | 44 | PackagingSoundbankInstaller | 43 | release |
@@ -755,7 +755,7 @@ Standalone prompt workshop (paste-only AI) reachable from the top bar.
   - Manual: score a prompt, paste a fenced output, repair, listen, save (PR note).
 - **Review focus**: no remote call, no API key field; pasted text only via `textContent` or abcjs.
 
-## 41. ContentModule9WritingWithAi
+## 41. ContentModule9WritingWithAi ☑️
 Author Module 9 (5 lessons) and Checkpoint 9.
 
 - **Depends on**: 39, 40, 46
