@@ -76,7 +76,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 39 | ContentModule8TuneBooks ✅ | 32, 38 | content |
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
 | 41 | ContentModule9WritingWithAi ✅ | 39, 40 | content |
-| 42 | CapstoneModule10 ☑️ | 41 | content |
+| 42 | CapstoneModule10 ✅ | 41 | content |
 | 43 | AccessibilityAndThemePolish | 42 | polish |
 | 44 | PackagingSoundbankInstaller | 43 | release |
 | 45 | ReleaseDocsAndReadme | 44 | release |
@@ -768,7 +768,7 @@ Author Module 9 (5 lessons) and Checkpoint 9.
   - Manual: complete Module 9 offline with provided samples (PR note).
 - **Review focus**: advice on AI limits accurate and neutral about vendors; the example prompt scores 9/9.
 
-## 42. CapstoneModule10 ☑️
+## 42. CapstoneModule10 ✅
 Author Module 10, the capstone validator configuration and the "can do" summary.
 
 - **Depends on**: 41
