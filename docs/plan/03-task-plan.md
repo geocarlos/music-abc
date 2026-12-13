@@ -68,10 +68,10 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 31 | PromptScoreAndPromptExercise ✅ | 25 | exercises |
 | 32 | TunebookManagerAndBookExercise ✅ | 13, 26 | tools/exercises |
 | 33 | ContentModule2Pitch ✅ | 28, 30 | content |
-| 34 | ContentModule3Rhythm ☑️ | 29, 33 | content |
-| 35 | ContentModule4KeysScales ☑️ | 34 | content |
+| 34 | ContentModule3Rhythm ✅ | 29, 33 | content |
+| 35 | ContentModule4KeysScales ✅ | 34 | content |
 | 36 | ContentModule5IntervalsChords ☑️ | 35 | content |
-| 37 | ContentModule6ShapingMelody ☑️ | 36 | content |
+| 37 | ContentModule6ShapingMelody ✅ | 36 | content |
 | 38 | ContentModule7VoicesInstruments | 37 | content |
 | 39 | ContentModule8TuneBooks | 32, 38 | content |
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
@@ -661,7 +661,7 @@ Author Module 2 (4 lessons) and Checkpoint 2.
   - Manual: complete Module 2 in the app, checkpoint passes at 70% (PR note).
 - **Review focus**: concision, theory term and ABC spelling taught together, the checkpoint criteria equal content plan 3 checkpoint 2.
 
-## 34. ContentModule3Rhythm ☑️
+## 34. ContentModule3Rhythm ✅
 Author Module 3 (5 lessons) and Checkpoint 3.
 
 - **Depends on**: 29, 33
@@ -674,7 +674,7 @@ Author Module 3 (5 lessons) and Checkpoint 3.
   - Manual: complete Module 3 in the app; Module 4 onwards unlock freely after it (PR note).
 - **Review focus**: bar totals correct in every example (6/8, 3/4), tap steps never block.
 
-## 35. ContentModule4KeysScales ☑️
+## 35. ContentModule4KeysScales ✅
 Author Module 4 (5 lessons, 4.5 optional) and Checkpoint 4.
 
 - **Depends on**: 34
@@ -700,7 +700,7 @@ Author Module 5 (5 lessons) and Checkpoint 5.
   - Manual listen to 5.4 with chords on and off using the real bank (PR note).
 - **Review focus**: chord bracket vs chord symbol distinction, symbols before the note.
 
-## 37. ContentModule6ShapingMelody ☑️
+## 37. ContentModule6ShapingMelody ✅
 Author Module 6 (5 lessons) and Checkpoint 6.
 
 - **Depends on**: 36
