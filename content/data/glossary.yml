@@ -316,3 +316,27 @@
 - id: lint
   term: Lint
   definition: "An automatic check that lists the defects of a file, such as a repeated X: or a missing K:."
+- id: prompt
+  term: Prompt
+  definition: "The instructions you give an AI assistant. A good prompt for a tune is specific, and you can check the answer against it."
+- id: constraint
+  term: Constraint
+  definition: "A limit in a prompt that keeps the answer playable and checkable, such as a note range, simple rhythm or a number of bars."
+- id: output-format
+  term: Output format
+  definition: "What you ask the answer to look like, for example only ABC, in one code block, starting with X:1."
+- id: code-fence
+  term: Code fence
+  definition: "Three backticks on a line of their own, above and below a block of code. AI answers often wrap a tune in one."
+- id: hallucination
+  term: Hallucination
+  definition: "An answer that looks right but is wrong or invented, such as a bar that does not add up or a decoration that does not exist."
+- id: validation
+  term: Validation
+  definition: "Checking an answer with tools instead of trusting it: render it, check the bars and the header, and listen."
+- id: follow-up-prompt
+  term: Follow-up prompt
+  definition: "A short prompt that changes one thing in a tune the AI already gave you, instead of asking for a new tune."
+- id: iteration
+  term: Iteration
+  definition: "Improving a tune in small steps, checking the result after each one."

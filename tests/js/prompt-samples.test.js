@@ -28,7 +28,7 @@ const codesOf = (text) => [...new Set(validateOutput(text, { engine, maxProblems
 const shipped = (text) => text.split('\n').filter((l) => !/^%\s*(?:lint|output)-expect:/.test(l)).join('\n');
 
 test('the samples cover every seeded defect the workshop teaches', () => {
-  assert.deepEqual(ids, ['bars-over-under', 'clean-tune', 'duplicate-key', 'fenced-chatter', 'invalid-decoration', 'missing-x', 'voices-misaligned']);
+  assert.deepEqual(ids, ['bars-over-under', 'clean-tune', 'duplicate-key', 'fenced-chatter', 'invalid-decoration', 'lantern-path', 'missing-x', 'two-voice-walk', 'voices-misaligned']);
   const all = new Set(ids.flatMap((id) => declared(read(samplesDir, id))));
   for (const c of ['CODE_FENCE', 'CHATTER', 'BAR_OVER', 'BAR_UNDER', 'K_DUPLICATE', 'X_MISSING', 'VOICES_MISALIGNED', 'PARSE_WARNING']) assert.ok(all.has(c), c);
 });
@@ -38,7 +38,7 @@ for (const id of ids) {
     const text = read(samplesDir, id);
     assert.ok(text.split('\n').some((l) => OUTPUT_EXPECT.test(l)), 'declares %output-expect:');
     assert.deepEqual(codesOf(shipped(text)), declared(text));
-    if (id === 'clean-tune') return;
+    if (declared(text).length === 0) return; // a clean sample has no repaired solution
     const fixed = read(solutionsDir, id);
     const report = validateOutput(fixed, { engine, maxProblems: 200 });
     assert.deepEqual(report.problems.map((p) => `${p.code}:${p.message}`), [], 'the solution has no problem at all');

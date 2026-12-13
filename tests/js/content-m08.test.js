@@ -72,7 +72,7 @@ test('fixtures: the directives are stripped, clean ones have no pre-scan issue, 
   for (const name of [...CLEAN, ...Object.keys(SEEDED)]) assert.ok(fixture(name) && !/lint-expect/.test(fixture(name)), name);
   for (const name of CLEAN) assert.deepEqual(CODES(fixture(name)), [], name);
   for (const [name, codes] of Object.entries(SEEDED)) assert.deepEqual(CODES(fixture(name)), codes, name);
-  const src = fs.readdirSync(path.join(repo, 'content', 'data', 'tunebooks')).sort();
+  const src = fs.readdirSync(path.join(repo, 'content', 'data', 'tunebooks')).filter((n) => !n.startsWith('ai-')).sort(); // ai-*.abc belong to module 9
   assert.deepEqual(src, [...CLEAN, ...Object.keys(SEEDED)].sort());
 });
 
