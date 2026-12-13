@@ -63,7 +63,8 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 42 CapstoneModule10 | merged | #69 |
 | docs: task 42 markers and owner check | merged | #71, #72 |
 | 43 AccessibilityAndThemePolish | merged | #73 |
-| 43 to 45 | not started | |
+| docs: task 43 markers, owner check, session 8 notes | merged | #74 |
+| 44 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -670,3 +671,12 @@ Manual checks:
 - **Session 7: mark tasks as soon as they qualify** (owner instruction): update `03-task-plan.md` markers right after each merge, ✅ or ☑️, without waiting to be asked. A fresh read-only error read of a module stands in for the owner's run-through; listening checks still need a real listen.
 - **Session 7: the attribution hook checks `--body-file` before the command runs**, so write the PR body with the Write tool first, in a separate call. The commit hook can read a `-F` file only through a `C:/...` path.
 - **Session 7: merging docs PRs.** The classifier blocked `gh pr merge` for docs PRs that the owner's "merge once reviewed" did not cover; the owner approved them one by one.
+
+- **Session 8: merges.** The owner named each PR ("merge 69 and 70", "merge 71", "merge 72") and later said "merge the PR once reviewed and CI is green" for task 43. Docs PRs were merged from the sibling worktree `../music-abc-docs` with `gh pr merge <n> --merge`; the remote branch was deleted with `git push origin --delete <branch>` and the worktree removed by hand, so the main checkout never switched branches under an agent.
+- **Session 8: a shell cwd can lock the content build.** The orchestrator's Bash shell was left with its cwd inside `src/music_abc/assets/content/cheatsheets`, and the reviewer's `npm run content:build` failed with `EPERM ... rename assets\content`. Keep shells at the repo root (`cd /c/Users/.../music-abc` at the start of a command) and never `cd` into generated folders.
+- **Session 8: usage limit and account switch.** The task 43 implementer stopped on the 5-hour limit mid fix round. After the owner switched subscription, SendMessage resumed it with the whole fix list repeated, and it finished from its saved state.
+- **Session 8: owner requests mid-task.** The owner's cheat sheet overflow report was relayed to the running task 43 implementer with SendMessage (it is WCAG reflow, so in scope), and landed in the same commit.
+- **Session 8: what reviews caught.**
+  - Task 42: the all-six badge counted lessons finished with help; long build drafts were lost silently on leaving (now the unsaved flag, plus lesson text, since lesson steps have no leave guard); export file names (`.abc.abc`, Windows reserved names, the template placeholder); Reset leaving the unsaved flag stale.
+  - Task 43: `dialog.confirm { max-width: 32rem }` silently capped the cheat sheet (44rem) and shortcuts (40rem) panels, and `overflow-wrap: anywhere` in table cells then crushed column 1; the dark-theme focus ring on white piano keys was 2.2:1; blocking every key while a dialog is open broke the Ctrl+/ toggle. Lesson: when two classes set the same property, check the computed value, not the rule you wrote.
+- **Session 8: the `--preview` reachability check** used `evaluateProgress(manifest, emptySnapshot, {unlockAll: true})` from `validators/progress-rules.js` on the built `assets/content/manifest.json` (Module 10 lessons unlocked) before handing over the task 42 check.
