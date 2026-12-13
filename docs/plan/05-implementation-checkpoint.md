@@ -64,7 +64,9 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | docs: task 42 markers and owner check | merged | #71, #72 |
 | 43 AccessibilityAndThemePolish | merged | #73 |
 | docs: task 43 markers, owner check, session 8 notes | merged | #74 |
-| 44 to 45 | not started | |
+| 44 PackagingSoundbankInstaller | merged | #75 |
+| task 43 feedback: Gratiosoft brand theme and font | in review (branch `feat/gratiosoft-theme`, worktree `../music-abc-theme`) | |
+| 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -78,15 +80,29 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`19b17eb`, after PR #73, task 43): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1211, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3).
+1. **State of `main`** (`d08a2a7`, after PR #75, task 44): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1211, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3), to be run after the Gratiosoft theme lands. Task 44 is ☑️: merged, the owner's installer check is open (item 3).
 2. **Next:**
-   - **Now:** the task 43 owner check (item 3). Task 44 (packaging, sound bank, installer) is unblocked, then 45.
+   - **Now:** finish the Gratiosoft theme (owner feedback on task 43: orange `#ff5722` accent, `#cf3200` text/links on white, purple `#5b1ee1` focus, Plus Jakarta Sans bundled under `assets/fonts/` with `OFL.txt`); its first review asked for the dark white-piano-key focus ring (2.29:1), danger vs accent lightness, slider and checkbox colours, primary-button border and a narrower lint skip. Then the owner checks of tasks 43 and 44 (item 3), then task 45 (README must cover `build.ps1 -ExecutionPolicy Bypass`, `MUSICABC_SOUNDFONT`, and list Plus Jakarta Sans OFL in the notices).
+   - Open owner question: installer publisher (`AppPublisher` in `installer/MusicABC.iss`, `CompanyName` in `installer/version_info.txt`) is `geocarlos`; the owner may want Gratiosoft.
+   - Separate bug (suggested as its own session): on a completed step, ticking a wrong option keeps the old pass message on screen (pre-existing; `step-runner.js` and the choice widgets).
+   - Task 44 follow-ups (in PR #75): one-file bank probe; `--only` validated after the heavy imports; `setuptools`/`bottle`/`pythonnet` in the PYZ; numpy assertion skips if already imported; spec test is text only.
    - Task 43 follow-ups (in PR #73): zoom writes not debounced and announced at the limit; the static scan counts `title` as a name and does not scan result-state DOM; the shortcuts-panel `max-width` reset is not asserted; piano colours are fixed hex values; `listen` audioAlt collapsed when sound works; untranslated abcjs mode names in the aria summary; screen-reader-only instrument hint; rhythm announces every tap.
    - Task 42 follow-ups (in PR #69): no leave guard on lesson steps (the unsaved flag drives only the window-close prompt); a skipped or helped build step is not auto-saved; Tune B voices must be `V:1` and `V:2`; empty chord symbols, one-note slurs and a lone `|:` pass the older checks.
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 43 owner check (makes 43 ✅):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
+3. **Task 44 owner check (makes 44 ✅):** the installer. Build it (or use the one already built from the merged code) with `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` at the repo root on `main` (bank present, so no render; about 2 minutes); output `dist\installer\MusicABC-Setup-0.1.0.exe`.
+   1. Run the installer, accept UAC, finish with "Launch Music ABC" ticked. `C:\Program Files\Music ABC` holds `MusicABC.exe`, `LICENSE.txt` and `GeneralUser-GS-LICENSE.txt`.
+   2. Close the app; start it from the Start menu ("Music ABC"). The window shows the orange note icon.
+   3. Open a lesson with a Play button (for example 1.1 Play example) and hear it.
+   4. Advance one step, close the app, start it again: the progress is kept.
+   5. Sandbox or Tune Books: Import..., pick any `.abc` file: it appears.
+   6. With the app open, start it again from the Start menu: "Music ABC is already running." and no second window.
+   7. Right-click an `.abc` file, Open with: Music ABC is not registered for `.abc`.
+   8. Settings: paste your API key and save; in a lesson prompt step (for example 9.2 step 1) type a prompt, accept the notice, Send to Claude: an answer appears.
+   9. Uninstall (Settings > Apps > Installed apps > Music ABC): `C:\Program Files\Music ABC` is gone; `Documents\Music ABC`, `%APPDATA%\MusicABC` and `%LOCALAPPDATA%\MusicABC` remain.
+   Report pass or fail per item.
+   **Task 43 owner check (makes 43 ✅; run after the Gratiosoft theme merges):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
    1. Press Tab from the top: Skip link, top bar, page, with a visible focus ring. Press `?`: the Keyboard shortcuts list opens, focus on Close; press `?` or Escape: it closes and focus returns. Press `Ctrl +`, `Ctrl -`, `Ctrl 0`: the size changes in 10% steps and resets. Close and reopen: the size is kept.
    2. Lesson 1.1, step 1 (listen): Tab to the checkboxes, Space on "A steady pulse" and "A melody that moves up and down", Ctrl+Enter, Alt+N. Step 2 (qc): arrow Down to a choice, Ctrl+Enter.
    3. Lesson 1.2, step 1 (match): Enter on a line, Tab to its target, Enter; a wrong pairing shows a cross plus words; Ctrl+Enter when all are placed. Step 2 (fill): type `4` in the meter blank, Tab, type `C`, Ctrl+Enter. Step 3 (fix): in the editor, end of the `L:` line, Enter, type `K:C`, Ctrl+Enter. Press `?` in the editor: it types `?` and opens nothing.
