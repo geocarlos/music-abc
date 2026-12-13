@@ -35,6 +35,8 @@ class InnoScriptTests(unittest.TestCase):
         self.assertIn("F3017226-FE2A-4295-8BDF-00C3A9A7E4C5", self.iss)  # WebView2 runtime client id
         self.assertIn("developer.microsoft.com/microsoft-edge/webview2", self.iss)
         self.assertIn("GeneralUser-GS-LICENSE.txt", self.iss)
+        self.assertIn("THIRD-PARTY-NOTICES.md", self.iss)
+        self.assertTrue((ROOT / "THIRD-PARTY-NOTICES.md").is_file())
         self.assertTrue((ROOT / "installer" / "GeneralUser-GS-LICENSE.txt").is_file())
 
     def test_version_comes_from_pyproject(self):
