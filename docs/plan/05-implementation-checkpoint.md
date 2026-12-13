@@ -72,6 +72,10 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | docs: checkpoint after the theme and design follow-ups | merged | #80 |
 | 45 ReleaseDocsAndReadme | merged | #81 |
 | docs: task 45 done | merged | #82 |
+| docs: tasks 43 and 44 done | merged | #83 |
+| fix: home card text inside its card | merged | #84 |
+| fix: no outer page scroll bar | merged | #85 |
+| **release v0.1.0** (tag on `2530992`) | published by the owner | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -89,7 +93,9 @@ Manual checks:
 
 1. **State of `main`** (`806c9d4`, after PR #81, task 45; all 46 tasks merged): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ✅: the owner ran the keyboard-only and NVDA check in session 8 and reported it OK. Task 44 is ✅: the owner ran the installer check (item 3) in session 8 and reported it OK. Task 45 is ✅: merged; every README command was run in a clean `git archive` copy, 36 relative links resolve, CI green.
 2. **Next:**
-   - **Now:** all 46 tasks are done. Next is the first release by `docs/RELEASING.md`. **Owner instruction (session 8): the installer must be rebuilt before the release.** The `dist\installer` build from the task 44 session predates PRs #77 to #81 (theme, design fixes, notices file), so run `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` on the release commit and smoke the new installer. Then a first release by `docs/RELEASING.md`.
+   - **Released:** v0.1.0 is published (GitHub release with `MusicABC-Setup-0.1.0.exe`, SHA-256 `d585deb2...7601fbc`), built from `2530992` after PRs #84 (home card overflow) and #85 (outer scroll bar). The tag was moved twice before publishing, while the release was still a draft; after publishing, never move a tag: bump the version instead (`docs/RELEASING.md`).
+   - **For the next release (owner notes):**
+     - Staff "name" steps (e.g. 2.1 step 4, `ex-staff-names` in `exercises/types/staff.js` ~line 182): no space between the "Note 1" label and its select. The label text ends with a space, but `.ex-opt label` is `display: inline-flex` (`app.css` ~line 241), which drops it. Fix with a gap on the row (e.g. `.ex-staff-names .ex-opt { display: flex; align-items: center; gap: 8px; }`) and line the selects up (a fixed label width or a two-column grid). Check other `label` + control rows that rely on a trailing space (build, ear and settings rows) for the same problem.
    - Task 45 follow-ups (in PR #81): re-check `THIRD-PARTY-NOTICES.md` after any dependency bump (it follows the current `dist` inventory); Rust crate notices in `jiter` and `pydantic-core` are covered by their shipped license files; the README has no screenshots.
    - **Theme as built (owner feedback on task 43, PRs #77 to #79):**
      - Tokens: `--accent-fill #d63a00` with white `--on-accent` (4.70:1) for primary buttons, the skip link, checkbox ticks and `::selection`; `--brand` `#f55322` light / `#ff5722` dark only for graphics with no text (icon, active-tab underline, progress rings); `--accent` `#cf3200` light / `#ffbf9c` dark for links and text; `--focus` `#5b1ee1` / `#b69cff`; danger `#8f0e2c` / `#fb6f8a`.
