@@ -79,7 +79,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 42 | CapstoneModule10 ✅ | 41 | content |
 | 43 | AccessibilityAndThemePolish ☑️ | 42 | polish |
 | 44 | PackagingSoundbankInstaller ☑️ | 43 | release |
-| 45 | ReleaseDocsAndReadme | 44 | release |
+| 45 | ReleaseDocsAndReadme ✅ | 44 | release |
 | 46 | ClaudeAssistant ✅ (run after 40, before 41) | 40 | tools |
 
 Tasks 3 to 8 (backend), 9 to 17 (validators and pipeline) and 18 to 21 (frontend base) are three mostly independent chains after task 2; run them in the numeric order given unless the orchestrator parallelizes them in separate worktrees.
@@ -810,7 +810,7 @@ Sound bank tool, PyInstaller spec, Inno Setup script and build script.
   - CI (unchanged) green; no installer or bank committed.
 - **Review focus**: no association registry code; uninstall preserves learner data; license file shipped.
 
-## 45. ReleaseDocsAndReadme
+## 45. ReleaseDocsAndReadme ✅
 README, contributor and release documentation, final checks.
 
 - **Depends on**: 44
