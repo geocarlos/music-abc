@@ -18,7 +18,8 @@ that changes the interface. Tick each line; note anything odd in the pull reques
 
 - [ ] The window opens on the home screen with no error banner.
 - [ ] Module 1 shows "Not started", "0 of 12 steps done" and a Start button. Modules 2 and later show
-      "Locked: finish ... first" until the earlier modules are done (Modules 4 and later open once Modules 1 to 3 are done).
+      "Locked", their size ("21 steps · about 35 min") and "Opens after ..." until the earlier modules are done
+      (Modules 4 and later open once Modules 1 to 3 are done). No card text runs past the card edge.
 - [ ] "Start with What you will do here" opens lesson 1.1.
 - [ ] Cheat sheet (top bar) opens, and the module 1 sheet shows the header table.
 

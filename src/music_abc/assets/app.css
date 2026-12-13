@@ -312,8 +312,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .card { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); }
 .card-info { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
 .card-action { margin-top: auto; padding-top: 8px; }
-.card-meta { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.meta-seg { white-space: nowrap; }
+/* One meta fact per line; long ones wrap inside the card (never nowrap: a long segment spilled past the card edge). */
+.card-meta { display: flex; flex-direction: column; }
+.meta-seg { overflow-wrap: anywhere; }
+.card-info { overflow-wrap: break-word; }
+.card-unlock { margin: 0; }
 .card-lesson { margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
 .card--locked, .card--planned { border-style: dashed; border-color: var(--border-ui); }
 .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
