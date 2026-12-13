@@ -1,27 +1,41 @@
 /* Design tokens. Light is the default; dark applies with data-theme="dark", or with data-theme="auto"
  * when the system prefers dark. Text pairs are >= 4.5:1 and UI/focus colours >= 3:1 against --bg and
  * --surface (checked by tests/js/tokens.test.js). The dark block appears twice and the test keeps the
- * two copies identical. */
+ * two copies identical.
+ *
+ * Gratiosoft brand: orange accent, purple focus. --accent is the orange used as TEXT and graphics (links,
+ * cursor, marks): a darker orange in light, a lighter one in dark. --accent-fill (#ff5722) is the brand orange
+ * for button fills, always with --on-accent (#1a1a1a) text. Danger is a dark crimson (light) / mid pink-red (dark): it differs from the orange, and from text and ink, in lightness as well as hue (checked as pairs in tools/a11y-contrast.mjs).
+ *
+ * Third-party notice: the UI font Plus Jakarta Sans (c) 2020 The Plus Jakarta Sans Project Authors
+ * (the tokotype PlusJakartaSans repository on GitHub), SIL Open Font License 1.1; the licence text is fonts/OFL.txt
+ * (the LICENSE notices of task 45 should list it next to abcjs and GeneralUser GS). */
+
+@font-face {
+  font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
+}
 
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --surface: #f3f5f8;
-  --surface-2: #e6eaf0;
-  --text: #1b1f24;
-  --text-muted: #4a5260;
-  --accent: #1f5fbf;
-  --on-accent: #ffffff;
-  --border-ui: #7d8696;
-  --border-soft: #cfd5df;
-  --focus: #1f5fbf;
-  --danger: #b3261e;
+  --surface: #f8f9fa;
+  --surface-2: #f1f3f5;
+  --text: #1e293b;
+  --text-muted: #4a4a4a;
+  --accent: #cf3200;
+  --accent-fill: #ff5722;
+  --on-accent: #1a1a1a;
+  --border-ui: #737d8c;
+  --border-soft: #dee2e6;
+  --focus: #5b1ee1;
+  --danger: #8f0e2c;
   --success: #1b6e3a;
   --warning: #8a5a00;
   --paper: #ffffff;
   --ink: #111111;
 
-  --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: Consolas, "Cascadia Mono", monospace;
   --radius: 6px;
   --gap: 12px;
@@ -37,12 +51,13 @@
     --surface-2: #272d37;
     --text: #e8ebf0;
     --text-muted: #aab2c0;
-    --accent: #7fb0ff;
-    --on-accent: #0b1220;
+    --accent: #ffbf9c;
+    --accent-fill: #ff5722;
+    --on-accent: #1a1a1a;
     --border-ui: #748094;
     --border-soft: #353c48;
-    --focus: #7fb0ff;
-    --danger: #ff8a80;
+    --focus: #b69cff;
+    --danger: #f8607e;
     --success: #6fd08c;
     --warning: #f0b955;
     --paper: #1c2027;
@@ -57,12 +72,13 @@
   --surface-2: #272d37;
   --text: #e8ebf0;
   --text-muted: #aab2c0;
-  --accent: #7fb0ff;
-  --on-accent: #0b1220;
+  --accent: #ffbf9c;
+  --accent-fill: #ff5722;
+  --on-accent: #1a1a1a;
   --border-ui: #748094;
   --border-soft: #353c48;
-  --focus: #7fb0ff;
-  --danger: #ff8a80;
+  --focus: #b69cff;
+  --danger: #f8607e;
   --success: #6fd08c;
   --warning: #f0b955;
   --paper: #1c2027;

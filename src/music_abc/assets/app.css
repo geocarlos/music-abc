@@ -27,7 +27,7 @@ a { color: var(--accent); }
 
 .skip-link {
   position: absolute; left: 8px; top: -100px; z-index: 10; padding: 6px 12px;
-  background: var(--accent); color: var(--on-accent); border-radius: var(--radius);
+  background: var(--accent-fill); color: var(--on-accent); border-radius: var(--radius);
 }
 .skip-link:focus { top: 8px; }
 
@@ -217,7 +217,6 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .step-title { margin-top: 0; font-size: 1.2rem; }
 .step-controls, .step-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .step-nav { border-top: 1px solid var(--border-ui); padding-top: 12px; }
-.btn.primary { border-color: var(--accent); font-weight: 600; }
 .fb { margin: 12px 0; }
 .fb[data-kind="fail"] .fb-live, .fb[data-kind="success"] .fb-live, .fb[data-kind="info"] .fb-live { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; background: var(--surface); }
 .fb[data-kind="fail"] .fb-live { border-left: 4px solid var(--danger); }
@@ -459,7 +458,7 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 /* task 30: staff input */
 .si { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .si-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.si-acc[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.si-acc[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
 .si-dur { font: inherit; min-height: var(--target); }
 .si-dur-label { display: inline-flex; align-items: center; gap: 4px; }
 .si-stage { border: 1px solid var(--border-ui); border-radius: var(--radius); background: var(--paper); color: var(--ink); padding: 4px; min-width: 0; }
@@ -486,7 +485,7 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .pk { font: inherit; font-size: 0.8rem; cursor: pointer; margin: 0; padding: 0 0 4px; display: flex; align-items: flex-end; justify-content: center; border: 1px solid #444b57; }
 .pk-white { grid-row: 1 / span 2; background: #ffffff; color: #111111; border-radius: 0 0 var(--radius) var(--radius); }
 .pk-black { grid-row: 1; background: #1b1f24; color: #ffffff; border-radius: 0 0 4px 4px; z-index: 1; font-size: 0.7rem; }
-.pk-white:hover { background: #e3ecfb; }
+.pk-white:hover { background: #ffe9e0; }
 .pk-black:hover { background: #3a4150; }
 .pk:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 2; }
 .pk-black:focus-visible { outline-color: #ffffff; box-shadow: 0 0 0 3px var(--focus); }
@@ -532,7 +531,8 @@ select { max-width: 100%; }
 /* Targets are at least 32 px and grow with the UI zoom (--target is max(32px, 2rem)). */
 .build-note .btn.small, .ex-blank, .ex-fill-line, .books-act, .sandbox-open { min-height: var(--target); }
 summary { min-height: var(--target); padding-block: 4px; }
-input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; margin: 0 4px 0 0; accent-color: var(--accent); }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; margin: 0 4px 0 0; }
+input[type="range"] { accent-color: var(--accent); }
 .field input[type="text"], .field input[type="password"] { min-height: var(--target); }
 .piano { min-width: calc(var(--piano-whites, 7) * 4rem); } /* a black key is half a white one: still 32 px wide */
 /* The shortcuts list. */
@@ -545,3 +545,22 @@ dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
   :focus-visible { outline: 3px solid Highlight; }
   .dnd-item.grabbed, .ex-src[aria-pressed="true"], .ex-tgt[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
+/* gratiosoft theme: brand orange fills carry near-black text; the accent colour as text is the darker/lighter orange token. */
+/* The border is the --accent text colour (>= 4.5:1 on bg, surface and surface-2 in both themes), so the button edge holds on every surface. */
+.btn.primary { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { background: var(--accent-fill); filter: brightness(0.93); }
+.btn.primary:disabled { filter: none; background: var(--surface-2); color: var(--text-muted); border-color: var(--border-soft); }
+/* Own checkbox and radio drawing: brand orange fill with a near-black tick (the native tick is white). Forced colours keep the native control. */
+@media not (forced-colors: active) {
+  input[type="checkbox"], input[type="radio"] { appearance: none; display: inline-grid; place-content: center; vertical-align: middle; background: var(--bg); border: 2px solid var(--border-ui); }
+  input[type="checkbox"] { border-radius: 4px; }
+  input[type="radio"] { border-radius: 50%; }
+  input[type="checkbox"]:checked, input[type="radio"]:checked { background: var(--accent-fill); border-color: var(--accent); }
+  input[type="checkbox"]::after, input[type="radio"]::after { content: ""; background: var(--on-accent); transform: scale(0); }
+  input[type="checkbox"]::after { width: 0.7rem; height: 0.7rem; clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 70%); }
+  input[type="radio"]::after { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+  input[type="checkbox"]:checked::after, input[type="radio"]:checked::after { transform: scale(1); }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; } /* still recognisably ticked or empty */
+}
+::selection { background: var(--accent-fill); color: var(--on-accent); }
+@media (forced-colors: active) { .btn.primary { background: ButtonFace; color: ButtonText; border-color: ButtonText; } }

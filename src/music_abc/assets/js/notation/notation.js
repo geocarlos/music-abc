@@ -122,7 +122,7 @@ export function createNotation(root, opts = {}) {
 
   function selectionColor() {
     const c = getComputedStyle(root).getPropertyValue('--accent').trim();
-    return c || '#1f5fbf';
+    return c || '#cf3200';
   }
 
   function updateSummary() {
