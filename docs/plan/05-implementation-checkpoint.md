@@ -65,7 +65,10 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 43 AccessibilityAndThemePolish | merged | #73 |
 | docs: task 43 markers, owner check, session 8 notes | merged | #74 |
 | 44 PackagingSoundbankInstaller | merged | #75 |
-| task 43 feedback: Gratiosoft brand theme and font | in review (branch `feat/gratiosoft-theme`, worktree `../music-abc-theme`) | |
+| docs: task 44 markers and installer check | merged | #76 |
+| task 43 feedback: Gratiosoft brand theme and font | merged | #77 |
+| task 43 feedback: design critique fixes (hierarchy, notices, home cards, tints) | merged | #78 |
+| fix: no "Show ABC text" toggle next to an editor | merged | #79 |
 | 45 | not started | |
 
 Manual checks:
@@ -80,10 +83,19 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`d08a2a7`, after PR #75, task 44): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1211, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3), to be run after the Gratiosoft theme lands. Task 44 is ☑️: merged, the owner's installer check is open (item 3).
+1. **State of `main`** (`2d3cce8`, after PR #79): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3); the theme and design follow-ups it waited for are merged, so it can run now. Task 44 is ☑️: merged, the owner's installer check is open (item 3).
 2. **Next:**
-   - **Now:** finish the Gratiosoft theme (owner feedback on task 43: orange `#ff5722` accent, `#cf3200` text/links on white, purple `#5b1ee1` focus, Plus Jakarta Sans bundled under `assets/fonts/` with `OFL.txt`); its first review asked for the dark white-piano-key focus ring (2.29:1), danger vs accent lightness, slider and checkbox colours, primary-button border and a narrower lint skip. Then the owner checks of tasks 43 and 44 (item 3), then task 45 (README must cover `build.ps1 -ExecutionPolicy Bypass`, `MUSICABC_SOUNDFONT`, and list Plus Jakarta Sans OFL in the notices).
-   - Open owner question: installer publisher (`AppPublisher` in `installer/MusicABC.iss`, `CompanyName` in `installer/version_info.txt`) is `geocarlos`; the owner may want Gratiosoft.
+   - **Now:** the owner checks of tasks 43 and 44 (item 3), then task 45. Task 45's README must cover `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1`, `-SoundFont`/`MUSICABC_SOUNDFONT`, `-SkipInstaller`, and its LICENSE notices must list Plus Jakarta Sans (SIL OFL 1.1, `assets/fonts/OFL.txt`) next to abcjs and GeneralUser GS.
+   - **Theme as built (owner feedback on task 43, PRs #77 to #79):**
+     - Tokens: `--accent-fill #d63a00` with white `--on-accent` (4.70:1) for primary buttons, the skip link, checkbox ticks and `::selection`; `--brand` `#f55322` light / `#ff5722` dark only for graphics with no text (icon, active-tab underline, progress rings); `--accent` `#cf3200` light / `#ffbf9c` dark for links and text; `--focus` `#5b1ee1` / `#b69cff`; danger `#8f0e2c` / `#fb6f8a`.
+     - Tint: the "warm-bar" variant (warm `--bar`, lightly tinted `--surface`/`--surface-2`); the subtle, medium and neutral variants are in the header comment of `tokens.css`.
+     - Plus Jakarta Sans (variable woff2, 60 KB) in `assets/fonts/`; the shell waits for it (at most 1.5 s) before `router.start()`, and abcjs titles and annotations use it (`scoreFormat()`). The content URL scan skips only `fonts/OFL.txt`.
+     - Checkboxes and radios are drawn by the app (`appearance: none`, native in forced colours), with a faded disabled state.
+     - One primary per view: the step runner owns it (Check while open, Next step when terminal); widget buttons pass `primary: false`; the lesson-complete link is primary only on the last step. `tests/js/step-primary.test.js` counts them.
+     - Home cards: Start / Continue / Review (`cardTarget()` in `home-model.js`). No-sound notices are info lines. App-focused headings (`tabindex="-1"`) show no outline.
+     - A workbench shows "Show ABC text" only when its editor is hidden (`textToggle: opts.showEditor === false`).
+   - Theme follow-ups: a hanging font file blanks the window for up to 1.5 s and the score then uses the fallback face; light danger vs text under protan simulation is 1.19 (danger always has words or an icon); at 640x420 with UI scale 1.5 the top bar fills most of the window (pre-existing).
+   - **Decided by the owner (session 8):** the installer publisher stays `geocarlos` for now (`AppPublisher` in `installer/MusicABC.iss`, `CompanyName` in `installer/version_info.txt`).
    - Separate bug (suggested as its own session): on a completed step, ticking a wrong option keeps the old pass message on screen (pre-existing; `step-runner.js` and the choice widgets).
    - Task 44 follow-ups (in PR #75): one-file bank probe; `--only` validated after the heavy imports; `setuptools`/`bottle`/`pythonnet` in the PYZ; numpy assertion skips if already imported; spec test is text only.
    - Task 43 follow-ups (in PR #73): zoom writes not debounced and announced at the limit; the static scan counts `title` as a name and does not scan result-state DOM; the shortcuts-panel `max-width` reset is not asserted; piano colours are fixed hex values; `listen` audioAlt collapsed when sound works; untranslated abcjs mode names in the aria summary; screen-reader-only instrument hint; rhythm announces every tap.
@@ -102,7 +114,7 @@ Manual checks:
    8. Settings: paste your API key and save; in a lesson prompt step (for example 9.2 step 1) type a prompt, accept the notice, Send to Claude: an answer appears.
    9. Uninstall (Settings > Apps > Installed apps > Music ABC): `C:\Program Files\Music ABC` is gone; `Documents\Music ABC`, `%APPDATA%\MusicABC` and `%LOCALAPPDATA%\MusicABC` remain.
    Report pass or fail per item.
-   **Task 43 owner check (makes 43 ✅; run after the Gratiosoft theme merges):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
+   **Task 43 owner check (makes 43 ✅; covers the merged theme and design changes, in light and dark):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
    1. Press Tab from the top: Skip link, top bar, page, with a visible focus ring. Press `?`: the Keyboard shortcuts list opens, focus on Close; press `?` or Escape: it closes and focus returns. Press `Ctrl +`, `Ctrl -`, `Ctrl 0`: the size changes in 10% steps and resets. Close and reopen: the size is kept.
    2. Lesson 1.1, step 1 (listen): Tab to the checkboxes, Space on "A steady pulse" and "A melody that moves up and down", Ctrl+Enter, Alt+N. Step 2 (qc): arrow Down to a choice, Ctrl+Enter.
    3. Lesson 1.2, step 1 (match): Enter on a line, Tab to its target, Enter; a wrong pairing shows a cross plus words; Ctrl+Enter when all are placed. Step 2 (fill): type `4` in the meter blank, Tab, type `C`, Ctrl+Enter. Step 3 (fix): in the editor, end of the `L:` line, Enter, type `K:C`, Ctrl+Enter. Press `?` in the editor: it types `?` and opens nothing.
@@ -696,3 +708,11 @@ Manual checks:
   - Task 42: the all-six badge counted lessons finished with help; long build drafts were lost silently on leaving (now the unsaved flag, plus lesson text, since lesson steps have no leave guard); export file names (`.abc.abc`, Windows reserved names, the template placeholder); Reset leaving the unsaved flag stale.
   - Task 43: `dialog.confirm { max-width: 32rem }` silently capped the cheat sheet (44rem) and shortcuts (40rem) panels, and `overflow-wrap: anywhere` in table cells then crushed column 1; the dark-theme focus ring on white piano keys was 2.2:1; blocking every key while a dialog is open broke the Ctrl+/ toggle. Lesson: when two classes set the same property, check the computed value, not the rule you wrote.
 - **Session 8: the `--preview` reachability check** used `evaluateProgress(manifest, emptySnapshot, {unlockAll: true})` from `validators/progress-rules.js` on the built `assets/content/manifest.json` (Module 10 lessons unlocked) before handing over the task 42 check.
+
+- **Session 8: owner design feedback after task 43.** The owner asked for the Gratiosoft brand (from the company website repo's `variables.scss`), then reacted to the result: near-black text on bright orange was "the worst", and they wanted orange tints instead of grey. A design critique (no `/design:design-critique` command in this session; done by hand from screenshots) became one follow-up PR. Lessons:
+  - Look at the screenshots yourself before the review: it caught the pale dark accent and a screenshot state that turned out to be a real pre-existing bug (stale pass feedback on completed steps).
+  - Colour changes cascade: fixing danger vs accent made danger match body text; give the implementer every pair to keep apart (text, ink, accent) at once.
+  - Reviewers computing contrast from CSS can miss a later override (the piano ring); ask for computed styles in the browser before calling a must-fix.
+  - A late font re-render detached the player's timings; load the font before the first render instead.
+  - "One primary per view" needs one owner (the step runner) and a test that counts them; widget-level primaries kept slipping in.
+- **Session 8: worktree cleanup.** `git worktree remove` failed with "Permission denied" while finished agent shells still had the folder as cwd; git unregistered it, but the folder stays until those shells exit (session end).
