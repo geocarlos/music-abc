@@ -123,6 +123,7 @@ for (const [family, types] of Object.entries(FAMILIES)) {
     await import('../../src/music_abc/assets/js/exercises/types/builtin.js');
     const { getType } = await import('../../src/music_abc/assets/js/exercises/types/index.js');
     let mounted = 0;
+    let withEditor = 0;
     for (const type of types) {
       const def = getType(type);
       assert.ok(def, `${type} is registered`);
@@ -137,6 +138,10 @@ for (const [family, types] of Object.entries(FAMILIES)) {
         assert.deepEqual(scanHtml(html), [], `${type} in ${id}`);
         assert.doesNotMatch(html, /class="[^"]*\bprimary\b/, `${type} in ${id}: a widget draws no primary button (the step runner owns it)`);
         if (['live', 'fill', 'fix', 'write', 'staff'].includes(type)) assert.match(html, /role="img"[^>]*aria-label="[^"]+"/, `${type} in ${id}: the score has a label`);
+        if (/class="[^"]*\bwb-editor\b/.test(html)) {
+          withEditor += 1;
+          assert.doesNotMatch(html, /class="[^"]*\bnt-toggle\b/, `${type} in ${id}: no "Show ABC text" toggle next to an editor that already shows the text`);
+        }
         // The fresh widget is the state a learner meets first; mark states are checked in the unit tests of each widget.
         quiet(() => widget.destroy());
         el.remove();
@@ -144,6 +149,7 @@ for (const [family, types] of Object.entries(FAMILIES)) {
       }
     }
     assert.ok(mounted >= types.length, `${family}: ${mounted} mounted`);
+    if (family === 'editing') assert.ok(withEditor > 0, 'editing: some widgets with an editor were checked for the toggle');
   });
 }
 
