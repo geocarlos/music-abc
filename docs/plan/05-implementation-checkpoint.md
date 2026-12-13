@@ -61,6 +61,7 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 41 ContentModule9WritingWithAi | merged | #67 |
 | docs: task 41 done | merged | #70 |
 | 42 CapstoneModule10 | merged | #69 |
+| docs: task 42 markers and owner check | merged | #71 |
 | 43 to 45 | not started | |
 
 Manual checks:
@@ -71,17 +72,18 @@ Manual checks:
 - **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 needed a real listen. The owner ran `uv run music-abc --preview` (PR #60) and confirmed all three: 5.4 chords off then on and toggled, 7.1 muting each voice, and 7.3 changing voice 2 from flute (73) to acoustic bass (32). Tasks 36 and 38 are ✅.
 - **Session 7, task 39:** merged once reviewed and CI was green (PR #62). The owner ran `uv run music-abc --preview`, saved the 1.3 tune with **Save to My Tune Book**, then in 8.1 step 1 merged My Tune Book and pressed Check: both tunes Fine, numbered 1 and 2. Task 39 is ✅.
 - **Session 8, task 41:** the owner completed the Module 9 offline run-through with `uv run music-abc --preview` (section 2, item 3 of session 7) and reported that everything worked. Task 41 is ✅.
+- **Session 8, task 42:** merged once reviewed and CI was green (PR #69, merged on the owner's request). The owner ran the capstone check in `uv run music-abc --preview` (section 2, item 3: plan, build, export, self-review, the outcome summary) and reported it OK. Task 42 is ✅.
 
 ## 2. Resume here
 
-1. **State of `main`** (`da22e3f`, after PRs #69 and #70): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1174, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 41 and 46 are done (task 41 confirmed by the owner in session 8). Task 42 merged as PR #69 and is ☑️ (owner check pending, item 3).
+1. **State of `main`** (`da22e3f`, after PRs #69 and #70): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1174, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8).
 2. **Next:**
-   - **Now:** the owner check of task 42 (item 3). Task 43 (accessibility and theme polish) is unblocked, then 44 and 45.
+   - **Now:** task 43 (accessibility and theme polish) is unblocked, then 44 and 45.
    - Task 42 follow-ups (in PR #69): no leave guard on lesson steps (the unsaved flag drives only the window-close prompt); a skipped or helped build step is not auto-saved; Tune B voices must be `V:1` and `V:2`; empty chord symbols, one-note slurs and a lone `|:` pass the older checks.
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 42 owner check (makes 42 ✅):** build and export a capstone book. Close any open preview window, then run `uv run music-abc --preview` (Module 10 is unlocked there; checked with `evaluateProgress(..., {unlockAll: true})`).
+3. **Task 42 owner check (done, session 8):** build and export a capstone book. Close any open preview window, then run `uv run music-abc --preview` (Module 10 is unlocked there; checked with `evaluateProgress(..., {unlockAll: true})`).
    1. Open Module 10, lesson **Plan your mini tune book**. Step 1: choose the plan whose tunes differ in at least two of key, meter, tempo and mood; Check.
    2. Step 2: type a prompt for Tune C, or press Show solution; Check (or continue after the solution).
    3. Step 3 (plan): either edit the book in **Edit file text** as the prompt says, or press **Show solution**, copy the shown text, press **Try again**, **Edit file text**, select all, paste. Press **Back to the tune list**, then **Check**. A pass says the book was saved as My Capstone in Tune Books.
