@@ -17,6 +17,7 @@ from . import __version__
 from .paths import APP_NAME
 
 MUTEX_NAME = "Local\\MusicABC.SingleInstance"
+PREVIEW_MUTEX_NAME = "Local\\MusicABC.Preview.SingleInstance"
 ERROR_ALREADY_EXISTS = 183
 
 DARK_BACKGROUND = "#1e1f24"
@@ -30,6 +31,8 @@ def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     parser.add_argument("--debug", action="store_true", help="enable WebView developer tools")
     parser.add_argument("--reset-progress", action="store_true",
                         help="clear all learner progress (a safety copy is kept) before starting")
+    parser.add_argument("--preview", action="store_true",
+                        help="open with every module unlocked, using separate progress, settings and tune books")
     parser.add_argument("--version", action="version", version=__version__)
     return parser.parse_args(argv)
 
@@ -106,6 +109,11 @@ class SingleInstance:
         if self._handle is not None:
             self._close(self._handle)
             self._handle = None
+
+
+def mutex_name(preview: bool = False) -> str:
+    """The single-instance mutex: preview has its own, so it can run beside the normal app."""
+    return PREVIEW_MUTEX_NAME if preview else MUTEX_NAME
 
 
 def windows_single_instance(name: str = MUTEX_NAME) -> SingleInstance:

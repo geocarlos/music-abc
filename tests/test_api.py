@@ -169,6 +169,14 @@ class StateAndProgressTests(ApiTestBase):
         self.assertIn("lessons", r["progress"])
         json.dumps(r)
 
+    def test_get_state_preview_flag(self):
+        self.assertIs(self.api.get_state()["preview"], False)
+        preview = Api(self.settings, self.progress, self.ws, self.fake.dialogs(), log_dir=self.base / "logs",
+                      assets_dir=self.base / "assets", soundbank_dir=self.base / "sb", ai=self.make_ai(),
+                      preview=True)
+        self.addCleanup(preview._close)
+        self.assertIs(preview.get_state()["preview"], True)
+
     def test_get_state_without_manifest(self):
         self.assertIsNone(self.api.get_state()["content_hash"])
 

@@ -75,7 +75,7 @@ export function renderHome(main, ctx) {
   let manifest = null;
   const draw = () => {
     if (!alive || !manifest) return;
-    const course = buildCourse(manifest, ctx.store.get('progress'));
+    const course = buildCourse(manifest, ctx.store.get('progress'), { unlockAll: !!ctx.store.get('preview') });
     body.replaceChildren(...(course.modules.length ? buildPage(course) : [h('p', { cls: 'notice', text: t('home.noContent') })]));
   };
   const off = ctx.store.subscribe('progress', draw);

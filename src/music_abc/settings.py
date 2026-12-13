@@ -41,7 +41,7 @@ class Settings:
     loop: bool = False
     chords_on: bool = True
     editor_width: int = 440
-    workspace_dir: str = ""      # "" means the default (<Documents>\Music ABC)
+    workspace_dir: str = ""      # "" means the default (<Documents>\Music ABC, or MusicABC Preview)
     tap_offset_ms: int = 0
     reduced_motion: str = "auto"
     instrument: int = -1         # sandbox default: -1 as written in the tune, else GM program 0-127

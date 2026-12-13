@@ -24,6 +24,40 @@ class PathsTests(unittest.TestCase):
         self.assertEqual(paths.local_dir(), self.tmp / "local" / "MusicABC")
         self.assertTrue(paths.config_dir().is_dir())
 
+    def test_preview_profile_uses_separate_folders(self):
+        self.env(APPDATA=str(self.tmp / "roam"), LOCALAPPDATA=str(self.tmp / "local"))
+        lookup = lambda: self.tmp / "docs"
+        normal = (paths.config_dir(), paths.local_dir(), paths.workspace_default(lookup))
+        self.addCleanup(paths.set_preview, False)
+        paths.set_preview(True)
+        self.assertTrue(paths.is_preview())
+        preview = (paths.config_dir(), paths.local_dir(), paths.workspace_default(lookup))
+        for n, p in zip(normal, preview):
+            self.assertNotEqual(n, p)
+            self.assertIn("preview", p.name.lower())
+        paths.set_preview(False)
+        self.assertEqual((paths.config_dir(), paths.local_dir(), paths.workspace_default(lookup)), normal)
+
+    def test_main_turns_preview_on_before_the_app_starts(self):
+        # run_app builds Settings, progress and the window, all of which resolve paths: preview must be on by then.
+        import sys
+        import types
+
+        import music_abc
+
+        (self.tmp / "assets" / "content").mkdir(parents=True)
+        (self.tmp / "assets" / "content" / "manifest.json").write_text("{}", encoding="utf-8")
+        seen = []
+        fake_app = types.ModuleType("music_abc.app")
+        fake_app.run_app = lambda args: seen.append((paths.is_preview(), args.preview)) or 0
+        self.addCleanup(paths.set_preview, False)
+        with mock.patch.dict(sys.modules, {"music_abc.app": fake_app}), \
+                mock.patch.object(paths, "assets_dir", lambda: self.tmp / "assets"):
+            self.assertEqual(music_abc.main(["--preview"]), 0)
+            paths.set_preview(False)
+            self.assertEqual(music_abc.main([]), 0)
+        self.assertEqual(seen, [(True, True), (False, False)])
+
     def test_assets_dir_in_source_tree(self):
         self.assertTrue((paths.assets_dir() / "instruments.json").is_file())
 

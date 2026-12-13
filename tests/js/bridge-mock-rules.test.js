@@ -216,3 +216,8 @@ test('choose_workspace changes the folder shown in settings', async () => {
   assert.match(res.settings.workspace_dir, /Music ABC/);
   assert.equal((await api.settings_update({ workspace_dir: 'C:/other' })).settings.workspace_dir, res.settings.workspace_dir);
 });
+
+test('query flag preview=1 reports preview in get_state', async () => {
+  assert.equal((await createMockApi('?mock=1&preview=1').get_state()).preview, true);
+  assert.equal((await createMockApi('?mock=1').get_state()).preview, false);
+});

@@ -16,6 +16,9 @@ def main(argv: "list[str] | None" = None) -> int:
     from .paths import assets_dir
 
     args = parse_args(argv)
+    if args.preview:
+        from .paths import set_preview
+        set_preview(True)  # before anything resolves a path
     if not (assets_dir() / "content" / "manifest.json").is_file():
         print("The lesson content has not been built yet. Run `npm run content:build` first.",
               file=sys.stderr)

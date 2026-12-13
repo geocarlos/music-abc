@@ -3,7 +3,7 @@
  * `tests/js/fixtures/api-methods.json`) and mirrors the validation, stored shapes and error cases of
  * `settings.py`, `progress.py` and `workspace.py`. State lives in this object only.
  *
- * Query flags (all optional): `theme=light|dark|auto`, `zoom=1.2`, `readonly=1` (settings and progress are read-only,
+ * Query flags (all optional): `theme=light|dark|auto`, `zoom=1.2`, `preview=1` (`get_state` reports `preview: true`, as `music-abc --preview` does), `readonly=1` (settings and progress are read-only,
  * as when a newer app wrote the files: `settings_read_only` true, `settings_saved` false, progress `read_only` true
  * and every progress write refused), `cancel=1` (every native dialog is cancelled), `progressfail=1` (every progress
  * write fails, to see the error handling), `notice=1` (starts with a corrupt-file notice), `backupfail=1` (every
@@ -311,6 +311,7 @@ export function applyUserSettings(settings, data) {
 export function createMockApi(search = '') {
   const q = new URLSearchParams(search);
   const readOnly = q.get('readonly') === '1';
+  const preview = q.get('preview') === '1';
   const cancelDialogs = q.get('cancel') === '1';
   const failWrites = q.get('progressfail') === '1';
   const failBackups = q.get('backupfail') === '1';
@@ -375,7 +376,7 @@ export function createMockApi(search = '') {
   const api = {
     get_state: safe(async () => OK({
       version: 'mock', settings: { ...settings }, settings_read_only: readOnly, progress: snap(),
-      workspace: workspace(), offline_sound: false, content_hash: null })),
+      workspace: workspace(), offline_sound: false, content_hash: null, preview })),
 
     progress_update: safe(async (op, payload) => {
       str(op, 'The operation', { max: 40, allowEmpty: false });

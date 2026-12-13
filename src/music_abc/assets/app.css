@@ -281,6 +281,7 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .ex-diff-title { margin: 8px 0 4px; font-weight: 600; }
 
 /* ---- Notice bar, home, progress map, settings, confirm dialog ------------------------------ */
+.preview-banner { flex: none; padding: 4px 12px; font-size: 0.9em; text-align: center; background: var(--surface); border-bottom: 1px solid var(--border-ui); color: var(--text); }
 .notice-bar { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
 .notice-bar[hidden] { display: none; }
 .notice-bar .notice { display: flex; align-items: center; gap: 12px; }

@@ -16,7 +16,7 @@ from pathlib import Path
 import webview
 
 from .api import Api, Dialogs
-from .appcore import (Debouncer, background_color, close_decision, make_navigation_guard,
+from .appcore import (Debouncer, background_color, close_decision, make_navigation_guard, mutex_name,
                       system_prefers_dark, windows_single_instance)
 from .paths import APP_NAME, assets_dir, local_dir, workspace_default
 from .progress import ProgressError, ProgressStore
@@ -53,8 +53,10 @@ def _reveal(path: str) -> None:
 
 
 class AbcApp:
-    def __init__(self, settings: Settings, progress: ProgressStore, workspace: Workspace) -> None:
+    def __init__(self, settings: Settings, progress: ProgressStore, workspace: Workspace,
+                 preview: bool = False) -> None:
         self.settings = settings
+        self.preview = preview
         self.server = AppServer()
         self.server.start()
         self.window: "webview.Window | None" = None
@@ -66,7 +68,7 @@ class AbcApp:
             settings, progress, workspace,
             Dialogs(open_file=self._open_dialog, save_file=self._save_dialog,
                     choose_folder=self._folder_dialog),
-            reveal=_reveal, on_unsaved=self._set_unsaved)
+            reveal=_reveal, on_unsaved=self._set_unsaved, preview=preview)
         self._closed = False
 
     def _set_unsaved(self, dirty: bool) -> None:
@@ -178,7 +180,7 @@ class AbcApp:
         self._state = "maximized" if maximized else "normal"
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False  # new-window requests hit the guard
         self.window = webview.create_window(
-            APP_NAME,
+            f"{APP_NAME} (preview)" if self.preview else APP_NAME,
             url=self.server.page_url(),
             js_api=self.api,
             width=width,
@@ -210,7 +212,8 @@ class AbcApp:
 
 
 def run_app(args: argparse.Namespace) -> int:
-    guard = windows_single_instance()
+    preview = bool(getattr(args, "preview", False))
+    guard = windows_single_instance(mutex_name(preview))
     if not guard.acquire():
         print(f"{APP_NAME} is already running.", file=sys.stderr)
         _message_box(0, f"{APP_NAME} is already running.", APP_NAME, _MB_OK | _MB_ICONINFO | _MB_TASKMODAL)
@@ -230,7 +233,7 @@ def run_app(args: argparse.Namespace) -> int:
             workspace.ensure()
         except WorkspaceError as e:
             print(f"Workspace not ready: {e}", file=sys.stderr)  # the bridge reports errors per call
-        AbcApp(settings, progress, workspace).run(debug=args.debug)
+        AbcApp(settings, progress, workspace, preview).run(debug=args.debug)
         return 0
     finally:
         guard.release()

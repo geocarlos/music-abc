@@ -87,7 +87,7 @@ export function mountLesson(route, ctx) {
     heading.textContent = lesson.title;
 
     // A locked lesson shows why instead of the lesson (it is never hidden or silently redirected).
-    const reason = lockReason(buildCourse(manifest, progress), lesson.id);
+    const reason = lockReason(buildCourse(manifest, progress, { unlockAll: !!ctx.store.get('preview') }), lesson.id);
     if (reason) {
       const text = t(reason.kind === 'module' ? 'lesson.lockedModule' : 'lesson.lockedLesson', { title: reason.title });
       lessonPane.append(h('div', { cls: 'notice lesson-locked', attrs: { role: 'status' } }, h('p', { text }),
@@ -179,7 +179,7 @@ export function mountLesson(route, ctx) {
       banner.hidden = !(st.status === 'completed' || st.status === 'completed_with_help');
       if (banner.hidden) { banner.replaceChildren(); return; }
       // The next lesson is worked out with this session's results laid over the saved progress.
-      const course = buildCourse(manifest, overlayResults(ctx.store.get('progress'), lesson.id, session.results));
+      const course = buildCourse(manifest, overlayResults(ctx.store.get('progress'), lesson.id, session.results), { unlockAll: !!ctx.store.get('preview') });
       const next = nextAfter(course, lesson.id);
       banner.replaceChildren(
         h('p', { text: st.status === 'completed_with_help' ? t('lesson.completeHelped') : t('lesson.complete') }),

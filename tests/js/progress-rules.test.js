@@ -266,3 +266,29 @@ test('lessonState tolerates a missing lesson', () => {
   for (const l of [null, undefined, 5, 'x', {}]) assert.doesNotThrow(() => lessonState(l, null));
   assert.equal(lessonState(null, null).status, 'not_started');
 });
+
+test('unlockAll (preview) unlocks every module, lesson and checkpoint and changes nothing else', () => {
+  const snapshot = { lessons: { 'm1-l1': lesson('m1-l1', 's1') } };
+  const plain = evaluateProgress(MANIFEST, snapshot);
+  assert.equal(plain.modules[3].unlocked, false); // Module 4 is locked without the option
+  const open = evaluateProgress(MANIFEST, snapshot, { unlockAll: true });
+  for (const m of open.modules) {
+    assert.equal(m.unlocked, true, m.id);
+    assert.equal(m.lockedBy, null, m.id);
+    if (m.checkpoint) assert.deepEqual([m.checkpoint.unlocked, m.checkpoint.lockedBy], [true, null], m.checkpoint.id);
+  }
+  for (const l of Object.values(open.lessons)) assert.deepEqual([l.unlocked, l.lockedBy], [true, null], l.id);
+  // everything except the lock fields is identical, `next` included
+  const strip = (ev) => JSON.parse(JSON.stringify(ev), (k, v) => (k === 'unlocked' || k === 'lockedBy' ? undefined : v));
+  assert.deepEqual(strip(open), strip(plain));
+  assert.equal(open.next, plain.next);
+  assert.deepEqual(open.modules.map((m) => [m.status, m.cleared]), plain.modules.map((m) => [m.status, m.cleared]));
+});
+
+test('without the option, or with unlockAll false, behaviour is unchanged', () => {
+  const snapshot = { lessons: { 'm1-l1': lesson('m1-l1', 's1') } };
+  const base = evaluateProgress(MANIFEST, snapshot);
+  assert.deepEqual(evaluateProgress(MANIFEST, snapshot, {}), base);
+  assert.deepEqual(evaluateProgress(MANIFEST, snapshot, { unlockAll: false }), base);
+  assert.deepEqual(evaluateProgress(MANIFEST, snapshot, undefined), base);
+});

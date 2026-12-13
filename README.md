@@ -52,9 +52,25 @@ uv sync
 npm ci
 npm run content:build                        # compile lessons in content/ to JSON
 uv run music-abc                             # run the app
+uv run music-abc --preview                   # same app, every module unlocked, separate data
 uv run python -m unittest discover -s tests  # Python tests
 npm test                                     # JavaScript tests (validators, content)
 npm run content:lint                         # check every lesson and ABC snippet
+```
+
+`--preview` is for checking lessons that real progress keeps locked. It reads the lessons from the built content
+(`npm run content:build`, as the app itself reminds you), unlocks every module and lesson, and keeps its progress,
+settings, tune books (`Documents\MusicABC Preview`) and WebView data apart from your normal app (`MusicABC-preview`
+folders), so nothing real is touched. It can run beside the normal app. It has no Claude key saved by the app (an
+`ANTHROPIC_API_KEY` variable still works): save one again in the preview if you want to try the AI tools. A strip at
+the top says it is a preview.
+
+**Sound.** Playback uses an offline sound bank in `src/music_abc/assets/soundbank/` (git-ignored; rendering it is task
+44). Without it the app runs but plays nothing. Until then, copy an already-rendered bank there, for example from the
+reference app:
+
+```powershell
+Copy-Item -Recurse ..\wildcat-abc-notation\src\wildcat_abc_notation\assets\soundbank src\music_abc\assets\soundbank
 ```
 
 ### Project documents
