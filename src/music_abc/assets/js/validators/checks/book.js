@@ -155,19 +155,27 @@ const entryNames = (text, title) => {
 
 // ---- source.hasComment ------------------------------------------------------------------------------------
 
+// The longest block: its line count `n` and its length `chars` (the words of the lines, without the `%` marks, the
+// prefix and the spaces around them).
 function promptBlock(lines, prefix, field) {
-  const re = new RegExp(`^%(?!%)\\s*${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
-  const fre = field ? new RegExp(`^${field}:\\s*${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i') : null;
-  let best = 0;
+  const esc = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`^%(?!%)\\s*${esc}`, 'i');
+  const fre = field ? new RegExp(`^${field}:\\s*${esc}`, 'i') : null;
+  const body = (line, lead) => line.replace(lead, '').replace(/^[%+:\s]+/, '').trim();
+  const strip = (line) => line.replace(/^(?:%|\+:)\s*/, '').trim();
+  let best = { n: 0, chars: 0 };
+  const take = (n, chars) => { if (n > best.n || (n === best.n && chars > best.chars)) best = { n, chars }; };
   for (let i = 0; i < lines.length; i++) {
     if (re.test(lines[i])) {
       let n = 1;
-      while (i + n < lines.length && lines[i + n][0] === '%' && !/^%%/.test(lines[i + n])) n++;
-      best = Math.max(best, n);
+      let chars = body(lines[i], re).length;
+      while (i + n < lines.length && lines[i + n][0] === '%' && !/^%%/.test(lines[i + n])) { chars += strip(lines[i + n]).length; n++; }
+      take(n, chars);
     } else if (fre && fre.test(lines[i])) {
       let n = 1;
-      while (i + n < lines.length && /^\+:/.test(lines[i + n])) n++;
-      best = Math.max(best, n);
+      let chars = body(lines[i], fre).length;
+      while (i + n < lines.length && /^\+:/.test(lines[i + n])) { chars += strip(lines[i + n]).length; n++; }
+      take(n, chars);
     }
   }
   return best;
@@ -353,6 +361,7 @@ export function registerBook(register) {
     prefix: { type: 'string', default: 'PROMPT:', doc: 'Text the first comment line starts with after the `%` (case is ignored).' },
     minLines: { type: 'int', min: 1, default: 1, doc: 'Lines of the comment block, the first one included; a blank line ends the block.' },
     field: { type: 'string', pattern: '^[A-Za-z]$', doc: 'Also accept a header field with this letter (for example N) whose value starts with the prefix; `+:` lines continue it.' },
+    minChars: { type: 'int', min: 1, doc: 'The block has at least this many characters after the prefix (so a prompt of one word does not count).' },
   }, (ctx, a) => {
     const prefix = a.prefix ?? 'PROMPT:';
     const min = a.minLines ?? 1;
@@ -364,12 +373,13 @@ export function registerBook(register) {
       lines = lines.slice(from, ctx.tune.endLine);
       where = { tune: ctx.tune.index, line: ctx.tune.startLine };
     }
-    const n = promptBlock(lines, prefix, a.field);
+    const { n, chars } = promptBlock(lines, prefix, a.field);
     if (n === 0) return [issue('check.source.hasComment.none', { prefix }, where)];
     if (n < min) return [issue('check.source.hasComment.few', { prefix, found: n, expected: min, unit: plural(n, 'line') }, where)];
+    if (a.minChars !== undefined && chars < a.minChars) return [issue('check.source.hasComment.short', { prefix, found: chars, expected: a.minChars, unit: plural(chars, 'character') }, where)];
     return [];
   }, {
     scoped: true, requiresMusic: false, summary: 'A comment block starting with `% <prefix>` (the capstone `% PROMPT:` lines) of at least minLines lines, or a field that starts with the prefix.',
-    messages: ['check.source.hasComment.none', 'check.source.hasComment.few'],
+    messages: ['check.source.hasComment.none', 'check.source.hasComment.few', 'check.source.hasComment.short'],
   });
 }

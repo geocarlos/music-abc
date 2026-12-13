@@ -22,6 +22,8 @@ import { isStepId, isCheckpointId } from '../validators/progress-rules.js';
 const CONTENT_VERSION = /^[A-Za-z0-9._-]{1,64}$/;
 const BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 const EAR_KINDS = ['interval', 'chord', 'scale', 'mode', 'progression', 'direction'];
+const CAPSTONE_STATUSES = ['not_started', 'in_progress', 'completed'];
+const MAX_BOOK_CHARS = 260;
 const CHECK_ID = /^[A-Za-z0-9_.-]{1,60}$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\x00-\x1f]/;
@@ -162,6 +164,24 @@ export function createProgressClient({ api, store, onError = () => {}, debounceM
       if (!Number.isInteger(asked) || asked < 1 || asked > 1000) return reject('record_ear', 'asked must be a whole number from 1 to 1000');
       if (!Number.isInteger(correct) || correct < 0 || correct > asked) return reject('record_ear', 'correct must be a whole number from 0 to asked');
       enqueue('record_ear', { kind, asked, correct });
+    },
+    /**
+     * Queue the capstone state, validated like progress.py: `status` is one of the three capstone statuses, `book` (optional) is a
+     * short path relative to the workspace, such as `books/My Capstone.abc`. Anything else is warned about and not queued.
+     * @param {{status:string, book?:string}} state
+     */
+    setCapstone(state) {
+      const { status, book } = state && typeof state === 'object' ? state : {};
+      if (!CAPSTONE_STATUSES.includes(status)) return reject('set_capstone', 'unknown status');
+      const payload = { status };
+      if (book !== undefined) {
+        if (typeof book !== 'string' || !book || book.length > MAX_BOOK_CHARS || CONTROL.test(book) || book.includes(':')
+          || book.startsWith('/') || book.startsWith('\\') || book.replace(/\\/g, '/').split('/').some((p) => p === '' || p === '.' || p === '..')) {
+          return reject('set_capstone', 'book must be a short relative path inside the workspace');
+        }
+        payload.book = book;
+      }
+      enqueue('set_capstone', payload);
     },
     flush,
     /** Anything queued or being sent. */

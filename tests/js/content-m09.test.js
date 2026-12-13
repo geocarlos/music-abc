@@ -51,7 +51,7 @@ const gp = (id, prompt, output = '') => gradePrompt(step(id), { prompt, output }
 
 // ---- structure -------------------------------------------------------------------------------------------------------
 
-test('module 9 compiles with five lessons (none optional) and a checkpoint; the module 10 stays planned', () => {
+test('module 9 compiles with five lessons (none optional) and a checkpoint; module 10 is the capstone (its own test file)', () => {
   assert.equal(built.problems.length, 0);
   for (const id of IDS) assert.ok(built.outputs.has(`lessons/${id}.json`), id);
   const m9 = built.manifest.modules.find((m) => m.id === 'm9');
@@ -61,7 +61,7 @@ test('module 9 compiles with five lessons (none optional) and a checkpoint; the 
   assert.equal(m9.checkpoint.id, 'm9-cp');
   assert.ok(built.outputs.has('cheatsheets/m09.html'));
   assert.deepEqual(IDS.map((id) => lesson(id).outcomes), [['O3', 'O4'], ['O4'], ['O3', 'O4'], ['O4'], ['O4', 'O6'], ['O4']]);
-  assert.deepEqual(built.manifest.modules.find((m) => m.id === 'm10').lessons, []);
+  assert.deepEqual(built.manifest.modules.find((m) => m.id === 'm10').lessons.map((l) => l.id), ['m10-l1', 'm10-l2']);
 });
 
 test('step types per lesson (the plan, with the deviations the lessons state)', () => {

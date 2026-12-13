@@ -181,7 +181,8 @@ export function lockReason(course, id) {
 }
 
 /**
- * The "can do" placeholder: for each outcome, how many lessons list it and how many of those are done.
+ * The lesson-level count behind the "can do" summary: for each outcome, how many lessons list it and how many of those are done
+ * (the home screen shows `outcomeEvidence`, which adds the exercises that proved each outcome).
  * @param {ReturnType<typeof buildCourse>} course
  * @returns {Array<{id:string, total:number, done:number}>}
  */
@@ -198,6 +199,47 @@ export function outcomeSummary(course) {
     }
     return { id, total, done };
   });
+}
+
+/**
+ * The final "can do" summary: for each outcome O1 to O6, the exercises that proved it. A lesson or checkpoint whose
+ * front matter lists the outcome (`outcomes` in the manifest) contributes its steps; a step is a proof once it is passed
+ * without help. Steps finished with the solution or a skip are counted apart: they show that the work is not proved yet.
+ * @param {ReturnType<typeof buildCourse>} course
+ * @returns {{outcomes: Array<{id:string, lessons:number, lessonsDone:number, stepsTotal:number, stepsPassed:number, stepsHelped:number,
+ *   proofs: Array<{lessonId:string, lessonTitle:string, kind:string, stepId:string, step:number, href:string}>}>,
+ *   capstone: string, complete: boolean}} `stepsTotal` and `stepsPassed` count the required steps of the listing lessons; `proofs` are all the
+ *   steps of them passed without help, in course order, `step` is the 1-based position in the lesson; `complete` is true when every
+ *   outcome is proved (every listing lesson complete and no step finished with help) and the capstone is completed
+ */
+export function outcomeEvidence(course) {
+  const stored = isObj(course.progress.lessons) ? course.progress.lessons : {};
+  const outcomes = OUTCOMES.map((id) => {
+    const out = { id, lessons: 0, lessonsDone: 0, stepsTotal: 0, stepsPassed: 0, stepsHelped: 0, proofs: [] };
+    for (const m of course.modules) {
+      for (const item of [...m.lessons, ...(m.checkpoint ? [m.checkpoint] : [])]) {
+        const entry = course.meta.get(item.id);
+        if (!arr(entry && entry.outcomes).includes(id)) continue;
+        out.lessons += 1;
+        if (isComplete(item.state)) out.lessonsDone += 1;
+        const record = isObj(stored[item.id]) && isObj(stored[item.id].steps) ? stored[item.id].steps : {};
+        arr(entry.steps).forEach((s, i) => {
+          const stepId = typeof s === 'string' ? s : s && s.id;
+          if (typeof stepId !== 'string') return;
+          const required = typeof s === 'string' || !s || s.required !== false; // a stretch step is a proof when passed, but is not needed
+          if (required) out.stepsTotal += 1;
+          const rec = record[stepId];
+          if (!(isObj(rec) && rec.passed === true)) return;
+          if (rec.helped === true) { out.stepsHelped += 1; return; }
+          if (required) out.stepsPassed += 1;
+          out.proofs.push({ lessonId: item.id, lessonTitle: item.title, kind: item.kind, stepId, step: i + 1, href: lessonHref(item.id, i + 1) });
+        });
+      }
+    }
+    return out;
+  });
+  const capstone = isObj(course.progress.capstone) && typeof course.progress.capstone.status === 'string' ? course.progress.capstone.status : 'not_started';
+  return { outcomes, capstone, complete: capstone === 'completed' && outcomes.every((o) => o.lessons > 0 && o.lessonsDone === o.lessons && o.stepsHelped === 0) };
 }
 
 /**

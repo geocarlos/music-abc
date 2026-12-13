@@ -2,7 +2,7 @@
 
 import { frac, cmp, eq } from '../fraction.js';
 import {
-  issue, fmtBeats, plural, barUnits, inUnits, unitDen, unitLabel, parseFraction, musicalBars, voicesWithMusic, locate,
+  issue, fmtBeats, plural, barUnits, inUnits, unitDen, unitLabel, parseFraction, musicalBars, voicesWithMusic, pitchedEvents, locate,
 } from './util.js';
 
 // Bar lengths are counted in the meter's denominator note (6/8: eighth notes, 2/2: half notes, no meter: quarter notes).
@@ -73,6 +73,7 @@ export function registerBars(register) {
   register('bars.min', {
     min: { type: 'int', required: true, min: 0, doc: 'Minimum number of musical bars (a pickup is not counted).' },
     voice: VOICE,
+    withNotes: { type: 'bool', default: false, doc: 'true: count only bars that have at least one note or chord, so bars of rests are not counted.' },
   }, (ctx, a) => {
     const out = [];
     for (const t of ctx.tunes) {
@@ -80,13 +81,14 @@ export function registerBars(register) {
       out.push(...problems);
       if (!voices.length && !problems.length) out.push(issue('check.bars.min.few', { found: 0, expected: a.min, unit: 'bars', pickup: '' }, { tune: t.index, line: t.startLine }));
       for (const v of voices) {
-        const n = musicalBars(v);
-        if (n < a.min) out.push(issue('check.bars.min.few', { found: n, expected: a.min, unit: plural(n, 'bar'), pickup: pickupNote(v) }, { tune: t.index, voice: v.id, line: v.bars[v.bars.length - 1].line }));
+        const n = a.withNotes ? v.bars.filter((b) => b.kind !== 'pickup' && b.events.some((e) => (e.type === 'note' || e.type === 'chord') && e.pitches.length)).length : musicalBars(v);
+        const unit = a.withNotes ? `${plural(n, 'bar')} with notes` : plural(n, 'bar');
+        if (n < a.min) out.push(issue('check.bars.min.few', { found: n, expected: a.min, unit, pickup: a.withNotes ? '' : pickupNote(v) }, { tune: t.index, voice: v.id, line: v.bars[v.bars.length - 1].line }));
       }
     }
     return out;
   }, {
-    summary: 'Each voice has at least this many bars.',
+    summary: 'Each voice has at least this many bars (with withNotes, bars of rests only do not count).',
     messages: ['check.bars.min.few', 'check.voice_missing'],
   });
 
@@ -146,6 +148,24 @@ export function registerBars(register) {
   }, {
     summary: 'All voices have the same number of bars.',
     messages: ['check.voices.barCountEqual.mismatch'],
+  });
+
+  register('voices.differ', {}, (ctx) => {
+    const out = [];
+    for (const t of ctx.tunes) {
+      const seen = [];
+      for (const v of voicesWithMusic(t).filter((x) => !x.percussion)) {
+        const notes = pitchedEvents(v).map(({ ev }) => ev.pitches.map((p) => p.pc).join('+')).join(' ');
+        if (!notes) continue;
+        const twin = seen.find((x) => x.notes === notes);
+        if (twin) out.push(issue('check.voices.differ.same', { voice: v.id, other: twin.id }, { tune: t.index, voice: v.id, line: t.startLine }));
+        else seen.push({ id: v.id, notes });
+      }
+    }
+    return out;
+  }, {
+    summary: 'No two melodic voices play the same notes in the same order (a copy an octave lower is still a copy).',
+    messages: ['check.voices.differ.same'],
   });
 
   register('voices.aligned', {}, (ctx) => {

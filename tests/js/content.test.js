@@ -368,7 +368,7 @@ const strings = JSON.parse(fs.readFileSync(path.join(repo, 'src', 'music_abc', '
 const abcjs = loadAbcjs();
 const module1 = () => [...real.outputs].filter(([k]) => /^lessons\/m1-l\d\.json$/.test(k)).flatMap(([, v]) => JSON.parse(v).blocks.filter((b) => b.kind === 'exercise').map((b) => b.spec));
 
-test('content/ builds and lints clean, with all 10 modules listed and modules 1 to 9 written so far', () => {
+test('content/ builds and lints clean, with all 10 modules listed and written', () => {
   assert.equal(real.ok, true, text(real));
   assert.deepEqual(real.problems, []);
   assert.deepEqual(real.manifest.modules.map((m) => m.id), ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10']);
@@ -389,10 +389,11 @@ test('content/ builds and lints clean, with all 10 modules listed and modules 1 
   assert.equal(real.manifest.modules[7].checkpoint.id, 'm8-cp');
   assert.deepEqual(real.manifest.modules[8].lessons.map((l) => l.id), ['m9-l1', 'm9-l2', 'm9-l3', 'm9-l4', 'm9-l5']);
   assert.equal(real.manifest.modules[8].checkpoint.id, 'm9-cp');
-  assert.ok(real.manifest.modules.slice(9).every((m) => m.lessons.length === 0 && m.checkpoint === undefined));
+  assert.deepEqual(real.manifest.modules[9].lessons.map((l) => l.id), ['m10-l1', 'm10-l2']);
+  assert.equal(real.manifest.modules[9].checkpoint, undefined); // the capstone has no checkpoint: its own check is the rubric
 });
 
-test('modules without lessons do not break unlocking, progress or "next"', () => {
+test('a module without lessons would not break unlocking, progress or "next"; every real module has some', () => {
   const fresh = evaluateProgress(real.manifest, {});
   assert.equal(fresh.next, 'm1-l1');
   assert.deepEqual(fresh.problems, []);
@@ -402,7 +403,7 @@ test('modules without lessons do not break unlocking, progress or "next"', () =>
   assert.equal(done.modules[0].status, 'completed');
   assert.equal(done.next, 'm2-l1');
   for (const m of done.modules.slice(1)) assert.equal(m.status, 'not_started');
-  assert.deepEqual(done.modules.slice(9).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
+  assert.deepEqual(done.modules.slice(10).filter((m) => m.requiredTotal !== 0 || m.lessons.length !== 0), []);
 });
 
 test('module 1: every solution passes the runtime grader and every start fails it', () => {

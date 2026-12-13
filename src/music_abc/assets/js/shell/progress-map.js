@@ -67,3 +67,32 @@ export function renderProgressMap(host, course) {
       h('p', { cls: 'muted pm-module-state', text: t(`home.status.${m.status}`) }), ...(m.planned ? [] : [list]));
   }));
 }
+
+/**
+ * The final "can do" summary: one entry per outcome with the exercises that proved it, each a link back to the step.
+ * Text is set with `textContent`. A finished course with a finished capstone gets a badge line above the list.
+ * @param {HTMLElement} host replaced
+ * @param {ReturnType<import('./home-model.js').outcomeEvidence>} evidence
+ * @returns {void}
+ */
+export function renderOutcomeSummary(host, evidence) {
+  const items = evidence.outcomes.map((o) => {
+    const name = t(`home.outcome.${o.id}`);
+    const head = o.lessons
+      ? t('home.outcomeSteps', { passed: o.stepsPassed, total: o.stepsTotal })
+      : t('home.outcomeNone');
+    const summary = h('summary', null, h('strong', { text: `${o.id} ` }), name, ': ', h('span', { cls: 'muted', text: head }));
+    const body = [];
+    if (o.proofs.length) {
+      body.push(h('p', { cls: 'muted', text: t('home.outcomeProofs') }),
+        h('ul', { cls: 'outcome-proofs' }, ...o.proofs.map((p) => h('li', null,
+          h('a', { text: t('home.outcomeProof', { lesson: p.lessonTitle, step: p.step }), attrs: { href: p.href } })))));
+    }
+    if (o.stepsHelped) body.push(h('p', { cls: 'muted', text: t('home.outcomeHelped', { count: o.stepsHelped }) }));
+    if (!body.length) body.push(h('p', { cls: 'muted', text: t('home.outcomeNoProof') }));
+    return h('li', { cls: 'outcome' }, h('details', null, summary, ...body));
+  });
+  host.replaceChildren(
+    ...(evidence.complete ? [h('p', { cls: 'notice outcome-badge', text: t('home.outcomeBadge'), attrs: { role: 'status' } })] : []),
+    h('ul', { cls: 'outcomes' }, ...items));
+}

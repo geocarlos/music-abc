@@ -340,3 +340,9 @@
 - id: iteration
   term: Iteration
   definition: "Improving a tune in small steps, checking the result after each one."
+- id: capstone
+  term: Capstone
+  definition: "The final project of the course: a mini tune book of three tunes that you plan, write, check and export yourself."
+- id: self-review
+  term: Self-review
+  definition: "Reading, listening to and checking your own work against a list before you call it finished. No tool can tick the list for you."
