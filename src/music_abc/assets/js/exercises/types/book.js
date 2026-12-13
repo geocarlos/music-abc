@@ -3,26 +3,31 @@
  * editor (metadata is edited as text). The text editor is ALWAYS there, so `spec.tools` restricts the buttons, not what
  * the learner can end up with: write rubrics about the outcome. Nothing is written to disk: the answer is the text in the panel.
  * Graded with the rubric of `book.*` checks (`gradeBook`); the result is a pass/fail row per tune plus the messages
- * that belong to the whole file. "Split" here keeps the chosen tune only (Reset brings the others back); "Merge" offers
- * the learner's own books of the workspace when the app is available. */
+ * that belong to the whole file. "Split" here keeps the chosen tune only (opening the step again brings the others back; Try again does too, once the step is over); "Merge" offers
+ * the book named by `mergeFile` (a fixture), else the learner's own books of the workspace when the app is available. */
 import { t } from '../../core/i18n.js';
 import { h } from '../../core/dom.js';
 import { gradeBook } from '../../validators/grade-book.js';
 import { createTunebookPanel } from '../../tools/tunebook-panel.js';
-import { bookIo } from '../../tools/tunebook-model.js';
+import { bookIo, fixtureMergeSource } from '../../tools/tunebook-model.js';
 import { call, waitForBridge } from '../../bridge.js';
 import { graderFor } from './edit-common.js';
 
-/** The starting text: the fixture file from the compiled content, else `startingAbc`. */
-async function startingText(spec) {
-  if (typeof spec.file !== 'string') return String(spec.startingAbc || '');
-  const res = await fetch(`content/tunebooks/${spec.file}`);
-  if (!res.ok) throw new Error(`tunebooks/${spec.file}: ${res.status}`);
+/** A compiled fixture file of the course, with LF line ends. */
+async function fixtureText(file) {
+  const res = await fetch(`content/tunebooks/${file}`);
+  if (!res.ok) throw new Error(`tunebooks/${file}: ${res.status}`);
   return (await res.text()).replace(/\r\n?/g, '\n');
 }
 
-/** The learner's workspace books for "Merge", or null when there is no app (a dev page without the bridge). */
-async function mergeSourceOf() {
+/** The starting text: the fixture file from the compiled content, else `startingAbc`. */
+async function startingText(spec) {
+  return typeof spec.file === 'string' ? fixtureText(spec.file) : String(spec.startingAbc || '');
+}
+
+/** "Merge with" offers the step's `mergeFile` when it has one, else the learner's workspace books, or null when there is no app (a dev page without the bridge). */
+async function mergeSourceOf(spec) {
+  if (typeof spec.mergeFile === 'string') return fixtureMergeSource(spec.mergeFile, fixtureText);
   let api;
   try { api = await waitForBridge({ timeoutMs: 400 }); } catch { return null; }
   const io = bookIo(api, call);
@@ -69,7 +74,7 @@ export const bookType = {
     const edited = (next) => { text = next; result.replaceChildren(); ctx.onEdit(); };
     (async () => {
       try { start = await startingText(spec); } catch { if (alive) note.textContent = t('exercise.book.loadFailed'); return; }
-      const mergeSource = Array.isArray(spec.tools) && spec.tools.includes('merge') ? await mergeSourceOf() : null;
+      const mergeSource = Array.isArray(spec.tools) && spec.tools.includes('merge') ? await mergeSourceOf(spec) : null;
       if (!alive) return;
       text = start;
       note.remove();

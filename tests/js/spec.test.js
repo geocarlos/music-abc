@@ -71,7 +71,7 @@ test('the tables cover exactly the 14 types of app plan 4.5', () => {
   assert.deepEqual(fields('match'), ['categories', 'distractors', 'pairs']);
   assert.deepEqual(fields('order'), ['answer', 'constraints', 'items', 'playback']);
   assert.deepEqual(fields('prompt'), ['checklist', 'mode', 'outputRubric', 'outputSamples', 'passAt', 'paste', 'referencePrompt', 'requiredItems', 'task']);
-  assert.deepEqual(fields('book'), ['file', 'rubric', 'startingAbc', 'task', 'tools']);
+  assert.deepEqual(fields('book'), ['file', 'mergeFile', 'rubric', 'startingAbc', 'task', 'tools']);
 });
 
 for (const type of TYPES) {

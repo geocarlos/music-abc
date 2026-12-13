@@ -1,0 +1,38 @@
+%lint-expect: X_DUPLICATE BLANK_IN_TUNE HEADER_FIELD_IN_BODY
+% Checkpoint book: four tunes to tidy
+
+X:3
+T:Slow Tide
+M:3/4
+L:1/4
+R:waltz
+K:D
+C:Course exercise
+D F A | d2 A | B A F | D3 |]
+
+X:3
+T:Ridge Path
+R:March
+M:4/4
+L:1/4
+K:F
+F A c f | e c A F | G B d B | F4 |]
+
+X:5
+T:Copper Steps
+C:Course exercise
+R:march
+M:4/4
+L:1/4
+K:C
+C E G c | B G E C |
+
+D F A F | C4 |]
+
+X:8
+T:Lamp Walk
+C:Course exercise
+M:6/8
+L:1/8
+K:G
+G2 B d2 B | g3 d3 | e2 d B2 A | G6 |]

@@ -1,0 +1,26 @@
+% Three waltz and march tunes with gaps in their information fields
+
+X:1
+T:Garden Waltz
+R:waltz
+M:3/4
+L:1/4
+K:G
+G B d | g2 d | e d B | G3 |]
+
+X:2
+T:Parade Ground
+C:Course exercise
+M:4/4
+L:1/4
+K:C
+C E G c | B G E C | D F A F | C4 |]
+
+X:3
+T:Evening Waltz
+C:Course exercise
+R:Waltz
+M:3/4
+L:1/4
+K:D
+D F A | d2 A | B A F | D3 |]
