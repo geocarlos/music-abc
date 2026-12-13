@@ -17,6 +17,15 @@ function moduleCard(m) {
   const info = h('div', { cls: 'card-info' }, h('h3', { text: `${m.n}. ${m.title}` }),
     h('p', { cls: 'card-status', text: m.unlocked || m.status !== 'not_started' ? t(`home.status.${m.status}`) : t('progressMap.state.locked') }));
   if (m.planned) return h('li', { cls: 'card card--planned' }, createRing(0, { quiet: true }), info);
+  if (!m.unlocked && m.status === 'not_started') {
+    // A locked module nobody has started: its size on one line, and what opens it where open cards have their button.
+    if (m.totalUnits > 0) {
+      info.append(h('p', { cls: 'muted', text: m.minutesKnown ? t('home.size', { total: m.totalUnits, minutes: m.minutesLeft }) : t('home.stepsOf', { done: 0, total: m.totalUnits }) }));
+    }
+    // Plain text, not a link: every locked card would otherwise repeat the same orange link (the course map has the links).
+    if (m.lockReason) info.append(h('div', { cls: 'card-action' }, h('p', { cls: 'muted card-unlock', text: t('home.unlocksAfter', { title: m.lockReason.title }) })));
+    return h('li', { cls: 'card card--not_started card--locked' }, createRing(m.percent), info);
+  }
   if (m.totalUnits > 0) info.append(h('p', { cls: 'muted', text: t('home.stepsOf', { done: m.doneUnits, total: m.totalUnits }) }));
   if (!m.unlocked && m.lockReason) {
     info.append(h('p', { cls: 'card-locked' }, h('a', { text: t('home.locked', { title: m.lockReason.title }), attrs: { href: m.lockReason.href } })));
@@ -32,7 +41,7 @@ function moduleCard(m) {
     else if (c.locked) text = t('home.checkpointLocked');
     meta.push(text);
   }
-  // Each segment is one unbreakable piece, so a wrapped line never ends in a stray separator.
+  // One fact per line (no separators); each wraps inside the card.
   if (meta.length) info.append(h('p', { cls: 'muted card-meta' }, ...meta.map((text) => h('span', { cls: 'meta-seg', text }))));
   const target = cardTarget(m);
   if (target) {

@@ -146,8 +146,10 @@
       "planned": "Coming soon"
     },
     "locked": "Locked: finish {title} first",
+    "unlocksAfter": "Opens after {title}",
+    "size": "{total} steps · about {minutes} min",
     "checkpointNone": "Checkpoint: not taken yet",
-    "checkpointLocked": "Checkpoint: locked until the lessons are done",
+    "checkpointLocked": "Checkpoint: after the lessons",
     "checkpointBest": "Checkpoint: best {percent}% (70% needed)",
     "checkpointPassed": "Checkpoint passed ({percent}%)",
     "start": "Start",
