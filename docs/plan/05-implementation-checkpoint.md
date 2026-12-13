@@ -50,9 +50,11 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | docs: session 7 progress and markers | merged | #51, #56, #57 |
 | 34 ContentModule3Rhythm | merged | #52 |
 | 35 ContentModule4KeysScales | merged | #53 |
-| 36 ContentModule5IntervalsChords | merged (5.4 listen open) | #54 |
+| 36 ContentModule5IntervalsChords | merged | #54 |
 | 37 ContentModule6ShapingMelody | merged | #55 |
-| 38 ContentModule7VoicesInstruments | merged (7.1 and 7.3 listen open) | #58 |
+| 38 ContentModule7VoicesInstruments | merged | #58 |
+| docs: tasks 34 to 38 | merged | #59 |
+| app: `--preview` mode for owner checks | merged | #60 |
 | 39, 41 to 45 | not started | |
 
 Manual checks:
@@ -60,11 +62,11 @@ Manual checks:
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
 - **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
 - **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
-- **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 stay ☑️: their checks are listens with the real bank (5.4 chords on and off; 7.1 mute per voice and 7.3 instrument change), which a read cannot replace.
+- **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 needed a real listen. The owner ran `uv run music-abc --preview` (PR #60) and confirmed all three: 5.4 chords off then on and toggled, 7.1 muting each voice, and 7.3 changing voice 2 from flute (73) to acoustic bass (32). Tasks 36 and 38 are ✅.
 
 ## 2. Resume here
 
-1. **State of `main`** (`ec02a6f`, after PR #58, task 38): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 1069, content lint 55 files, and the build gives 10 modules and 38 lessons (Modules 1 to 7 written).
+1. **State of `main`** (`a9df99b`, after PR #60, the `--preview` mode): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1073, content lint 55 files, and the build gives 10 modules and 38 lessons (Modules 1 to 7 written). Tasks 1 to 38, 40 and 46 are done.
 2. **Next:**
    - **Unblocked now:** task 39 (Module 8, tune books), which needs 32 and 38.
    - **Then:** 41 (Module 9) needs 39, 40 and 46; 42 onwards follow.
@@ -72,7 +74,6 @@ Manual checks:
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
-   - **Tasks 36 and 38 (one app launch):** listen to 5.4 with chords on and off, 7.1 muting each voice, and 7.3 changing an instrument, with the real sound bank. Launch on the real course with a scratch data folder and Modules 1 to 3 seeded as done (section 4, "Owner checks (session 7)"). After the listen, mark 36 and 38 ✅.
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
@@ -579,14 +580,16 @@ Manual checks:
   - **Launch it for the owner** and give a short list per module: what to click, and what should happen.
   - **Real lessons first:** once a content task puts a widget in real lessons (task 33 for staff, build and ear; task 34 for rhythm), check on the real course instead, still with a separate data folder, so the owner's own progress is not changed.
   - **The scripts are not in the repo:** the session 6 scripts (a course generator and a PowerShell launcher) lived in the session scratchpad and are gone. Rebuild them from this note, or add a reusable launcher under `tools/` if checks keep coming.
-- **Owner checks (session 7): the real-course launcher.** The launcher ran from the main checkout:
-  1. run `npm run content:build`;
-  2. set `APPDATA` and `LOCALAPPDATA` to a scratch folder;
-  3. seed progress so the module under check is unlocked, using a short Python script run with `.venv\Scripts\python.exe` and the same `APPDATA`: `ProgressStore().update("set_lesson_status", {"lesson": "m1-l1", "status": "completed"})` for each earlier blocking lesson (ids are format-checked only);
-  4. set `MUSICABC_SOUNDBANK`;
-  5. run `.venv\Scripts\python.exe -m music_abc` in the background.
-
-  To see how far the owner got, read the scratch `MusicABC\progress.json` after the window closes. The scripts were again scratchpad-only.
+- **Owner checks (session 7, replaces the scratch launchers): the owner runs every check with `uv run music-abc --preview`.** The owner was rightly annoyed, twice, at checks only reachable through orchestrator-side scratch launchers with faked progress. Their own progress locks Modules 4+ behind Modules 1 to 3.
+  - **What `--preview` does (PR #60):** the same app with every module and lesson unlocked. It keeps separate `MusicABC-preview` data and a `Documents\MusicABC Preview` workspace, so the owner's progress is never touched. It runs beside the normal app.
+  - **How to hand over a check:**
+    - give the exact command (`uv run music-abc --preview`, or plain `uv run music-abc`);
+    - give numbered steps: module and lesson title, step number, what to click, what should be seen or heard;
+    - verify first that the command reaches the feature, for example with `evaluateProgress(manifest, emptySnapshot, {unlockAll: true})` on the built manifest;
+    - tell the owner to close any open preview window first (single instance).
+  - **Sound:** the app plays only if `src/music_abc/assets/soundbank/` exists (git-ignored; task 44 renders it). It was missing in the main checkout, and the owner heard nothing. The orchestrator copied wildcat's bank there, and the README now has the copy command. Before any listening check, confirm `is_complete(soundbank_dir())`.
+  - **Content:** the app reads the built `assets/content/`, so run `npm run content:build` on `main` before a check.
+  - **Widgets not yet in real lessons:** a check course is still needed, but it must be reachable with a documented command, not a scratch script.
 - **Session 7: merges.** The owner's "merge the PR once reviewed and CI is green" was enough for the classifier. When the owner asks to merge before a manual check, say so in the PR body and record the check as open here.
 - **Session 7: docs during a running task.** Checkpoint updates went through a sibling worktree (`../music-abc-docs` on `docs/...`), so the implementer's working tree in the main checkout stayed untouched.
 - **Session 7: usage limit.** The task 34 implementer hit the 5-hour limit and was resumed with SendMessage, as in session 5.
