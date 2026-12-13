@@ -14,6 +14,8 @@ import { clearSessions } from '../lesson/sessions.js';
 
 const LESSON_WIDTH_RANGE = [200, 2000];
 const SPLITTER_STEP = 24;
+/** The UI scale range; `settings.py` validates the same bounds. */
+export const ZOOM_RANGE = [0.8, 1.5];
 
 /** Handlers that later tasks register by name: check, hint, next, previous, save, cheatsheet, shortcuts, play. */
 export const shortcuts = {};
@@ -131,31 +133,70 @@ function setupSplitter(panes, lessonPane, persistWidth) {
   });
 }
 
+/**
+ * Decide what a key press means for the shell. Pure, so the guards can be tested without a page.
+ * - zoom (Ctrl +/-/0) works everywhere, even in a dialog or a text box;
+ * - while a modal dialog is open nothing else fires (the page behind it is inert; Escape and Tab belong to the dialog),
+ *   except that Ctrl+/ closes the cheat sheet panel and `?` closes the shortcuts panel (the same keys toggle them);
+ * - Space plays only when the focused control does not use Space itself;
+ * - the named shortcuts follow `shortcutFor`: Ctrl and Alt combinations work in text boxes, the bare `?` does not.
+ * @param {{key: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean, shiftKey?: boolean, repeat?: boolean}} e
+ * @param {{typing: boolean, ownsSpace: boolean, dialogOpen?: boolean, dialog?: 'cheatsheet'|'shortcuts'|'other'|null}} state `dialog` names the open dialog; `dialogOpen: true` means an unnamed one
+ * @returns {{type: 'zoom', delta: number}|{type: 'play', repeat: boolean}|{type: 'shortcut', name: string}|null}
+ */
+export function keyAction(e, state) {
+  const ctrl = !!(e.ctrlKey || e.metaKey);
+  if (ctrl && !e.altKey && ['=', '+', '-', '_', '0'].includes(e.key)) {
+    return { type: 'zoom', delta: e.key === '0' ? 0 : e.key === '-' || e.key === '_' ? -0.1 : 0.1 };
+  }
+  const open = state.dialog || (state.dialogOpen ? 'other' : null);
+  if (open) {
+    const name = shortcutFor(e, state.typing);
+    return name && name === open ? { type: 'shortcut', name } : null;
+  }
+  if (e.key === ' ' && !ctrl && !e.altKey && !state.ownsSpace) return { type: 'play', repeat: !!e.repeat };
+  const name = shortcutFor(e, state.typing);
+  return name ? { type: 'shortcut', name } : null;
+}
+
+/**
+ * The UI scale after a zoom key: `delta` 0 resets to 100%, else the scale moves by `delta`, rounded to 0.1 and kept in range.
+ * @param {number} current
+ * @param {number} delta
+ * @returns {number}
+ */
+export function nextZoom(current, delta) {
+  return delta === 0 ? 1 : clamp(Math.round((current + delta) * 10) / 10, ZOOM_RANGE[0], ZOOM_RANGE[1]);
+}
+
+/** The open modal dialog: 'cheatsheet', 'shortcuts', 'other' or null. */
+function openDialog() {
+  const d = document.querySelector('dialog[open]');
+  if (!d) return null;
+  return d.classList.contains('cheatsheet-panel') ? 'cheatsheet' : d.classList.contains('shortcuts-panel') ? 'shortcuts' : 'other';
+}
+const dialogOpen = () => !!openDialog();
+
 function setupKeyboard() {
   window.addEventListener('keydown', (e) => {
-    const typing = isTyping(document.activeElement);
-    const ctrl = e.ctrlKey || e.metaKey;
-    if (ctrl && !e.altKey && (e.key === '=' || e.key === '+' || e.key === '-' || e.key === '_' || e.key === '0')) {
+    const active = document.activeElement;
+    const action = keyAction(e, { typing: isTyping(active), ownsSpace: ownsSpace(active), dialog: openDialog() });
+    if (!action) return;
+    if (action.type === 'zoom') { e.preventDefault(); shortcuts.zoom?.(action.delta); return; }
+    if (action.type === 'play') {
       e.preventDefault();
-      shortcuts.zoom?.(e.key === '0' ? 0 : e.key === '-' || e.key === '_' ? -0.1 : 0.1);
+      if (!action.repeat) shortcuts.play?.();
       return;
     }
-    if (e.key === ' ' && !ctrl && !e.altKey && !ownsSpace(document.activeElement)) {
+    if (action.name === 'save') e.preventDefault(); // never let the browser's "save page" open
+    if (shortcuts[action.name]) {
       e.preventDefault();
-      if (!e.repeat) shortcuts.play?.();
-      return;
-    }
-    const name = shortcutFor(e, typing);
-    if (!name) return;
-    if (name === 'save') e.preventDefault(); // never let the browser's "save page" open
-    if (shortcuts[name]) {
-      e.preventDefault();
-      shortcuts[name]();
+      shortcuts[action.name]();
     }
   });
-  // A focused non-interactive element must not react to Space on keyup either.
+  // A focused non-interactive element must not react to Space on keyup either (and not at all while a dialog is open).
   window.addEventListener('keyup', (e) => {
-    if (e.key === ' ' && !ownsSpace(document.activeElement)) e.preventDefault();
+    if (e.key === ' ' && !dialogOpen() && !ownsSpace(document.activeElement)) e.preventDefault();
   });
 }
 
@@ -246,8 +287,9 @@ export async function boot() {
   }, 300);
   const persistWidth = (px) => { widthPending = true; widthSeq += 1; savePending(px); };
   shortcuts.zoom = (delta) => {
-    const z = store.get('settings').zoom || 1;
-    updateSettings({ zoom: delta === 0 ? 1 : clamp(Math.round((z + delta) * 10) / 10, 0.8, 1.5) });
+    const next = nextZoom(store.get('settings').zoom || 1, delta);
+    announce(t('shell.zoomChanged', { percent: Math.round(next * 100) }));
+    updateSettings({ zoom: next });
   };
 
   // Progress: queued, debounced writes (flushed on route change and when the page closes), the notice bar,
@@ -278,7 +320,9 @@ export async function boot() {
   const openPanel = (sheet) => import('../tools/cheatsheet.js').then((m) => m.toggleCheatSheetPanel(sheet || null))
     .catch(() => Status.flash(t('cheatsheet.failed'), 'error'));
   shortcuts.cheatsheet = () => openPanel(null);
-  const nav = createNav($('#nav'), { onCheatSheet: () => shortcuts.cheatsheet() });
+  shortcuts.shortcuts = () => import('./shortcuts-help.js').then((m) => m.toggleShortcutsPanel())
+    .catch(() => Status.flash(t('shortcuts.failed'), 'error'));
+  const nav = createNav($('#nav'), { onCheatSheet: () => shortcuts.cheatsheet(), onShortcuts: () => shortcuts.shortcuts() });
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('a[href^="#/cheatsheet"]') : null;
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;

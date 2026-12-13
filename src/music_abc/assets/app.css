@@ -257,7 +257,7 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .dnd-state, .dnd-mark { font-weight: 600; }
 .dnd-item[data-mark="bad"] .dnd-mark { color: var(--danger); }
 .dnd-item[data-mark="ok"] .dnd-mark { color: var(--success); }
-.dnd-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.dnd-btn:disabled { opacity: 0.5; cursor: default; }
 .lesson-complete { margin-top: 12px; }
 
 /* editing exercises (live, fill, fix, write) */
@@ -505,7 +505,7 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .build-note[data-state="right"] .note-mark { color: var(--success); }
 .build-note[data-state="wrong"] .note-mark { color: var(--danger); }
 .note-name { font-weight: 600; }
-.build-note .btn.small { min-height: 0; padding: 0 6px; font-size: 0.85rem; }
+.build-note .btn.small { padding: 0 6px; font-size: 0.85rem; }
 .ear-round { margin: 0; font-weight: 600; }
 .ear-result { margin: 0; font-weight: 600; min-height: 1.4em; }
 .ear-result[data-state="right"] { color: var(--success); }
@@ -513,3 +513,35 @@ dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: a
 .ear-abc { margin: 0; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--surface); font-family: var(--font-mono); font-size: 0.85rem; overflow-x: auto; }
 .ear-notes { display: flex; flex-direction: column; gap: 6px; }
 .ear-notetext, .ear-summary { margin: 0; }
+
+/* task 43: accessibility polish -------------------------------------------------------------- */
+/* Cheat sheets reflow (WCAG 1.4.10): tables fit the width, long ABC fragments wrap, nothing needs a horizontal scroll bar.
+ * The panels are also dialog.confirm (max-width 32rem), so they reset it to get their own width. */
+dialog.cheatsheet-panel { max-width: 92vw; width: min(44rem, 92vw); }
+dialog.shortcuts-panel { max-width: 92vw; width: min(40rem, 92vw); }
+.cheatsheet-body { min-width: 0; }
+.cheatsheet-body table { width: 100%; table-layout: auto; }
+.cheatsheet-body th, .cheatsheet-body td { overflow-wrap: break-word; }
+.cheatsheet-body code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cheatsheet-body pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; margin: 8px 0; }
+.cheatsheet-body img, .cheatsheet-body svg { max-width: 100%; height: auto; }
+.field { flex-wrap: wrap; }
+select { max-width: 100%; }
+/* Piano: white keys get a dark ring (the focus colour is too pale on white in the dark theme); the keyboard scrolls inside .build-piano. */
+.pk-white:focus-visible { outline-color: #111111; box-shadow: inset 0 0 0 6px #ffffff; }
+/* Targets are at least 32 px and grow with the UI zoom (--target is max(32px, 2rem)). */
+.build-note .btn.small, .ex-blank, .ex-fill-line, .books-act, .sandbox-open { min-height: var(--target); }
+summary { min-height: var(--target); padding-block: 4px; }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; margin: 0 4px 0 0; accent-color: var(--accent); }
+.field input[type="text"], .field input[type="password"] { min-height: var(--target); }
+.piano { min-width: calc(var(--piano-whites, 7) * 4rem); } /* a black key is half a white one: still 32 px wide */
+/* The shortcuts list. */
+dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
+.shortcuts-table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.shortcuts-table th, .shortcuts-table td { border: 1px solid var(--border-soft); padding: 4px 8px; text-align: left; vertical-align: top; }
+.shortcuts-table tbody th { white-space: nowrap; font-family: var(--font-mono); font-weight: 600; }
+/* Forced colours (Windows high contrast): keep state borders and the focus ring visible. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; }
+  .dnd-item.grabbed, .ex-src[aria-pressed="true"], .ex-tgt[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

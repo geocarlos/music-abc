@@ -25,7 +25,7 @@
   --font-mono: Consolas, "Cascadia Mono", monospace;
   --radius: 6px;
   --gap: 12px;
-  --target: 32px;
+  --target: max(32px, 2rem);
   --ui-scale: 1;
 }
 
@@ -39,7 +39,7 @@
     --text-muted: #aab2c0;
     --accent: #7fb0ff;
     --on-accent: #0b1220;
-    --border-ui: #6b7587;
+    --border-ui: #748094;
     --border-soft: #353c48;
     --focus: #7fb0ff;
     --danger: #ff8a80;
@@ -59,7 +59,7 @@
   --text-muted: #aab2c0;
   --accent: #7fb0ff;
   --on-accent: #0b1220;
-  --border-ui: #6b7587;
+  --border-ui: #748094;
   --border-soft: #353c48;
   --focus: #7fb0ff;
   --danger: #ff8a80;
