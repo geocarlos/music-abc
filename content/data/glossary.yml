@@ -241,3 +241,51 @@
 - id: contrast
   term: Contrast
   definition: "A section that sounds different from the rest, with new notes or a new rhythm, such as the B part of an AABA tune."
+- id: voice
+  term: Voice
+  definition: "One line of music with its own notes. In ABC each voice is declared with its own V: line."
+- id: melody
+  term: Melody
+  definition: "The tune: the line you could sing, usually the most prominent voice."
+- id: bass-line
+  term: Bass line
+  definition: "The lowest voice. It often plays the root of each chord and gives the music its floor."
+- id: accompaniment
+  term: Accompaniment
+  definition: "The voices that support the melody, such as chords or a slower line in the middle."
+- id: texture
+  term: Texture
+  definition: "How the voices of a piece are layered: one voice alone, a melody with accompaniment, or several equal lines."
+- id: monophony
+  term: Monophony
+  definition: "Texture with one line only, such as a person whistling a tune."
+- id: homophony
+  term: Homophony
+  definition: "Texture with a melody and an accompaniment: one voice leads and the others support it."
+- id: polyphony
+  term: Polyphony
+  definition: "Texture with several lines that are equally important and weave around each other, as in a round."
+- id: arpeggio
+  term: Arpeggio
+  definition: "A chord played one note after another instead of all at once."
+- id: register
+  term: Register
+  definition: "How high or low the notes of a voice or instrument lie, such as the low register for a bass."
+- id: parallel-thirds
+  term: Parallel thirds
+  definition: "Two voices that move together a third apart. Counting by letters, the upper voice is two letters above the lower."
+- id: general-midi
+  term: General MIDI
+  definition: "A standard list of 128 numbered instruments and a drum channel. A song can ask for an instrument by its number."
+- id: program-number
+  term: Program number
+  definition: "The General MIDI number of an instrument, from 0 to 127, set in ABC with %%MIDI program. 0 is piano and 40 is violin."
+- id: percussion
+  term: Percussion
+  definition: "Drums and other instruments that are struck. In ABC they are written in a voice with the percussion clef and the drum channel."
+- id: drum-map
+  term: Drum map
+  definition: "Lines that say which note letter plays which drum, such as %%MIDI drummap c 38 for the snare."
+- id: backbeat
+  term: Backbeat
+  definition: "A snare hit on beats 2 and 4 of a 4/4 bar, the sharp crack that gives a groove its push."
