@@ -1,0 +1,23 @@
+%lint-expect: X_DUPLICATE
+% Three tunes, two of them numbered X:1
+
+X:1
+T:Paper Boat
+M:3/4
+L:1/4
+K:F
+F A c | f2 c | A G F | F3 |]
+
+X:1
+T:Tin Roof
+M:4/4
+L:1/4
+K:C
+C D E G | A G E C | D F A F | C4 |]
+
+X:3
+T:Salt Marsh
+M:6/8
+L:1/8
+K:G
+G2 B d2 B | g3 d3 | e2 d B2 A | G6 |]

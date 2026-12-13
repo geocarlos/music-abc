@@ -228,6 +228,7 @@ export const TYPE_TABLE = Object.freeze({
     summary: 'organize a tune book file',
     fields: {
       file: S({ pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]*\.abc$/, what: 'a data/tunebooks file name ending in .abc' }), startingAbc: S(), task: S(),
+      mergeFile: S({ pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]*\.abc$/, what: 'a data/tunebooks file name ending in .abc' }),
       tools: L(E(BOOK_TOOLS), { min: 1, unique: true }), rubric: RUBRIC({ needGroup: 'book' }),
     },
     required: ['task', 'tools', 'rubric'],
@@ -543,7 +544,10 @@ const RULES = {
       s.choices.forEach((c, i) => { if (!names[i]) err('choices', 'staff_choice', `${show(c)} is not a pitch name such as E4 or Bb3`); });
     }
   },
-  bookRefs(s, env) { if (typeof s.file === 'string' && env.tunebooks && !env.tunebooks.has(s.file)) env.r.err('file', 'unknown_ref', `${s.file} is not in data/tunebooks`); },
+  bookRefs(s, env) {
+    for (const f of ['file', 'mergeFile']) if (typeof s[f] === 'string' && env.tunebooks && !env.tunebooks.has(s[f])) env.r.err(f, 'unknown_ref', `${s[f]} is not in data/tunebooks`);
+    if (typeof s.mergeFile === 'string' && !(Array.isArray(s.tools) && s.tools.includes('merge'))) env.r.err('mergeFile', 'merge_tool', 'needs the merge tool in tools, or the learner could not use it');
+  },
 };
 
 // ---- tokens -----------------------------------------------------------------------------------------------

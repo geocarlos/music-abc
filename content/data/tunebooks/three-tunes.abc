@@ -1,0 +1,22 @@
+% Three tunes in three meters, written for this course
+
+X:1
+T:Harbour Lilt
+M:6/8
+L:1/8
+K:D
+D2 F A2 F | d3 A3 | B2 d A2 F | D6 |]
+
+X:2
+T:Garden Waltz
+M:3/4
+L:1/4
+K:G
+G B d | g2 d | e d B | G3 |]
+
+X:3
+T:Brass Steps
+M:4/4
+L:1/4
+K:F
+F A c f | e c A F | G B d B | F4 |]

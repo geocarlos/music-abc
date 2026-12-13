@@ -289,3 +289,30 @@
 - id: backbeat
   term: Backbeat
   definition: "A snare hit on beats 2 and 4 of a 4/4 bar, the sharp crack that gives a groove its push."
+- id: tune-book
+  term: Tune book
+  definition: "One .abc file that holds many tunes. Each tune has its own X: number and a blank line ends it."
+- id: composer
+  term: Composer
+  definition: "The C: field, the name of the person who wrote the tune."
+- id: rhythm-type
+  term: Rhythm type
+  definition: "The R: field, the kind of tune, such as waltz, march or ballad. Spell it the same way in every tune."
+- id: group
+  term: Group
+  definition: "The G: field, a group name you choose, so related tunes can be found together."
+- id: index
+  term: Index
+  definition: "A list of the tunes of a book. In ABC it can be a comment block under % INDEX in the file header."
+- id: renumbering
+  term: Renumbering
+  definition: "Giving every tune of a book a new X: number, from 1 in file order, so that each number is unique."
+- id: split
+  term: Split
+  definition: "Cutting a book at its X: lines, so that a tune becomes a file of its own."
+- id: merge
+  term: Merge
+  definition: "Putting the tunes of two books into one file, then renumbering so that every X: is unique."
+- id: lint
+  term: Lint
+  definition: "An automatic check that lists the defects of a file, such as a repeated X: or a missing K:."

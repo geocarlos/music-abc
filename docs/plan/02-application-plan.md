@@ -301,7 +301,7 @@ Per-type fields (`check` always references registered checks by name, never code
 | `match` | `pairs:[{left,right}]` or `categories:[{id,label,items:[...]}]`; `distractors?` | pairs vs key; keyboard operable (select, then select target) |
 | `order` | `items:[{id,text}]`; `answer:[ids]` or `constraints:[{before,after}]`; `playback?:true` | equality or constraint satisfaction; reports first wrong position |
 | `prompt` | `mode: write\|repair\|followup`; `task` (the scenario); `checklist: [itemIds]` from `prompt-checklist.yml`; `requiredItems?`; `passAt?`; `outputSamples?:[sample ids]`; `paste?: bool`; `outputRubric?:[...]` ; `referencePrompt?` | prompt checklist scoring (coaching score; gate only if `requiredItems`); output validation via pre-scan + parse + bar check after fence stripping; repair routes to a `fix`-style editor |
-| `book` | `file` (a `data/tunebooks/*.abc` fixture) or `startingAbc`; `task`; `tools:[reorder,rename,delete,duplicate,split,merge,renumber]`; `rubric:[{check:book.*...}]` | book-level checks (section 5.7); per-tune pass/fail table plus file-level messages |
+| `book` | `file` (a `data/tunebooks/*.abc` fixture) or `startingAbc`; `mergeFile` (optional fixture offered under "Merge with" instead of the learner's workspace books; needs the `merge` tool); `task`; `tools:[reorder,rename,delete,duplicate,split,merge,renumber]`; `rubric:[{check:book.*...}]` | book-level checks (section 5.7); per-tune pass/fail table plus file-level messages |
 
 Check names are a closed vocabulary (the registry in section 5.4 is the single source; `spec.js` looks names and argument shapes up in it), so a typo in content fails the build without a second schema to keep in sync.
 

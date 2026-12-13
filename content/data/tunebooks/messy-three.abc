@@ -1,0 +1,24 @@
+%lint-expect: BLANK_IN_TUNE X_DUPLICATE K_MISSING
+% Three tunes with three problems
+
+X:1
+T:Fern Walk
+M:4/4
+L:1/4
+K:C
+C E G E | D F A F |
+
+E G c G | C4 |]
+
+X:1
+T:Reed Dance
+M:3/4
+L:1/4
+K:Am
+A B c | e2 c | B A ^G | A3 |]
+
+X:3
+T:Cobble Street
+M:4/4
+L:1/4
+C D E G | A G E C | D E F D | C4 |]

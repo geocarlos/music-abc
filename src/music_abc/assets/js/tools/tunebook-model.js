@@ -41,6 +41,25 @@ export function rowsOf(text) {
   }));
 }
 
+/**
+ * The one book a `book` step offers under "Merge with" when it has a `mergeFile`: a fixture of the course, not one of the
+ * learner's workspace books (which differ from learner to learner and could not be graded).
+ * @param {string} file the `data/tunebooks` file name, such as `merge-second.abc`
+ * @param {(file:string)=>Promise<string>} load reads the compiled fixture
+ * @returns {{list:()=>Promise<Array<{id:string,name:string}>>, read:(id:string)=>Promise<{ok:boolean, text?:string, error?:string}>}}
+ *   the book is named after the file, without `.abc`
+ */
+export function fixtureMergeSource(file, load) {
+  const name = String(file).replace(/\.abc$/i, '');
+  return {
+    async list() { return [{ id: file, name }]; },
+    async read(id) {
+      if (id !== file) return { ok: false, error: 'There is no such book.' };
+      try { return { ok: true, text: await load(file) }; } catch { return { ok: false, error: 'The other book could not be read.' }; }
+    },
+  };
+}
+
 /** Plain text of a row, used as the accessible name of the list item. */
 export function rowText(row, untitled = '(untitled)') {
   const extra = [row.key, row.meter].filter(Boolean).join(', ');

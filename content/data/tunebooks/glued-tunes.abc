@@ -1,0 +1,15 @@
+%lint-expect: GLUED_TUNES
+% Two tunes where the second one starts with no blank line before it
+
+X:1
+T:Rooftop Walk
+M:4/4
+L:1/4
+K:C
+C E G c | B G E C |]
+X:2
+T:Stair Steps
+M:3/4
+L:1/4
+K:G
+G A B | d B G | A3 |]

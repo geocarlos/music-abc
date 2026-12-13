@@ -868,7 +868,7 @@
     "splitFailed": "The new file was not made: {error}",
     "splitPartial": "{n} new file(s) had already been created.",
     "keepOnlyTitle": "Keep only this tune?",
-    "keepOnlyBody": "The book will hold only {title}. Reset brings the other tunes back.",
+    "keepOnlyBody": "The book will hold only {title}. To get the other tunes back, leave this lesson and open it again.",
     "keepOnly": "Keep only this tune",
     "pendingTitle": "Preview: {op}",
     "pendingSummary": "{added} line(s) added, {removed} line(s) removed.",

@@ -1,0 +1,29 @@
+% Four tunes, numbered but out of order
+
+X:5
+T:Pine Hill
+M:4/4
+L:1/4
+K:G
+G B d g | f d B G | A c e c | G4 |]
+
+X:2
+T:Amber Gate
+M:3/4
+L:1/4
+K:D
+D F A | d2 A | B A F | D3 |]
+
+X:7
+T:Delta Road
+M:6/8
+L:1/8
+K:A
+A2 c e2 c | a3 e3 | f2 e c2 B | A6 |]
+
+X:3
+T:Birch Walk
+M:4/4
+L:1/4
+K:C
+C E G c | B G E C | D F A F | C4 |]
