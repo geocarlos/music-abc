@@ -69,7 +69,8 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | task 43 feedback: Gratiosoft brand theme and font | merged | #77 |
 | task 43 feedback: design critique fixes (hierarchy, notices, home cards, tints) | merged | #78 |
 | fix: no "Show ABC text" toggle next to an editor | merged | #79 |
-| 45 | not started | |
+| docs: checkpoint after the theme and design follow-ups | merged | #80 |
+| 45 ReleaseDocsAndReadme | merged | #81 |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -83,9 +84,10 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`2d3cce8`, after PR #79): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3); the theme and design follow-ups it waited for are merged, so it can run now. Task 44 is ☑️: merged, the owner's installer check is open (item 3).
+1. **State of `main`** (`806c9d4`, after PR #81, task 45; all 46 tasks merged): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3); the theme and design follow-ups it waited for are merged, so it can run now. Task 44 is ☑️: merged, the owner's installer check is open (item 3). Task 45 is ✅: merged; every README command was run in a clean `git archive` copy, 36 relative links resolve, CI green.
 2. **Next:**
-   - **Now:** the owner checks of tasks 43 and 44 (item 3), then task 45. Task 45's README must cover `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1`, `-SoundFont`/`MUSICABC_SOUNDFONT`, `-SkipInstaller`, and its LICENSE notices must list Plus Jakarta Sans (SIL OFL 1.1, `assets/fonts/OFL.txt`) next to abcjs and GeneralUser GS.
+   - **Now:** only the owner checks of tasks 43 and 44 remain (item 3; also listed in `tools/smoke.md`). Then a first release by `docs/RELEASING.md`.
+   - Task 45 follow-ups (in PR #81): re-check `THIRD-PARTY-NOTICES.md` after any dependency bump (it follows the current `dist` inventory); Rust crate notices in `jiter` and `pydantic-core` are covered by their shipped license files; the README has no screenshots.
    - **Theme as built (owner feedback on task 43, PRs #77 to #79):**
      - Tokens: `--accent-fill #d63a00` with white `--on-accent` (4.70:1) for primary buttons, the skip link, checkbox ticks and `::selection`; `--brand` `#f55322` light / `#ff5722` dark only for graphics with no text (icon, active-tab underline, progress rings); `--accent` `#cf3200` light / `#ffbf9c` dark for links and text; `--focus` `#5b1ee1` / `#b69cff`; danger `#8f0e2c` / `#fb6f8a`.
      - Tint: the "warm-bar" variant (warm `--bar`, lightly tinted `--surface`/`--surface-2`); the subtle, medium and neutral variants are in the header comment of `tokens.css`.
