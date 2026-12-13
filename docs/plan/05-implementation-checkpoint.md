@@ -55,7 +55,10 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 38 ContentModule7VoicesInstruments | merged | #58 |
 | docs: tasks 34 to 38 | merged | #59 |
 | app: `--preview` mode for owner checks | merged | #60 |
-| 39, 41 to 45 | not started | |
+| docs: tasks 36 and 38 done, `--preview` owner checks | merged | #61 |
+| 39 ContentModule8TuneBooks | merged | #62 |
+| docs: task 39 markers | merged | #63, #64 |
+| 41 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -67,10 +70,10 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`f7859c0`, after PR #62, task 39): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 40 and 46 are done.
+1. **State of `main`** (`76edd49`, after PR #64): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 40 and 46 are done.
 2. **Next:**
    - **Unblocked now:** task 41 (Module 9, writing with AI), which needs 39, 40 and 46; 42 onwards follow.
-   - The owner stopped the session 7 chain after task 38. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
+   - Session 7 ran tasks 33 to 39 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
@@ -97,12 +100,8 @@ Manual checks:
      - `?mock=1`, `?readonly=1`, `?cancel=1`, `?progressfail=1`, `?notice=1`;
      - `?backupfail=1`, `?bookwritefail=1` (task 32);
      - `?ai=1`, `?aifail=<kind>`, `?aidelay=<ms>` (task 46).
-   - **Owner checks in the real window:** launch the app in the background from the branch's worktree:
-
-     `$env:MUSICABC_SOUNDBANK = '<W>\src\wildcat_abc_notation\assets\soundbank'; uv run python -m music_abc`
-
-     (PowerShell tool, `run_in_background`). Only one instance can run (single-instance guard): if the owner has a window open, the launch prints "already running" and exits.
-   - **Close the window before deleting its worktree.** Have the owner close the window before `gh pr merge --delete-branch`. Deleting a worktree under a running app removed its `.venv` and crashed pythonnet on shutdown (exit 82); the crash is harmless but confusing.
+   - **Owner checks in the real window:** the owner runs `uv run music-abc --preview` (or plain `uv run music-abc`) from the main checkout on `main`, with numbered steps. See section 4, "Owner checks". The old orchestrator-side launcher with `MUSICABC_SOUNDBANK` and a scratch data folder is retired.
+   - **Close the window before deleting a worktree** it runs from. Deleting a worktree under a running app removed its `.venv` and crashed pythonnet on shutdown (exit 82); harmless but confusing.
 
 ## 3. Facts later tasks must know (from reviews)
 
@@ -415,6 +414,22 @@ Manual checks:
 - **Optional lessons** (`m4-l5`, `m7-l5`) are tested not to block the checkpoint or module completion with `evaluateProgress`.
 - **Deferred (listed in each PR):** M3 checkpoint prompt "two of the notes are short" (true per bar); M4 note-count gap and minor-key regex (`K:Aaeolian`, lowercase); M5 fix accepts any symbol containing A and the `Bm` fill only `Bm`; M6 bar-5 feedback "4 of 4 fixed" next to "A new problem", slur extent ungraded, `P:` lines grader-unenforced; M7 drum channel ungraded, the rest-bar message wording ("section", "2 such bars"), the 7.2 fix not enforcing "do not change the melody", a bass in the melody's octave passing on averages.
 
+**Session 7 (task 39, Module 8)**
+- **`mergeFile` on `book` steps** (new field): names a `content/data/tunebooks` fixture that the Merge box offers instead of the workspace books. `spec.js` requires the `merge` tool and a known fixture; `fixtureMergeSource` in `tunebook-model.js` builds the source. Without it, Merge lists the workspace books.
+- **`My Tune Book` always exists:** `workspace.py` creates an empty `books/My Tune Book.abc` at start, so Merge always lists it. Merging it when empty gives "There are no tunes to merge." Lesson 8.1 relies on this: with a 1.3 save it merges, otherwise the learner types a second tune. A test pins the error text.
+- **`book` widget limits content must design around:**
+  - it has one text, so "Split to new file" in a step keeps only the chosen tune (8.4 grades keep-only-one); real multi-file split is in the Tune Books screen;
+  - the "Write index" button is hidden when `tools` is set, so an index step is typed in Edit file text and graded by `book.indexMatches`;
+  - Try again shows only when the step is terminal, so a wrong split is undone by leaving the lesson and opening it again (`books.keepOnlyBody` now says so);
+  - `order` needs every item, so "choose 3 of 5 and order them" is a `match` plus an `order` (8.3);
+  - `fill` and `fix` cannot run `book.*` checks, so every multi-tune fix is a `book` step.
+- **`book.*` grading limits:**
+  - `book.preserved` fingerprints title plus pitches and durations, so an `M:` change that leaves the notes alone still passes;
+  - nothing checks repeated information fields, and `book.consistentField R` cannot tell which R: word fits a tune;
+  - content lint does not check that a `book` solution passes its rubric; `content-m08.test.js` does.
+- **Seeded fixtures:** fields below `K:` give `HEADER_FIELD_IN_BODY` (a warning, caught by `parse.noPrescanErrors` at warn level), not `K_NOT_LAST`.
+- **Checkpoint shape:** M8 is one all-or-nothing `book` step with 10 rubric items; `sorted` accepts title order or key order.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -600,6 +615,7 @@ Manual checks:
   - Task 36: the checkpoint melody write accepted rest bars and changed chord symbols (fixed with new check options, since voices come in Module 7).
   - Task 37: valid fixes rejected by `compareToSolution`, and a silent `!f!` offered as the example decoration.
   - Task 38: none must-fix; a wording round for the shared-staff clef, the drum channel line and a forward reference.
+  - Task 39: the 8.1 fallback described a hidden Merge box that never happens (the empty My Tune Book always exists), and an 8.4 prompt claimed a tune used only C to G when it had an A. Lesson: check prose about UI state against the code that builds it.
 - **Session 7: briefing implementers with earlier review lessons** cut fix rounds: each content brief listed the patterns reviews had caught so far (verify every factual sentence, explain labels first, `compareToSolution` on fixes, block degenerate writes, don't promise what the rubric can't grade).
 - **Session 7: mark tasks as soon as they qualify** (owner instruction): update `03-task-plan.md` markers right after each merge, ✅ or ☑️, without waiting to be asked. A fresh read-only error read of a module stands in for the owner's run-through; listening checks still need a real listen.
 - **Session 7: the attribution hook checks `--body-file` before the command runs**, so write the PR body with the Write tool first, in a separate call. The commit hook can read a `-F` file only through a `C:/...` path.
