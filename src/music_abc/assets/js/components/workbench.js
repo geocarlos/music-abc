@@ -198,7 +198,8 @@ export function createWorkbench(root, opts = {}) {
   if (opts.showEditor !== false) root.appendChild(edRoot);
   root.appendChild(ntRoot);
 
-  const notation = createNotation(ntRoot, { label: opts.label });
+  // The "Show ABC text" toggle only helps when no editor already shows the text next to the score.
+  const notation = createNotation(ntRoot, { label: opts.label, textToggle: opts.showEditor === false });
   const editor = opts.showEditor !== false
     ? createEditor(edRoot, { value: text, readOnly: !!opts.readOnly, lockedLines: opts.lockedLines, label: opts.label })
     : null;
