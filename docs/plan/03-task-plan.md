@@ -73,7 +73,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 36 | ContentModule5IntervalsChords ✅ | 35 | content |
 | 37 | ContentModule6ShapingMelody ✅ | 36 | content |
 | 38 | ContentModule7VoicesInstruments ✅ | 37 | content |
-| 39 | ContentModule8TuneBooks | 32, 38 | content |
+| 39 | ContentModule8TuneBooks ✅ | 32, 38 | content |
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
 | 41 | ContentModule9WritingWithAi | 39, 40 | content |
 | 42 | CapstoneModule10 | 41 | content |
