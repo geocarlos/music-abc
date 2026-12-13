@@ -66,14 +66,14 @@ Manual checks:
 
 ## 2. Resume here
 
-1. **State of `main`** (`a9df99b`, after PR #60, the `--preview` mode): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1073, content lint 55 files, and the build gives 10 modules and 38 lessons (Modules 1 to 7 written). Tasks 1 to 38, 40 and 46 are done.
+1. **State of `main`** (`f7859c0`, after PR #62, task 39): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 38, 40 and 46 are done; task 39 is ☑️ (merged, owner check of the 1.3 → 8.1 flow pending, see item 3).
 2. **Next:**
-   - **Unblocked now:** task 39 (Module 8, tune books), which needs 32 and 38.
-   - **Then:** 41 (Module 9) needs 39, 40 and 46; 42 onwards follow.
+   - **Unblocked now:** task 41 (Module 9, writing with AI), which needs 39, 40 and 46; 42 onwards follow.
    - The owner stopped the session 7 chain after task 38. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **No manual checks are blocking.** These optional owner checks are still open:
+3. **Task 39 owner check (makes 39 ✅):** run `uv run music-abc --preview`, then: (1) open lesson 1.3, pass the write-your-tune step and press **Save to My Tune Book**; (2) open lesson 8.1, step 1; (3) choose My Tune Book in **Merge with**, press **Merge...**, then **Check** — it should pass. Without a 1.3 save, merging says "There are no tunes to merge" and the step asks you to type a second tune instead.
+   These optional owner checks are still open:
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
