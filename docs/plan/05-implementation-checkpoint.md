@@ -1,6 +1,6 @@
 # Implementation Checkpoint
 
-For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-12 (session 7).
+For: the next orchestrating implementation session. Read [`04-implementation-handoff.md`](04-implementation-handoff.md) first (process), then this file (where things stand). Last updated 2026-12-13 (session 8).
 
 ## 1. Status
 
@@ -59,7 +59,8 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | 39 ContentModule8TuneBooks | merged | #62 |
 | docs: task 39 markers | merged | #63, #64, #65, #66 |
 | 41 ContentModule9WritingWithAi | merged | #67 |
-| 42 to 45 | not started | |
+| 42 CapstoneModule10 | PR open (reviewed, approved) | #69 |
+| 43 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -68,16 +69,18 @@ Manual checks:
 - **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
 - **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 needed a real listen. The owner ran `uv run music-abc --preview` (PR #60) and confirmed all three: 5.4 chords off then on and toggled, 7.1 muting each voice, and 7.3 changing voice 2 from flute (73) to acoustic bass (32). Tasks 36 and 38 are ✅.
 - **Session 7, task 39:** merged once reviewed and CI was green (PR #62). The owner ran `uv run music-abc --preview`, saved the 1.3 tune with **Save to My Tune Book**, then in 8.1 step 1 merged My Tune Book and pressed Check: both tunes Fine, numbered 1 and 2. Task 39 is ✅.
+- **Session 8, task 41:** the owner completed the Module 9 offline run-through with `uv run music-abc --preview` (section 2, item 3 of session 7) and reported that everything worked. Task 41 is ✅.
 
 ## 2. Resume here
 
-1. **State of `main`** (`9b8c406`, after PR #67, task 41): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1150, content lint 81 files, and the build gives 10 modules and 49 lessons (Modules 1 to 9 written). Tasks 1 to 40 and 46 are done; task 41 is ☑️ (merged; owner's offline Module 9 run pending, item 3).
+1. **State of `main`** (`9b8c406`, after PR #67, task 41): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1150, content lint 81 files, and the build gives 10 modules and 49 lessons (Modules 1 to 9 written). Tasks 1 to 41 and 46 are done (task 41 confirmed by the owner in session 8). Task 42 is PR #69 (branch `feat/capstone-module-10`, commit `d6bdaa0`): reviewed and approved, with 1174 `npm test`, lint 83 files, build 10 modules and 51 lessons.
 2. **Next:**
-   - **Unblocked now:** task 42 (Module 10, capstone), which needs 41; 43 to 45 follow.
+   - **Now:** merge PR #69 (task 42) once CI is green and the owner approves, then its owner check (item 3). Task 43 follows, then 44 and 45.
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 41 owner check (makes 41 ✅):** complete Module 9 offline with the provided samples. Close any open preview window, run `uv run music-abc --preview`. If Send to Claude is enabled (a key in preview Settings, `ANTHROPIC_API_KEY`, or a CLI profile), do not press it; every step works either way.
+3. **Task 42 owner check (makes 42 ✅):** build and export a capstone book in `uv run music-abc --preview`, Module 10 (steps in PR #69 and below, to be written when it merges). The Module 9 steps below are kept for reference; the owner confirmed them in session 8.
+   **Done (task 41):** complete Module 9 offline with the provided samples. Close any open preview window, run `uv run music-abc --preview`. If Send to Claude is enabled (a key in preview Settings, `ANTHROPIC_API_KEY`, or a CLI profile), do not press it; every step works either way.
    1. Lesson 9.1: in steps 1 to 3 delete the extra `e` in bar 3, the two `!...!` decorations, and one of the two `K:D` lines, pressing Check each time. Step 4: choose the first and third options. Step 5: play the clip and choose "Hanging".
    2. Lesson 9.2: type a prompt (or Show solution), press Check; do the match and order steps.
    3. Lesson 9.3: step 1 delete the fence lines and the two chatter lines; step 2 delete the `d` in bar 2 and add `G` at the end of bar 3; do the match step; step 4 (Lantern Walk preloaded) write a repair prompt (or Show solution), Check.
