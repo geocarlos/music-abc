@@ -77,7 +77,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
 | 41 | ContentModule9WritingWithAi ✅ | 39, 40 | content |
 | 42 | CapstoneModule10 ✅ | 41 | content |
-| 43 | AccessibilityAndThemePolish | 42 | polish |
+| 43 | AccessibilityAndThemePolish ☑️ | 42 | polish |
 | 44 | PackagingSoundbankInstaller | 43 | release |
 | 45 | ReleaseDocsAndReadme | 44 | release |
 | 46 | ClaudeAssistant ✅ (run after 40, before 41) | 40 | tools |
@@ -782,7 +782,7 @@ Author Module 10, the capstone validator configuration and the "can do" summary.
   - Summary lists each outcome with the exercises that proved it.
 - **Review focus**: criteria equal content plan section 5; stretch items bonus only.
 
-## 43. AccessibilityAndThemePolish
+## 43. AccessibilityAndThemePolish ☑️
 Close the accessibility, contrast and motion requirements across the app.
 
 - **Depends on**: 42
