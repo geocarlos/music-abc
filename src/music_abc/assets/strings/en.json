@@ -727,6 +727,8 @@
   "workshop.sample.voices-misaligned": "Two voices that do not line up",
   "workshop.sample.invalid-decoration": "Decorations that do not exist",
   "workshop.sample.clean-tune": "A clean tune",
+  "workshop.sample.lantern-path": "A clean tune to change with a follow-up",
+  "workshop.sample.two-voice-walk": "A clean tune with two voices",
   "workshop.paste.hint": "Paste the whole answer, even with the extra text around the tune. It is checked and cleaned here.",
   "workshop.replaceTitle": "Replace your work?",
   "workshop.replaceBody": "The text you pasted or repaired has not been saved. Continue and replace it?",

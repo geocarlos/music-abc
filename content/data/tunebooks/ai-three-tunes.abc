@@ -1,0 +1,26 @@
+%lint-expect: X_DUPLICATE GLUED_TUNES BAR_LENGTH
+% Three tunes as an AI wrote them
+
+X:1
+T:Ferry Bell
+C:Anonymous
+R:waltz
+M:3/4
+L:1/4
+K:F
+F A c | f2 e | d c A | F3 |]
+
+X:1
+T:River Steps
+C:Anonymous
+R:march
+M:4/4
+L:1/4
+K:D
+D F A d | c B A F | G B d g e | f4 |]
+X:3
+T:Hill Song
+M:6/8
+L:1/8
+K:Am
+A2 c e2 c | B3 G3 | A2 B c2 e | A6 |]
