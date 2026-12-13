@@ -63,17 +63,17 @@ Manual checks:
 - **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
 - **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
 - **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 needed a real listen. The owner ran `uv run music-abc --preview` (PR #60) and confirmed all three: 5.4 chords off then on and toggled, 7.1 muting each voice, and 7.3 changing voice 2 from flute (73) to acoustic bass (32). Tasks 36 and 38 are ✅.
+- **Session 7, task 39:** merged once reviewed and CI was green (PR #62). The owner ran `uv run music-abc --preview`, saved the 1.3 tune with **Save to My Tune Book**, then in 8.1 step 1 merged My Tune Book and pressed Check: both tunes Fine, numbered 1 and 2. Task 39 is ✅.
 
 ## 2. Resume here
 
-1. **State of `main`** (`f7859c0`, after PR #62, task 39): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 38, 40 and 46 are done; task 39 is ☑️ (merged, owner check of the 1.3 → 8.1 flow pending, see item 3).
+1. **State of `main`** (`f7859c0`, after PR #62, task 39): the suites pass. Python has 271 tests (1 skipped off Windows), `npm test` 1107, content lint 71 files, and the build gives 10 modules and 43 lessons (Modules 1 to 8 written). Tasks 1 to 40 and 46 are done.
 2. **Next:**
    - **Unblocked now:** task 41 (Module 9, writing with AI), which needs 39, 40 and 46; 42 onwards follow.
    - The owner stopped the session 7 chain after task 38. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 39 owner check (makes 39 ✅):** run `uv run music-abc --preview`, then: (1) open lesson 1.3, pass the write-your-tune step and press **Save to My Tune Book**; (2) open lesson 8.1, step 1; (3) choose My Tune Book in **Merge with**, press **Merge...**, then **Check** — it should pass. Without a 1.3 save, merging says "There are no tunes to merge" and the step asks you to type a second tune instead.
-   These optional owner checks are still open:
+3. **No manual checks are blocking.** These optional owner checks are still open:
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).

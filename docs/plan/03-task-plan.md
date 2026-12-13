@@ -726,7 +726,7 @@ Author Module 7 (5 lessons, 7.5 optional) and Checkpoint 7.
   - Manual listening check of 7.1 (mute per voice) and 7.3 (instrument change) in the real app with the bank (PR note).
 - **Review focus**: no global instrument override in lessons; register advice sound; drum voice playing.
 
-## 39. ContentModule8TuneBooks ☑️
+## 39. ContentModule8TuneBooks ✅
 Author Module 8 (4 lessons) and Checkpoint 8, with original book fixtures.
 
 - **Depends on**: 32, 38
