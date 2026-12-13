@@ -253,3 +253,19 @@ test('buildCourse with unlockAll leaves nothing locked; without it Module 2 is l
   }
   assert.equal(lockReason(open, 'm1-l2'), null);
 });
+
+test('cardTarget: Start, Continue and Review; a finished module reviews its first lesson; a planned one has no button', async () => {
+  const { cardTarget } = await import('../../src/music_abc/assets/js/shell/home-model.js');
+  const fresh = mod(course({}), 'm1');
+  assert.deepEqual([cardTarget(fresh).kind, cardTarget(fresh).item.id], ['start', 'm1-l1']);
+  const going = mod(course({ lessons: { 'm1-l1': lesson(['m1-l1-s1']) } }), 'm1');
+  assert.equal(cardTarget(going).kind, 'continue');
+  const done = course({
+    lessons: { 'm1-l1': lesson(['m1-l1-s1', 'm1-l1-s2']), 'm1-l2': lesson(['m1-l2-s1']) },
+    checkpoints: { 'm1-cp': { best: 0.8, passed: true, attempts: [{ at: 'x', score: 0.8, checks: {} }] } },
+  });
+  const finished = mod(done, 'm1');
+  assert.equal(finished.firstOpen, null, 'nothing left to open');
+  assert.deepEqual([cardTarget(finished).kind, cardTarget(finished).item.id], ['review', 'm1-l1']);
+  assert.equal(cardTarget({ planned: true, status: 'planned', firstOpen: null, lessons: [], checkpoint: null }), null);
+});

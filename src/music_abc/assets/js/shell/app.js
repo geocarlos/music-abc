@@ -374,6 +374,11 @@ export async function boot() {
     if (!first) focusElement(shown.heading);
     first = false;
   }, { canLeave: () => (leaveGuard ? leaveGuard() : true) });
+  // abcjs measures its text while it draws, so the UI font must be loaded before the first score is drawn (a late redraw would
+  // leave the player and cursor pointing at the first drawing). The wait is short: without the font abcjs falls back to sans-serif.
+  if (document.fonts && document.fonts.load) {
+    await Promise.race([document.fonts.load('16px "Plus Jakarta Sans"').catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+  }
   router.start();
 }
 

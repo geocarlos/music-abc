@@ -301,7 +301,7 @@ export function createTunebookPanel(root, o) {
     }
     parts.push(h('p', { cls: 'muted', text: t('books.backupFirst') }));
     if (plan.type !== 'split') parts.push(diffBox(pv.diff));
-    const write = button(t('books.write'), () => finishPending(true), 'btn primary');
+    const write = button(t('books.write'), () => finishPending(true), o.primary === false ? 'btn' : 'btn primary');
     const cancel = button(t('dialog.cancel'), () => finishPending(false));
     parts.push(h('div', { cls: 'books-pending-actions' }, cancel, write));
     pendingBox.replaceChildren(...parts);

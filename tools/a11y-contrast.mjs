@@ -19,8 +19,16 @@ export const PAIRS = [
   ['text', 'bg', TEXT, 'body text'], ['text', 'surface', TEXT, 'text on panels'], ['text', 'surface-2', TEXT, 'text on raised panels'],
   ['text-muted', 'bg', TEXT, 'muted text'], ['text-muted', 'surface', TEXT, 'muted text on panels'], ['text-muted', 'surface-2', TEXT, 'muted text on raised panels'],
   ['accent', 'bg', TEXT, 'links'], ['accent', 'surface', TEXT, 'links on panels'], ['accent', 'surface-2', TEXT, 'links on raised panels'],
-  ['on-accent', 'accent-fill', TEXT, 'primary buttons, skip link, selected buttons (near-black on brand orange)'],
-  ['accent-fill', 'bg', UI, 'brand orange button fill against the page'],
+  ['on-accent', 'accent-fill', TEXT, 'primary buttons, skip link, selected buttons (white on the deep brand orange)'],
+  ['accent-fill', 'bg', UI, 'primary button fill against the page'], ['accent-fill', 'surface', UI, 'primary button fill on panels'],
+  // The top bar has its own surface token (--bar); --brand is the bright #ff5722, used only for graphics that carry no text.
+  ['text', 'bar', TEXT, 'top bar text'], ['text-muted', 'bar', TEXT, 'muted text in the top bar'], ['accent', 'bar', TEXT, 'links in the top bar'],
+  ['brand', 'bar', UI, 'active-tab underline in the top bar'], ['accent-fill', 'bar', UI, 'primary button fill in the top bar'],
+  ['border-ui', 'bar', UI, 'control borders in the top bar'], ['focus', 'bar', UI, 'focus ring in the top bar'],
+  ['brand', 'bg', UI, 'progress ring arc on the page'], ['brand', 'surface', UI, 'progress ring arc on a module card'],
+  // The primary button's edge is its --accent border: it carries the boundary where the deep fill alone is under 3:1 (dark raised panels).
+  ['accent', 'surface', UI, 'primary button border on panels'], ['accent', 'surface-2', UI, 'primary button border on raised panels'], ['accent', 'bar', UI, 'primary button border in the top bar'],
+  ['text-muted', 'bg', UI, 'no-sound notice icon on the page'], ['text-muted', 'surface', UI, 'no-sound notice icon on panels'],
   ['danger', 'bg', TEXT, 'error text'], ['danger', 'surface', TEXT, 'error text on panels'], ['danger', 'surface-2', TEXT, 'error text on raised panels'],
   ['success', 'bg', TEXT, 'success text'], ['success', 'surface', TEXT, 'success text on panels'], ['success', 'surface-2', TEXT, 'success text on raised panels'],
   ['warning', 'bg', TEXT, 'warning text'], ['warning', 'surface', TEXT, 'warning text on panels'], ['warning', 'surface-2', TEXT, 'warning text on raised panels'],

@@ -135,6 +135,7 @@ for (const [family, types] of Object.entries(FAMILIES)) {
         const html = el.outerHTML;
         assert.ok(html.length > 50, `${type} in ${id} built something`);
         assert.deepEqual(scanHtml(html), [], `${type} in ${id}`);
+        assert.doesNotMatch(html, /class="[^"]*\bprimary\b/, `${type} in ${id}: a widget draws no primary button (the step runner owns it)`);
         if (['live', 'fill', 'fix', 'write', 'staff'].includes(type)) assert.match(html, /role="img"[^>]*aria-label="[^"]+"/, `${type} in ${id}: the score has a label`);
         // The fresh widget is the state a learner meets first; mark states are checked in the unit tests of each widget.
         quiet(() => widget.destroy());

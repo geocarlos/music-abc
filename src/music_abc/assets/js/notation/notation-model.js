@@ -123,3 +123,17 @@ export function unionBox(boxes) {
   }
   return x1 === Infinity ? null : { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
 }
+
+/** The UI font (with fallbacks) for the words abcjs draws (title, tempo, annotations, chord symbols ...). abcjs's own default is a serif
+ * (Times) and Helvetica; the music symbols are not text and stay as they are. */
+export const SCORE_FONT_FACE = '"Plus Jakarta Sans", "Segoe UI", sans-serif';
+/** abcjs `%%xxxfont` options with abcjs's default size and style, so only the face changes. */
+const SCORE_FONT_SIZES = {
+  titlefont: '20', subtitlefont: '16', composerfont: '14 italic', tempofont: '15 bold', annotationfont: '12', gchordfont: '12',
+  partsfont: '15', textfont: '16', wordsfont: '16', vocalfont: '13 bold', historyfont: '16', infofont: '14 italic',
+  measurefont: '14 italic', repeatfont: '13', voicefont: '13 bold', headerfont: '12', footerfont: '12',
+};
+/** @returns {Record<string,string>} the `format` render parameter of abcjs: every text font set to the UI font */
+export function scoreFormat() {
+  return Object.fromEntries(Object.entries(SCORE_FONT_SIZES).map(([k, v]) => [k, `${SCORE_FONT_FACE} ${v}`]));
+}

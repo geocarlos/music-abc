@@ -50,7 +50,7 @@ export const writeType = {
       say(msg); paint();
     }
     if (toBook) {
-      saveBtn = button(t('exercise.write.save'), save, 'btn primary');
+      saveBtn = button(t('exercise.write.save'), save, 'btn');
       status = h('p', { cls: 'muted ex-note', attrs: { role: 'status' } });
       el.append(h('div', { cls: 'ex-write-actions' }, saveBtn), status);
       if (!ctx.saveToBook) say(t('exercise.write.noBook'));

@@ -4,8 +4,17 @@
  * two copies identical.
  *
  * Gratiosoft brand: orange accent, purple focus. --accent is the orange used as TEXT and graphics (links,
- * cursor, marks): a darker orange in light, a lighter one in dark. --accent-fill (#ff5722) is the brand orange
- * for button fills, always with --on-accent (#1a1a1a) text. Danger is a dark crimson (light) / mid pink-red (dark): it differs from the orange, and from text and ink, in lightness as well as hue (checked as pairs in tools/a11y-contrast.mjs).
+ * cursor, marks): a darker orange in light, a lighter one in dark. --accent-fill (#d63a00, a deep brand orange) is the
+ * fill of buttons, checkboxes and the skip link, always with white --on-accent text (4.7:1). --brand (#ff5722, #f55322 in light so it keeps 3:1 on the tinted bar) is the bright
+ * brand orange for graphics that carry no text (the progress ring arc, the active-tab underline, the app icon).
+ *
+ * Surfaces carry a faint orange tint (--surface, --surface-2, --bar are the brand orange mixed into white in light and, more
+ * gently, into the dark greys in dark). TINT VARIANTS (change only --surface, --surface-2, --bar (and where noted --brand, --accent) per theme, then run node tools/a11y-contrast.mjs):
+ *   warm-bar (default) light --surface #fff8f6 --surface-2 #fff2ed --bar #ffeee9, --brand #f55322 | dark #212127 #302f36 #2a2327
+ *   subtle             light #fff8f6 #fff2ed #fff8f6, --brand #ff5722 | dark #212127 #302f36 #212127
+ *   medium             light #fff5f2 #ffebe4 #fff5f2, --brand #fc5622, --accent #cd3200 | dark #242227 #343036 #242227
+ *   neutral (task 43) light #f8f9fa #f1f3f5 --bar = --surface | dark #1c2027 #272d37
+ * Danger is a dark crimson (light) / mid pink-red (dark): it differs from the orange, and from text and ink, in lightness as well as hue (checked as pairs in tools/a11y-contrast.mjs).
  *
  * Third-party notice: the UI font Plus Jakarta Sans (c) 2020 The Plus Jakarta Sans Project Authors
  * (the tokotype PlusJakartaSans repository on GitHub), SIL Open Font License 1.1; the licence text is fonts/OFL.txt
@@ -19,13 +28,15 @@
 :root {
   color-scheme: light;
   --bg: #ffffff;
-  --surface: #f8f9fa;
-  --surface-2: #f1f3f5;
+  --surface: #fff8f6;
+  --surface-2: #fff2ed;
+  --bar: #ffeee9;
   --text: #1e293b;
   --text-muted: #4a4a4a;
   --accent: #cf3200;
-  --accent-fill: #ff5722;
-  --on-accent: #1a1a1a;
+  --accent-fill: #d63a00;
+  --on-accent: #ffffff;
+  --brand: #f55322;
   --border-ui: #737d8c;
   --border-soft: #dee2e6;
   --focus: #5b1ee1;
@@ -47,17 +58,19 @@
   :root[data-theme="auto"] {
     color-scheme: dark;
     --bg: #14171c;
-    --surface: #1c2027;
-    --surface-2: #272d37;
+    --surface: #212127;
+    --surface-2: #302f36;
+    --bar: #2a2327;
     --text: #e8ebf0;
     --text-muted: #aab2c0;
     --accent: #ffbf9c;
-    --accent-fill: #ff5722;
-    --on-accent: #1a1a1a;
+    --accent-fill: #d63a00;
+    --on-accent: #ffffff;
+    --brand: #ff5722;
     --border-ui: #748094;
     --border-soft: #353c48;
     --focus: #b69cff;
-    --danger: #f8607e;
+    --danger: #fb6f8a;
     --success: #6fd08c;
     --warning: #f0b955;
     --paper: #1c2027;
@@ -68,17 +81,19 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #14171c;
-  --surface: #1c2027;
-  --surface-2: #272d37;
+  --surface: #212127;
+  --surface-2: #302f36;
+  --bar: #2a2327;
   --text: #e8ebf0;
   --text-muted: #aab2c0;
   --accent: #ffbf9c;
-  --accent-fill: #ff5722;
-  --on-accent: #1a1a1a;
+  --accent-fill: #d63a00;
+  --on-accent: #ffffff;
+  --brand: #ff5722;
   --border-ui: #748094;
   --border-soft: #353c48;
   --focus: #b69cff;
-  --danger: #f8607e;
+  --danger: #fb6f8a;
   --success: #6fd08c;
   --warning: #f0b955;
   --paper: #1c2027;

@@ -36,19 +36,21 @@ a { color: var(--accent); }
 /* ---- Top bar ------------------------------------------------------------------------------- */
 #topbar {
   display: flex; align-items: center; gap: var(--gap); flex: none;
-  padding: 4px 12px; background: var(--surface); border-bottom: 1px solid var(--border-soft);
+  padding: 4px 12px; background: var(--bar); border-bottom: 1px solid var(--border-soft);
 }
-.brand { font-weight: 600; margin-right: 8px; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; margin-right: 8px; white-space: nowrap; }
+.brand-icon { flex: none; width: 1.5rem; height: 1.5rem; }
 #nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
 #nav .spacer { flex: 1; }
 
 .nav-item {
   display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); padding: 0 10px;
-  color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+  color: var(--text); background: transparent; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: var(--radius);
   font: inherit; text-decoration: none; cursor: pointer;
 }
 .nav-item:hover { background: var(--surface-2); }
-.nav-item[aria-current="page"] { border-color: var(--border-ui); background: var(--bg); font-weight: 600; }
+/* The current page: a bold label and a brand-orange underline (the shape cue; aria-current carries it for assistive technology). */
+.nav-item[aria-current="page"] { border-bottom-color: var(--brand); border-radius: var(--radius) var(--radius) 0 0; font-weight: 700; }
 .nav-item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Panes --------------------------------------------------------------------------------- */
@@ -66,6 +68,8 @@ a { color: var(--accent); }
 #lesson-pane h1, #main h1 { margin-top: 0; font-size: 1.5rem; }
 #main h2 { font-size: 1.2rem; }
 #lesson-pane h1:focus, #main h1:focus { outline: none; }
+/* Headings and labels the app focuses by script (tabindex -1, so Tab never reaches them) take focus for screen readers without the heavy box. */
+:is(h1, h2, h3, h4, p)[tabindex="-1"]:focus { outline: none; }
 
 #splitter {
   cursor: col-resize; background: var(--border-soft); touch-action: none;
@@ -205,19 +209,24 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .ex-note { margin: 0; }
 
 /* ---- Lessons and exercises ------------------------------------------------------------------ */
-.crumbs { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.9rem; }
+.crumbs { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 0.9rem; }
+.crumbs li { flex: 0 0 auto; white-space: nowrap; }
+.crumbs li.crumb-mid, .crumbs li.crumb-last { flex: 0 1 auto; min-width: 4ch; overflow: hidden; text-overflow: ellipsis; }
 .crumbs li + li::before { content: "\203A"; margin-right: 8px; color: var(--text-muted); }
 .lesson-step { margin: 16px 0; }
 .lesson-step h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.lesson-step .step-label { font-size: 0.85rem; font-weight: 600; margin: 0 0 4px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .lesson-step.past { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; }
 .lesson-step.past summary { cursor: pointer; }
 .key-point { border-left: 4px solid var(--accent); padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
 .key-point-label { margin: 0; font-weight: 600; }
 .lesson-example { margin: 12px 0; }
 .step-title { margin-top: 0; font-size: 1.2rem; }
-.step-controls, .step-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.step-nav { border-top: 1px solid var(--border-ui); padding-top: 12px; }
-.fb { margin: 12px 0; }
+.step-controls, .step-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+/* Actions and step navigation share one row right under the feedback (Previous and Next sit at the end of it). */
+.step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 8px 0; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+.step-nav { margin-left: auto; }
+.fb { margin: 8px 0; }
 .fb[data-kind="fail"] .fb-live, .fb[data-kind="success"] .fb-live, .fb[data-kind="info"] .fb-live { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; background: var(--surface); }
 .fb[data-kind="fail"] .fb-live { border-left: 4px solid var(--danger); }
 .fb[data-kind="success"] .fb-live { border-left: 4px solid var(--success); }
@@ -295,16 +304,21 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ring { position: relative; display: inline-flex; flex: none; width: 4rem; height: 4rem; align-items: center; justify-content: center; }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring-track { stroke: var(--border-soft); stroke-width: 3.5; }
-.ring-value { stroke: var(--accent); stroke-width: 3.5; }
+.ring-value { stroke: var(--brand); stroke-width: 3.5; }
 .ring-text { position: relative; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .home-continue { margin-bottom: 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .card { display: flex; gap: 12px; align-items: flex-start; padding: 12px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); }
+.card-info { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+.card-action { margin-top: auto; padding-top: 8px; }
+.card-meta { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.meta-seg { white-space: nowrap; }
+.card-lesson { margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
 .card--locked, .card--planned { border-style: dashed; border-color: var(--border-ui); }
 .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .card p { margin: 2px 0; }
-.card .btn { margin-top: 6px; }
+.card .btn { margin-top: 2px; min-width: 6rem; justify-content: center; }
 .card-status { font-weight: 600; }
 
 .pmap { display: flex; flex-direction: column; gap: 16px; }
@@ -341,6 +355,9 @@ dialog.confirm h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .field[hidden] { display: none; }
 .sandbox { display: flex; flex-direction: column; gap: 8px; }
 .sandbox-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The file actions sit in their own row; the player bar below is a separate strip, so the two kinds of control never read as one list. */
+.sandbox > .sandbox-bar { padding-bottom: 8px; border-bottom: 1px solid var(--border-soft); }
+.sandbox .wb-bar { gap: 6px; padding: 4px 6px; background: var(--surface-2); border-radius: var(--radius); }
 .sandbox-status { margin: 0; color: var(--text-muted); }
 .sandbox-status--dirty { color: var(--warning); font-weight: 600; }
 .sandbox-main { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
@@ -380,6 +397,7 @@ dialog.confirm h2 { margin: 0 0 8px; font-size: 1.2rem; }
 dialog.cheatsheet-panel { width: min(44rem, 92vw); max-height: 85vh; overflow: auto; }
 .cheatsheet-body table { border-collapse: collapse; margin: 8px 0; }
 .cheatsheet-body th, .cheatsheet-body td { border: 1px solid var(--border-soft); padding: 4px 8px; text-align: left; }
+.cheatsheet-body thead th, .cheatsheet-body th[scope="col"] { background: var(--surface-2); }
 .cheatsheet-body code { font-family: var(--font-mono); }
 .toasts-live { display: flex; flex-direction: column; gap: 8px; }
 .toasts { position: fixed; right: 16px; bottom: 48px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(28rem, 90vw); }
@@ -564,3 +582,20 @@ dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
 }
 ::selection { background: var(--accent-fill); color: var(--on-accent); }
 @media (forced-colors: active) { .btn.primary { background: ButtonFace; color: ButtonText; border-color: ButtonText; } }
+
+/* Sound notices: a quiet info line (icon plus muted text), not a button-like box. The icon is a decorative CSS mask. Live-region roles stay on the element. */
+.notice.ex-note, .notice.wb-banner {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 0; border: 0; background: transparent;
+  color: var(--text-muted); font-size: 0.9rem;
+}
+.notice.ex-note { flex: 1 1 14rem; }
+.notice.ex-note[hidden], .notice.wb-banner[hidden] { display: none; }
+.notice.ex-note::before, .notice.wb-banner::before {
+  content: ""; flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .nav-item[aria-current="page"] { border-bottom-color: Highlight; }
+  .notice.ex-note::before, .notice.wb-banner::before { background: CanvasText; }
+}

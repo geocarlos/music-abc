@@ -21,13 +21,13 @@ export async function askConsent() {
 /**
  * @param {{api: object, host: HTMLElement, uid: string, getPrompt: () => string, getMode: () => string,
  *   getContext?: (() => string)|null, onAnswer: (text: string) => (void|Promise<void>), onBusy?: (busy: boolean) => void,
- *   announce?: (msg: string) => void}} o `getContext` (repair and follow-up) adds an "include the tune" tick box
+ *   announce?: (msg: string) => void, primary?: boolean}} o `primary: false` (inside a lesson step, where the step runner owns the primary button) draws Send as a normal button; `getContext` (repair and follow-up) adds an "include the tune" tick box
  * @returns {{refresh: () => Promise<void>, update: () => void, destroy: () => void, sendBtn: HTMLButtonElement}}
  */
 export function mountAiSend(o) {
   const { api } = o;
   let alive = true; let status = null; let busy = false; let run = 0;
-  const sendBtn = /** @type {HTMLButtonElement} */ (button(t('ai.send'), () => send(), 'btn primary'));
+  const sendBtn = /** @type {HTMLButtonElement} */ (button(t('ai.send'), () => send(), o.primary === false ? 'btn' : 'btn primary'));
   const cancelBtn = /** @type {HTMLButtonElement} */ (button(t('ai.cancel'), () => cancel()));
   cancelBtn.hidden = true;
   const busyNote = h('span', { cls: 'muted ai-busy', attrs: { role: 'status' } });
