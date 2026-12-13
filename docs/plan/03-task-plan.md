@@ -78,7 +78,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 41 | ContentModule9WritingWithAi ✅ | 39, 40 | content |
 | 42 | CapstoneModule10 ✅ | 41 | content |
 | 43 | AccessibilityAndThemePolish ☑️ | 42 | polish |
-| 44 | PackagingSoundbankInstaller ☑️ | 43 | release |
+| 44 | PackagingSoundbankInstaller ✅ | 43 | release |
 | 45 | ReleaseDocsAndReadme ✅ | 44 | release |
 | 46 | ClaudeAssistant ✅ (run after 40, before 41) | 40 | tools |
 
@@ -796,7 +796,7 @@ Close the accessibility, contrast and motion requirements across the app.
   - `npm test`, lint and Python suite green.
 - **Review focus**: never color alone for pass/fail; focus order logical; reduced motion honored.
 
-## 44. PackagingSoundbankInstaller ☑️
+## 44. PackagingSoundbankInstaller ✅
 Sound bank tool, PyInstaller spec, Inno Setup script and build script.
 
 - **Depends on**: 43
