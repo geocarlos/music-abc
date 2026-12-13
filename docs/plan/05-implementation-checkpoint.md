@@ -47,26 +47,32 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | docs: session 6 checkpoint, owner checks of 28 to 30 | merged | #47, #48 |
 | docs: session 6 end state | merged | #49 |
 | 33 ContentModule2Pitch | merged | #50 |
-| 34 ContentModule3Rhythm | in progress (branch `feat/content-module-3`) | |
-| 35 to 39, 41 to 45 | not started | |
+| docs: session 7 progress and markers | merged | #51, #56, #57 |
+| 34 ContentModule3Rhythm | merged | #52 |
+| 35 ContentModule4KeysScales | merged | #53 |
+| 36 ContentModule5IntervalsChords | merged (5.4 listen open) | #54 |
+| 37 ContentModule6ShapingMelody | merged | #55 |
+| 38 ContentModule7VoicesInstruments | merged (7.1 and 7.3 listen open) | #58 |
+| 39, 41 to 45 | not started | |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
 - **Session 5:** the owner confirmed task 26 (all 7 sandbox checks) and task 46 (all 9 real-key checks). The owner approved tasks 27, 32 and 40 and completed module 1 in the real app.
 - **Session 6:** the owner confirmed all the manual checks of tasks 28, 29 and 30 (all OK). They were run on a check course where each test lesson is its own module (see section 4, "Owner checks").
 - **Session 7:** the owner asked to merge task 33 once it was reviewed and CI was green, so it merged before the manual run-through. The app was launched for the check on the real course with a scratch data folder. The owner went through Module 1 and steps 1 to 4 of lesson 2.1, closed the window, and said to move on. The owner then waived the rest of the run-through, provided no errors were found. The orchestrator re-read every Module 2 lesson and the checkpoint (pitches, octave marks, staff positions in both clefs, ledger lines, half and whole steps, bar totals, the checkpoint solutions), found no errors, and marked task 33 done.
+- **Session 7, tasks 34 to 38:** the owner asked for each PR to merge once reviewed and CI is green, so they merged before their manual checks. The owner then waived the module run-throughs for tasks 34, 35 and 37, provided an error read found no errors. Three fresh read-only agents checked Modules 3, 4 and 6 (every ABC block, theory statement, answer and audioAlt, with the real graders) and found none, so those tasks are ✅. Tasks 36 and 38 stay ☑️: their checks are listens with the real bank (5.4 chords on and off; 7.1 mute per voice and 7.3 instrument change), which a read cannot replace.
 
 ## 2. Resume here
 
-1. **State of `main`** (`8750a0c`, after PR #50, task 33): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 960, content lint 20 files, and the build gives 10 modules and 8 lessons.
+1. **State of `main`** (`ec02a6f`, after PR #58, task 38): the suites pass. Python has 266 tests (1 skipped off Windows), `npm test` 1069, content lint 55 files, and the build gives 10 modules and 38 lessons (Modules 1 to 7 written).
 2. **Next:**
-   - **In progress:** task 34 (Module 3, rhythm and meter) on `feat/content-module-3` in the main checkout. Its implementer stopped once on a usage limit and was resumed. After it reports: fresh review, PR, merge once reviewed and CI is green (owner instruction, session 7).
-   - **Then:**
-     - the content chain 35 to 39 follows (35 needs 34);
-     - 41 (Module 9) needs 39, 40 and 46.
+   - **Unblocked now:** task 39 (Module 8, tune books), which needs 32 and 38.
+   - **Then:** 41 (Module 9) needs 39, 40 and 46; 42 onwards follow.
+   - The owner stopped the session 7 chain after task 38. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
 3. **No manual checks are blocking.** These optional owner checks are still open:
+   - **Tasks 36 and 38 (one app launch):** listen to 5.4 with chords on and off, 7.1 muting each voice, and 7.3 changing an instrument, with the real sound bank. Launch on the real course with a scratch data folder and Modules 1 to 3 seeded as done (section 4, "Owner checks (session 7)"). After the listen, mark 36 and 38 ✅.
    - **Session 4 list:** lesson runtime, progress and settings, choice and editing widgets (screen reader, contrast, narrow layout, real audio).
    - **Prompt widget and workshop:** the wording.
    - **Task 32:** mouse and keyboard reorder and renumber in the real app (approved without a recorded run).
@@ -387,6 +393,27 @@ Manual checks:
   - **Checkpoint 2:** weights 3/3/4. Its write rubric: parses, `clef=bass`, 4 bars that match, notes from `C,` to `c`.
   - **Deferred:** the `m2-l3-s1` live goal has no bar-length check; the checkpoint write's `clef=bass` match is unanchored; `m2-l2-s4` is acknowledgement-only.
 
+**Session 7 (tasks 34 to 38)**
+- **Checks added or changed** (all off by default where optional; messages in `en.json`; tests in `checks-extended.test.js`):
+  - `has.tie` (task 34) counts a tie only when the next non-grace event is a note or chord of the same pitch; abcjs sets the tie flag on any hyphen, and a rest breaks a tie.
+  - `tie.samePitch` (task 37): every tie joins two notes of the same pitch (fails into a rest, to another note, or at the end of the tune).
+  - `structure.relation {a, b, relation: same|varied|different, barsPerPart, differ?}` (task 37): compares written sections bar by bar (pitch and length; pickup skipped; repeats not expanded). A rest-only bar fails, which content also uses to reject rest bars (`a` against itself). A bad `differ` gives `check.bad_args`. Lenient: a transposed copy passes `different`; chord note order matters.
+  - `bar.startsWithChordTone` (task 36) gains `requireNotes: true` (a bar with no note fails) and `chords: [...]` (the chord in force at each bar's first note must equal the given symbol, normalised through `parseChordSymbol`).
+  - `live` steps accept `chordsOff: true` (task 36), which starts the workbench with Chords off; `workbenchOptionsFor` in `edit-common.js` is the tested helper.
+- **Grading limits content tasks must design around:**
+  - There is no note-count check: block degenerate answers with `requireNotes`, `structure.relation` self-comparison, `variation.maxIdenticalBars` or `notes.inRange` (needs at least one note).
+  - `compare` and every check ignore beaming, so a beaming exercise must be an exact-string `fill` (task 34).
+  - `compareToSolution` can reject valid fixes (task 37's bar 5: lengthening a different note); either relax it or tell the learner exactly which fix to make.
+  - `gradeWrite` does not enforce `lockedLines` (the editor does), and `header.matches` is the only way to grade `P:`/clef lines.
+  - Redundant accidentals cannot be detected, so key fixes grade the `K:` line (task 35).
+  - `has.rest` counts `x`.
+  - No check sees `%%MIDI channel 10`; the model has `voice.channel`, so a `midi.drumChannel` check is feasible (task 38 follow-up).
+  - `build` has scale, chord and interval targets only, so progressions are `fill` or `write`.
+- **abcjs 6.7.2 playback facts (task 37, measured with `setUpAudio`):** `!f!` is the default volume (audible only after a softer mark); slurs and `!tenuto!` change playback by about 1 ms; `!fermata!`, `H`, `~`, `!staccato!` and `!marcato!` are silent. Drums need `%%MIDI channel 10` (without it they play program 0 on pitches 36/38/42) and `K:clef=perc` in the voice body (task 38). `%%score (1 2)` renders one staff with one (bass) clef.
+- **Checkpoint shapes:** each written checkpoint makes its write step mandatory at 70% (weights 2/3/5 in M3, 3/3/4 in M4, 2/2/2/4 in M5, 4/6 in M6; M7 is a single all-or-nothing write in 3 voices: melody, bass, pad). Every content test asserts its arithmetic with `checkpointScore`.
+- **Optional lessons** (`m4-l5`, `m7-l5`) are tested not to block the checkpoint or module completion with `evaluateProgress`.
+- **Deferred (listed in each PR):** M3 checkpoint prompt "two of the notes are short" (true per bar); M4 note-count gap and minor-key regex (`K:Aaeolian`, lowercase); M5 fix accepts any symbol containing A and the `Bm` fill only `Bm`; M6 bar-5 feedback "4 of 4 fixed" next to "A new problem", slur extent ungraded, `P:` lines grader-unenforced; M7 drum channel ungraded, the rest-bar message wording ("section", "2 such bars"), the 7.2 fix not enforcing "do not change the melody", a bass in the melody's octave passing on averages.
+
 **Assets**
 - `instruments.json`: 26 `{program, name, family}` + one `{name: "Drum kit", family: "Percussion", drums: true}` with **no `program`**. UI `instruments.js` and the `midi.programs.inBank` check must filter `drums` entries.
 - abcjs vendored files are `-text` in `.gitattributes` (hash stability).
@@ -563,4 +590,14 @@ Manual checks:
 - **Session 7: merges.** The owner's "merge the PR once reviewed and CI is green" was enough for the classifier. When the owner asks to merge before a manual check, say so in the PR body and record the check as open here.
 - **Session 7: docs during a running task.** Checkpoint updates went through a sibling worktree (`../music-abc-docs` on `docs/...`), so the implementer's working tree in the main checkout stayed untouched.
 - **Session 7: usage limit.** The task 34 implementer hit the 5-hour limit and was resumed with SendMessage, as in session 5.
-- **Session 7: what reviews caught.** Task 33: two wrong statements in learner hints (staff positions), widget labels and octave names used before they were taught, a `live` goal that ignored octaves, and `fix` steps that accepted any in-range edit.
+- **Session 7: what reviews caught.**
+  - Task 33: two wrong statements in learner hints (staff positions), widget labels and octave names used before they were taught, a `live` goal that ignored octaves, and `fix` steps that accepted any in-range edit.
+  - Task 34: a beaming fill whose notes appeared only in the hint, a tie into a rest counting as a tie, a rests-only 6/8 write passing.
+  - Task 35: none must-fix.
+  - Task 36: the checkpoint melody write accepted rest bars and changed chord symbols (fixed with new check options, since voices come in Module 7).
+  - Task 37: valid fixes rejected by `compareToSolution`, and a silent `!f!` offered as the example decoration.
+  - Task 38: none must-fix; a wording round for the shared-staff clef, the drum channel line and a forward reference.
+- **Session 7: briefing implementers with earlier review lessons** cut fix rounds: each content brief listed the patterns reviews had caught so far (verify every factual sentence, explain labels first, `compareToSolution` on fixes, block degenerate writes, don't promise what the rubric can't grade).
+- **Session 7: mark tasks as soon as they qualify** (owner instruction): update `03-task-plan.md` markers right after each merge, ✅ or ☑️, without waiting to be asked. A fresh read-only error read of a module stands in for the owner's run-through; listening checks still need a real listen.
+- **Session 7: the attribution hook checks `--body-file` before the command runs**, so write the PR body with the Write tool first, in a separate call. The commit hook can read a `-F` file only through a `C:/...` path.
+- **Session 7: merging docs PRs.** The classifier blocked `gh pr merge` for docs PRs that the owner's "merge once reviewed" did not cover; the owner approved them one by one.

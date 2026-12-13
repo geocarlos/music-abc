@@ -72,7 +72,7 @@ Status: v1. Derived from `goal.md`, `01-learning-content-plan.md` ("content plan
 | 35 | ContentModule4KeysScales ✅ | 34 | content |
 | 36 | ContentModule5IntervalsChords ☑️ | 35 | content |
 | 37 | ContentModule6ShapingMelody ✅ | 36 | content |
-| 38 | ContentModule7VoicesInstruments | 37 | content |
+| 38 | ContentModule7VoicesInstruments ☑️ | 37 | content |
 | 39 | ContentModule8TuneBooks | 32, 38 | content |
 | 40 | PromptWorkshopTool ✅ | 31, 26 | tools |
 | 41 | ContentModule9WritingWithAi | 39, 40 | content |
@@ -713,7 +713,7 @@ Author Module 6 (5 lessons) and Checkpoint 6.
   - Manual: complete Module 6 (PR note).
 - **Review focus**: tie vs slur wording, triplet bar totals, lyric counting with `_` and `*`.
 
-## 38. ContentModule7VoicesInstruments
+## 38. ContentModule7VoicesInstruments ☑️
 Author Module 7 (5 lessons, 7.5 optional) and Checkpoint 7.
 
 - **Depends on**: 37
