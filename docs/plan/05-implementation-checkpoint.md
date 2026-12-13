@@ -71,6 +71,7 @@ For: the next orchestrating implementation session. Read [`04-implementation-han
 | fix: no "Show ABC text" toggle next to an editor | merged | #79 |
 | docs: checkpoint after the theme and design follow-ups | merged | #80 |
 | 45 ReleaseDocsAndReadme | merged | #81 |
+| docs: task 45 done | merged | #82 |
 
 Manual checks:
 - **Session 3:** the user confirmed tasks 8 and 18 (window and shell) and the task 20/21 listening check on `#/dev/workbench` with the sound bank (all fine).
@@ -81,12 +82,14 @@ Manual checks:
 - **Session 7, task 39:** merged once reviewed and CI was green (PR #62). The owner ran `uv run music-abc --preview`, saved the 1.3 tune with **Save to My Tune Book**, then in 8.1 step 1 merged My Tune Book and pressed Check: both tunes Fine, numbered 1 and 2. Task 39 is ✅.
 - **Session 8, task 41:** the owner completed the Module 9 offline run-through with `uv run music-abc --preview` (section 2, item 3 of session 7) and reported that everything worked. Task 41 is ✅.
 - **Session 8, task 42:** merged once reviewed and CI was green (PR #69, merged on the owner's request). The owner ran the capstone check in `uv run music-abc --preview` (section 2, item 3: plan, build, export, self-review, the outcome summary) and reported it OK. Task 42 is ✅.
+- **Session 8, task 44:** the owner ran the installer check (install, Start menu, audio, progress kept after restart, Import, single instance, no `.abc` association, Send to Claude with a real key, uninstall keeps data) and reported it OK. Task 44 is ✅.
+- **Session 8, task 43:** the owner ran the keyboard-only and NVDA check (item 3) on the merged theme and design changes and reported it OK. Task 43 is ✅. All 46 tasks are done.
 
 ## 2. Resume here
 
-1. **State of `main`** (`806c9d4`, after PR #81, task 45; all 46 tasks merged): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ☑️: merged, the owner's keyboard-only and NVDA pass is open (item 3); the theme and design follow-ups it waited for are merged, so it can run now. Task 44 is ☑️: merged, the owner's installer check is open (item 3). Task 45 is ✅: merged; every README command was run in a clean `git archive` copy, 36 relative links resolve, CI green.
+1. **State of `main`** (`806c9d4`, after PR #81, task 45; all 46 tasks merged): the suites pass. Python has 282 tests (1 skipped off Windows), `npm test` 1214, the contrast tool 114 pairs, content lint 83 files, and the build gives 10 modules and 51 lessons (Modules 1 to 10 written). Tasks 1 to 42 and 46 are done (tasks 41 and 42 confirmed by the owner in session 8). Task 43 is ✅: the owner ran the keyboard-only and NVDA check in session 8 and reported it OK. Task 44 is ✅: the owner ran the installer check (item 3) in session 8 and reported it OK. Task 45 is ✅: merged; every README command was run in a clean `git archive` copy, 36 relative links resolve, CI green.
 2. **Next:**
-   - **Now:** only the owner checks of tasks 43 and 44 remain (item 3; also listed in `tools/smoke.md`). Then a first release by `docs/RELEASING.md`.
+   - **Now:** all 46 tasks are done. Next is the first release by `docs/RELEASING.md`. **Owner instruction (session 8): the installer must be rebuilt before the release.** The `dist\installer` build from the task 44 session predates PRs #77 to #81 (theme, design fixes, notices file), so run `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` on the release commit and smoke the new installer. Then a first release by `docs/RELEASING.md`.
    - Task 45 follow-ups (in PR #81): re-check `THIRD-PARTY-NOTICES.md` after any dependency bump (it follows the current `dist` inventory); Rust crate notices in `jiter` and `pydantic-core` are covered by their shipped license files; the README has no screenshots.
    - **Theme as built (owner feedback on task 43, PRs #77 to #79):**
      - Tokens: `--accent-fill #d63a00` with white `--on-accent` (4.70:1) for primary buttons, the skip link, checkbox ticks and `::selection`; `--brand` `#f55322` light / `#ff5722` dark only for graphics with no text (icon, active-tab underline, progress rings); `--accent` `#cf3200` light / `#ffbf9c` dark for links and text; `--focus` `#5b1ee1` / `#b69cff`; danger `#8f0e2c` / `#fb6f8a`.
@@ -105,7 +108,7 @@ Manual checks:
    - Session 7 ran tasks 33 to 41 one at a time, each started by the owner. Each content task: implementer, fresh reviewer, fix round, PR, merge once reviewed and CI is green (owner instruction, session 7), then update the markers at once (see section 4).
    - The content tasks run in sequence, so there is little to parallelise until task 43. A small code follow-up can run beside a content task: wiring the staff input into `build` (`input: staff`, see section 3, session 6).
    - **Task 46 is done.** Module 9 (task 41) is written around "Send to Claude". The plan docs (#39) describe the required assistant.
-3. **Task 44 owner check (makes 44 ✅):** the installer. Build it (or use the one already built from the merged code) with `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` at the repo root on `main` (bank present, so no render; about 2 minutes); output `dist\installer\MusicABC-Setup-0.1.0.exe`.
+3. **Task 44 owner check (done, session 8):** the installer. Build it (or use the one already built from the merged code) with `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` at the repo root on `main` (bank present, so no render; about 2 minutes); output `dist\installer\MusicABC-Setup-0.1.0.exe`.
    1. Run the installer, accept UAC, finish with "Launch Music ABC" ticked. `C:\Program Files\Music ABC` holds `MusicABC.exe`, `LICENSE.txt` and `GeneralUser-GS-LICENSE.txt`.
    2. Close the app; start it from the Start menu ("Music ABC"). The window shows the orange note icon.
    3. Open a lesson with a Play button (for example 1.1 Play example) and hear it.
@@ -116,7 +119,7 @@ Manual checks:
    8. Settings: paste your API key and save; in a lesson prompt step (for example 9.2 step 1) type a prompt, accept the notice, Send to Claude: an answer appears.
    9. Uninstall (Settings > Apps > Installed apps > Music ABC): `C:\Program Files\Music ABC` is gone; `Documents\Music ABC`, `%APPDATA%\MusicABC` and `%LOCALAPPDATA%\MusicABC` remain.
    Report pass or fail per item.
-   **Task 43 owner check (makes 43 ✅; covers the merged theme and design changes, in light and dark):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
+   **Task 43 owner check (done, session 8; covered the merged theme and design changes, in light and dark):** keyboard only, in the real window, then NVDA spot checks (the full lists are in `tools/smoke.md`). Close any open preview window, run `uv run music-abc --preview` on `main`.
    1. Press Tab from the top: Skip link, top bar, page, with a visible focus ring. Press `?`: the Keyboard shortcuts list opens, focus on Close; press `?` or Escape: it closes and focus returns. Press `Ctrl +`, `Ctrl -`, `Ctrl 0`: the size changes in 10% steps and resets. Close and reopen: the size is kept.
    2. Lesson 1.1, step 1 (listen): Tab to the checkboxes, Space on "A steady pulse" and "A melody that moves up and down", Ctrl+Enter, Alt+N. Step 2 (qc): arrow Down to a choice, Ctrl+Enter.
    3. Lesson 1.2, step 1 (match): Enter on a line, Tab to its target, Enter; a wrong pairing shows a cross plus words; Ctrl+Enter when all are placed. Step 2 (fill): type `4` in the meter blank, Tab, type `C`, Ctrl+Enter. Step 3 (fix): in the editor, end of the `L:` line, Enter, type `K:C`, Ctrl+Enter. Press `?` in the editor: it types `?` and opens nothing.
