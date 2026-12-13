@@ -127,9 +127,9 @@ export function mountWorkshop(main, ctx) {
   const wbNote = h('p', { cls: 'muted', text: t('workshop.noTune') });
   const multi = h('p', { cls: 'notice', text: t('workshop.firstOnly'), attrs: { hidden: '' } });
   const liveBox = h('div', { cls: 'pr-report', attrs: { role: 'status' } });
-  const repairBtn = button(t('workshop.repair'), () => run(startRepair), 'btn primary');
+  const repairBtn = button(t('workshop.repair'), () => run(startRepair));
   const resetBtn = button(t('workshop.resetRepair'), () => run(resetRepair));
-  const saveBtn = button(t('workshop.save'), () => run(saveTune), 'btn primary');
+  const saveBtn = button(t('workshop.save'), () => run(saveTune));
   const bookSel = /** @type {HTMLSelectElement} */ (h('select', { attrs: { id: 'ws-book' } }));
   const addBookBtn = button(t('workshop.addBook'), () => run(addToBook));
   const bookField = h('div', { cls: 'field', attrs: { hidden: '' } }, h('label', { text: t('workshop.book'), attrs: { for: 'ws-book' } }), bookSel, addBookBtn);

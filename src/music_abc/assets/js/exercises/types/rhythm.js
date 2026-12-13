@@ -110,7 +110,7 @@ export const rhythmType = {
     }
 
     // ---- start / tap ------------------------------------------------------------------------------------------
-    const bStart = /** @type {HTMLButtonElement} */ (h('button', { cls: 'btn primary rt-start', attrs: { type: 'button' } }));
+    const bStart = /** @type {HTMLButtonElement} */ (h('button', { cls: 'btn rt-start', attrs: { type: 'button' } }));
     const keepId = `rt-keep-${++seq}`;
     const keep = /** @type {HTMLInputElement} */ (h('input', { attrs: { type: 'checkbox', id: keepId, checked: '' } }));
     keep.checked = true;

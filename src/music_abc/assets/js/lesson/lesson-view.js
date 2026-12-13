@@ -107,8 +107,8 @@ export function mountLesson(route, ctx) {
     // breadcrumb
     const crumbs = h('ol', { cls: 'crumbs' },
       h('li', null, h('a', { text: t('lesson.home'), attrs: { href: '#/home' } })),
-      h('li', { text: found.module.title || found.module.id }),
-      h('li', { text: lesson.title, attrs: { 'aria-current': 'page' } }));
+      h('li', { cls: 'crumb-mid', text: found.module.title || found.module.id, attrs: { title: found.module.title || found.module.id } }),
+      h('li', { cls: 'crumb-last', text: lesson.title, attrs: { 'aria-current': 'page', title: lesson.title } }));
     lessonPane.prepend(h('nav', { attrs: { 'aria-label': t('lesson.breadcrumb') } }, crumbs));
 
     const objectives = Array.isArray(lesson.objectives) ? lesson.objectives : [];
@@ -153,7 +153,8 @@ export function mountLesson(route, ctx) {
     };
     for (const step of steps.slice(0, current)) {
       if (step.index === current) {
-        const sec = h('section', { cls: 'lesson-step current' }, h('h2', { text: t('lesson.stepOf', { n: step.index, total: steps.length }) }));
+        // A small muted label: the practice pane carries the real "Step n of m" title.
+        const sec = h('section', { cls: 'lesson-step current' }, h('p', { cls: 'step-label', text: t('lesson.stepOf', { n: step.index, total: steps.length }) }));
         renderBlocks(sec, step.blocks);
         lessonPane.append(sec);
       } else {
@@ -183,7 +184,8 @@ export function mountLesson(route, ctx) {
       const next = nextAfter(course, lesson.id);
       banner.replaceChildren(
         h('p', { text: st.status === 'completed_with_help' ? t('lesson.completeHelped') : t('lesson.complete') }),
-        next ? h('a', { cls: 'btn primary', text: t('lesson.nextLesson', { title: next.title }), attrs: { href: next.href } })
+        // Only the last step has no Next step button, so only there may the next-lesson link be the view's primary.
+        next ? h('a', { cls: current === steps.length ? 'btn primary' : 'btn', text: t('lesson.nextLesson', { title: next.title }), attrs: { href: next.href } })
           : h('a', { cls: 'btn', text: t('lesson.backToCourse'), attrs: { href: '#/home' } }));
     };
     const rec = storedSteps()[step.id];

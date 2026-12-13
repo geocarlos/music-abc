@@ -5,7 +5,7 @@
 import { t } from '../core/i18n.js';
 import { h } from '../core/dom.js';
 import { sharedLoader } from '../lesson/loader.js';
-import { buildCourse, continueTarget, outcomeEvidence } from './home-model.js';
+import { buildCourse, cardTarget, continueTarget, outcomeEvidence } from './home-model.js';
 import { createRing, renderProgressMap, renderOutcomeSummary } from './progress-map.js';
 
 function continueLabel(target) {
@@ -18,19 +18,30 @@ function moduleCard(m) {
     h('p', { cls: 'card-status', text: m.unlocked || m.status !== 'not_started' ? t(`home.status.${m.status}`) : t('progressMap.state.locked') }));
   if (m.planned) return h('li', { cls: 'card card--planned' }, createRing(0, { quiet: true }), info);
   if (m.totalUnits > 0) info.append(h('p', { cls: 'muted', text: t('home.stepsOf', { done: m.doneUnits, total: m.totalUnits }) }));
-  if (m.minutesKnown) info.append(h('p', { cls: 'muted', text: m.minutesLeft > 0 ? t('home.timeLeft', { minutes: m.minutesLeft }) : t('home.timeDone') }));
   if (!m.unlocked && m.lockReason) {
     info.append(h('p', { cls: 'card-locked' }, h('a', { text: t('home.locked', { title: m.lockReason.title }), attrs: { href: m.lockReason.href } })));
   }
+  // Time left and the checkpoint share one muted line.
+  const meta = [];
+  if (m.minutesKnown) meta.push(m.minutesLeft > 0 ? t('home.timeLeft', { minutes: m.minutesLeft }) : t('home.timeDone'));
   const c = m.checkpoint;
   if (c) {
     let text = t('home.checkpointNone');
     if (c.state === 'completed') text = t('home.checkpointPassed', { percent: c.best });
     else if (c.best !== null) text = t('home.checkpointBest', { percent: c.best });
     else if (c.locked) text = t('home.checkpointLocked');
-    info.append(h('p', { cls: 'card-checkpoint', text }));
+    meta.push(text);
   }
-  if (m.firstOpen) info.append(h('a', { cls: 'btn', text: t('home.open', { title: m.firstOpen.title }), attrs: { href: m.firstOpen.href } }));
+  // Each segment is one unbreakable piece, so a wrapped line never ends in a stray separator.
+  if (meta.length) info.append(h('p', { cls: 'muted card-meta' }, ...meta.map((text) => h('span', { cls: 'meta-seg', text }))));
+  const target = cardTarget(m);
+  if (target) {
+    const { kind, item } = target;
+    // The lesson name is text above the button; the button is short, and its accessible name carries the lesson.
+    info.append(h('div', { cls: 'card-action' },
+      h('p', { cls: 'card-lesson', text: item.title }),
+      h('a', { cls: 'btn', text: t(`home.${kind}`), attrs: { href: item.href, 'aria-label': t(`home.${kind}Label`, { title: item.title }) } })));
+  }
   return h('li', { cls: `card card--${m.status}${m.unlocked ? '' : ' card--locked'}` }, createRing(m.percent), info);
 }
 

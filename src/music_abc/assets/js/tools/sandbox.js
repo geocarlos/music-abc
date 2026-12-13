@@ -57,7 +57,7 @@ export function mountSandbox(main, ctx) {
   const importBtn = button(t('sandbox.import'), () => run(importFile));
   const exportBtn = button(t('sandbox.export'), () => run(exportFile));
   const revealBtn = button(t('sandbox.reveal'), () => run(reveal));
-  const toolbar = h('div', { cls: 'sandbox-bar', attrs: { role: 'toolbar', 'aria-label': t('sandbox.toolbar') } },
+  const toolbar = h('div', { cls: 'sandbox-bar', attrs: { role: 'group', 'aria-label': t('sandbox.toolbar') } },
     newBtn, saveBtn, saveAsBtn, importBtn, exportBtn, revealBtn);
   const library = h('aside', { cls: 'sandbox-library', attrs: { 'aria-label': t('sandbox.library') } },
     h('h2', { text: t('sandbox.tunes') }), tuneList, libraryNote,

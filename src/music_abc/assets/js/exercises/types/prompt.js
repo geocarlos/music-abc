@@ -218,6 +218,7 @@ export const promptType = {
       el.append(outBox);
     }
     ai = mountAiSend({
+      primary: false, // the step runner owns the primary button in a lesson step
       api: ctx.api, host: aiHost, uid, getPrompt: () => area.value, getMode: () => spec.mode || 'write',
       getContext: spec.mode === 'repair' || spec.mode === 'followup' ? () => (outArea ? outArea.value : '') : null,
       announce: ctx.announce,

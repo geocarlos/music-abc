@@ -58,8 +58,10 @@ export function createStepRunner(opts) {
   const controls = h('div', { cls: 'step-controls', attrs: { role: 'group', 'aria-label': t('exercise.controls') } });
   const panelRoot = h('div', { cls: 'step-feedback' });
   const nav = h('div', { cls: 'step-nav', attrs: { role: 'group', 'aria-label': t('lesson.stepNav') } });
+  const actions = h('div', { cls: 'step-actions' }, controls, nav);
+  // Feedback comes right under the options; the actions (Check, Try again, Show solution, Skip, Previous, Next) follow it.
   main.append(h('h2', { cls: 'step-title', text: t('lesson.stepOf', { n: step.index, total }), attrs: { tabindex: '-1' } }),
-    prompt, stage, controls, panelRoot, nav);
+    prompt, stage, panelRoot, actions);
   const panel = createFeedbackPanel(panelRoot);
 
   // ---- engine ----------------------------------------------------------------------------------------------
@@ -225,6 +227,8 @@ export function createStepRunner(opts) {
     const open = !!v && !v.terminal;
     controls.hidden = !v;
     for (const b of [bCheck, bHint, bSol]) b.hidden = !open;
+    // The step runner owns the one primary button: Check while the step is open, Next step once it is done. Widgets draw normal buttons.
+    bCheck.className = open ? 'btn primary' : 'btn';
     bSkip.hidden = !(open && v.canSkip);
     bCancel.hidden = !(open && confirmSolution);
     bRetry.hidden = !(v && v.terminal);
@@ -233,10 +237,11 @@ export function createStepRunner(opts) {
       bHint.disabled = !v.canHint;
       bHint.textContent = v.ladder.total ? t('exercise.hintN', { shown: v.ladder.shown, total: v.ladder.total }) : t('exercise.hint');
       bSol.textContent = confirmSolution ? t('exercise.solutionConfirm') : t('exercise.showSolution');
-      bSol.className = v.solution.offered ? 'btn primary' : 'btn';
     }
     bPrev.disabled = step.index <= 1;
     bNext.disabled = step.index >= total || !canAdvance();
+    // One primary button per view: once the step is passed or finished, Next step is the main action.
+    bNext.className = !bNext.disabled && (!v || v.terminal) ? 'btn primary' : 'btn';
   }
 
   // Resuming a step that is already done (route refresh with progress, or coming back to it).

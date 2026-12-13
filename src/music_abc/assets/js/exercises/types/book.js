@@ -140,6 +140,7 @@ export const bookType = {
       note.remove();
       if (continued) say(t('exercise.book.continued', { name: CAPSTONE_BOOK_NAME }));
       panel = createTunebookPanel(host, {
+        primary: false, // the step runner owns the primary button in a lesson step
         text: start, tools: spec.tools, label: t('exercise.book.panel'), onChange: edited, mergeSource,
         announce: ctx.announce, audioAvailable: ctx.audioAvailable, ctrlEnterPlays: ctx.ctrlEnterPlays,
         notify: (message) => ctx.announce(message),

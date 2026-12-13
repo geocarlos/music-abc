@@ -13,7 +13,7 @@ import { scrollBehavior } from '../core/motion.js';
 import { renderAbc } from '../core/abc-engine.js';
 import { t } from '../core/i18n.js';
 import { normalizeText, tuneLineOffset } from '../editor/editor-model.js';
-import { barsOfLine, groupTimings, rangeElements, staffWidthFor, summaryParts, unionBox } from './notation-model.js';
+import { barsOfLine, groupTimings, rangeElements, scoreFormat, staffWidthFor, summaryParts, unionBox } from './notation-model.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const KINDS = ['error', 'warn', 'info', 'select'];
@@ -184,6 +184,7 @@ export function createNotation(root, opts = {}) {
       scale: o.zoom || opts.zoom || 1,
       staffwidth: staffWidthFor(paper.clientWidth, Number.isFinite(pad) ? pad : 0),
       wrap: { minSpacing: 1.8, maxSpacing: 2.7, preferredMeasuresPerLine: 16 },
+      format: scoreFormat(), // titles, tempo and annotations in the UI font instead of abcjs's serif
       selectionColor: selectionColor(),
       ...(o.abcOptions && typeof o.abcOptions === 'object' ? o.abcOptions : {}), // extra abcjs options, e.g. headroom for an overlay
     });

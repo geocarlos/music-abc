@@ -311,3 +311,17 @@ export function advanceCheckpointRun(run, stepId, steps, resultOf) {
   if (attempt) run.clear();
   return attempt;
 }
+
+/**
+ * The button a module card shows: Start or Continue on the first open lesson, Review on the first lesson of a finished module.
+ * @param {{planned:boolean, status:string, firstOpen:object|null, lessons:object[], checkpoint:object|null}} m a module of `buildCourse`
+ * @returns {{kind:'start'|'continue'|'review', item:object}|null}
+ */
+export function cardTarget(m) {
+  if (m.planned) return null;
+  if (m.status === 'completed') {
+    const item = m.lessons.find((l) => !l.locked) || (m.checkpoint && !m.checkpoint.locked ? m.checkpoint : null) || m.firstOpen;
+    return item ? { kind: 'review', item } : null;
+  }
+  return m.firstOpen ? { kind: m.status === 'in_progress' ? 'continue' : 'start', item: m.firstOpen } : null;
+}
