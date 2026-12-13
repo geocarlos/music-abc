@@ -15,7 +15,7 @@ For: the implementation session (an orchestrating Claude session that spawns imp
 | [`tools/check-abc-snippets.js`](tools/check-abc-snippets.js) | Planning-time abcjs parse checker; task 2 / 17 generalize it. |
 | [`05-implementation-checkpoint.md`](05-implementation-checkpoint.md) | **Current progress**: which tasks are merged, where to resume, facts from reviews that later tasks need, process notes. Read it after this file and update it when stopping. |
 
-**Status (2026-12-12, session 7):** tasks 1 to 33, 40 and 46 merged; task 34 is in progress. Details in the checkpoint.
+**Status (2026-12-12, session 7):** tasks 1 to 38, 40 and 46 merged (Modules 1 to 7 written). Tasks 36 and 38 still need a short listening check. Details in the checkpoint.
 
 Planning decisions already made (do not reopen unless a task proves them wrong): pywebview desktop app on Windows reusing wildcat's architecture; vanilla JS ES modules, no bundler/framework; abcjs 6.7.2 vendored; offline sound bank; lessons authored as Markdown + YAML exercise blocks compiled to JSON by Node; validators are pure JS tested with `node:test`; English only (i18n-ready); prompts are sent to Claude from the app (task 46, owner decision 2026-12-01, required: Python-side SDK call on an explicit Send click, learner's own API key, no toggle); no placement test in v1; no `.abc` file association; files enter only through an **Import…** button (no drag-and-drop).
 
