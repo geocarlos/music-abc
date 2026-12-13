@@ -2,7 +2,7 @@
 // balanced and the variation sufficient. Counts are over the voices in scope (all voices with music by default).
 
 import { messageKey } from '../messages.js';
-import { issue, selectVoices, voicesWithMusic, pitchedEvents, plural } from './util.js';
+import { issue, selectVoices, voicesWithMusic, pitchedEvents, plural, locate, pitchName } from './util.js';
 import { prescanIssues } from './parse.js';
 
 const VOICE = { type: 'string', doc: 'Voice id (V:); default: every voice with music.' };
@@ -66,7 +66,7 @@ function hasBody(key, countOf, whatOf) {
 }
 
 // Bars as comparable text; rest-only bars have none (a silent run is not repetition).
-function signature(bar) {
+export function signature(bar) {
   if (!bar.events.some((e) => e.pitches.length && e.type !== 'grace')) return null;
   return bar.events.filter((e) => e.type !== 'grace').map((e) => `${e.type === 'rest' ? 'z' : e.pitches.map((p) => p.midi).join('+')}:${e.dur.n}/${e.dur.d}`).join(' ');
 }
@@ -93,6 +93,32 @@ export function registerConstructs(register) {
   }, (a) => (a.decoration === undefined ? '' : ` called “${a.decoration}”`)), {
     summary: 'The music has a decoration such as staccato or a trill (optionally a named one).',
     messages: ['check.has.decoration.missing', 'check.has.decoration.staccato', 'check.voice_missing'],
+  });
+
+  // A tie joins two notes of the SAME pitch (3.4); a hyphen between different notes, into a rest or at the end is an error.
+  register('tie.samePitch', { voice: VOICE }, (ctx, a) => {
+    const out = [];
+    for (const t of ctx.tunes) {
+      const { voices, problems } = voicesOf(t, a);
+      out.push(...problems);
+      for (const v of voices) {
+        const list = v.bars.flatMap((bar) => bar.events.filter((ev) => ev.type !== 'grace').map((ev) => ({ ev, bar })));
+        list.forEach(({ ev, bar }, i) => {
+          if (ev.type !== 'note' && ev.type !== 'chord') return;
+          const next = list[i + 1] ? list[i + 1].ev : null;
+          const joins = next && (next.type === 'note' || next.type === 'chord') ? next.pitches : [];
+          for (const p of ev.pitches) {
+            if (!p.tieNext || joins.some((q) => q.midi === p.midi)) continue;
+            const where = !next ? 'nothing (the tune ends)' : joins.length ? `${pitchName(joins[0])}, a different note` : 'a rest';
+            out.push(issue('check.tie.samePitch.wrong', { found: pitchName(p), next: where }, locate(t, v, bar, ev)));
+          }
+        });
+      }
+    }
+    return out;
+  }, {
+    summary: 'Every tie (a hyphen after a note) joins two notes of the same pitch: no tie to a different note, into a rest or at the end of the tune. A tune without ties passes.',
+    messages: ['check.tie.samePitch.wrong', 'check.voice_missing'],
   });
 
   register('repeats.balanced', {}, (ctx) => prescanIssues(ctx, (pi) => pi.code === 'REPEAT_UNBALANCED' || pi.code === 'ENDING_WITHOUT_REPEAT'), {

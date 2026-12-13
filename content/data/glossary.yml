@@ -184,3 +184,60 @@
 - id: roman-numeral
   term: Roman numeral
   definition: "A number that names a chord by the scale note it sits on: I, IV and V are major chords and vi is a minor chord. The same numerals work in every key."
+- id: repeat
+  term: Repeat
+  definition: "Bars that are played again. In ABC, |: marks where the repeat starts and :| marks where it ends."
+- id: ending
+  term: First and second ending
+  definition: "Different last bars for the first and the second time through a repeat, written [1 and [2. The first ending finishes with :| and the second one is played last."
+- id: part
+  term: Part
+  definition: "A section of a tune with its own label, such as A or B, written with a P: line. A tune that plays A twice and B twice has the form AABB."
+- id: slur
+  term: Slur
+  definition: "A curve over notes of different pitches, written with round brackets as in (CDE). It tells the player to connect the notes smoothly. A tie, by contrast, joins notes of the same pitch."
+- id: staccato
+  term: Staccato
+  definition: "Short, detached notes. In ABC write a dot straight before the note, as in .C. Do not write !staccato!, which the player ignores."
+- id: accent
+  term: Accent
+  definition: "A stress on one note, written !accent! before it. The note sounds louder than its neighbours."
+- id: dynamics
+  term: Dynamics
+  definition: "How loud the music is: !pp! very soft, !p! soft, !mp! medium soft, !mf! medium loud, !f! loud and !ff! very loud. !crescendo(! and !crescendo)! make the music gradually louder."
+- id: trill
+  term: Trill
+  definition: "A fast alternation between a note and the note above it, written !trill! before the note."
+- id: grace-note
+  term: Grace note
+  definition: "A small, quick note played just before the main note, written in curly brackets, as in {g}A."
+- id: fermata
+  term: Fermata
+  definition: "A sign over a note that asks the player to hold it longer. In this app it is only drawn: the note is played at its written length."
+- id: triplet
+  term: Triplet
+  definition: "Three notes played in the time of two. In ABC, (3abc. With L:1/8, (3abc takes one beat."
+- id: syncopation
+  term: Syncopation
+  definition: "Emphasis on the off-beat: a note starts between beats and is held across the next beat, so the strong beat has no new note."
+- id: lyrics
+  term: Lyrics
+  definition: "The words of a song. In ABC a w: line directly under the music puts one syllable under each note."
+- id: syllable
+  term: Syllable
+  definition: "One sung unit of a word, such as stair and way in stair-way. Each syllable goes under one note, and a hyphen splits a word between notes."
+- id: phrase
+  term: Phrase
+  definition: "A musical sentence, usually two or four bars long, that ends with a cadence."
+- id: cadence
+  term: Cadence
+  definition: "The ending of a phrase, like a full stop or a comma: a rest, or a landing on a stable note such as the home note."
+- id: form
+  term: Form
+  definition: "The map of a tune, written in letters: A is the first section and B is a new one. AABA means A, A again, B, then A."
+- id: variation
+  term: Variation
+  definition: "A repeated section with a small change, such as one bar that has different notes. It keeps the tune familiar and adds interest."
+- id: contrast
+  term: Contrast
+  definition: "A section that sounds different from the rest, with new notes or a new rhythm, such as the B part of an AABA tune."

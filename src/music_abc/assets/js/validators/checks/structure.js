@@ -1,6 +1,7 @@
 // Checks of the `structure` and `score` groups: form as parts of equal length, and the %%score directive.
 
-import { issue, selectVoices, musicalBars, voicesWithMusic, plural } from './util.js';
+import { issue, selectVoices, musicalBars, voicesWithMusic, plural, scopeText } from './util.js';
+import { signature } from './constructs.js';
 
 const DIRECTIVE = /^%%(score|staves)\s+(.*)$/;
 
@@ -116,6 +117,71 @@ export function registerStructure(register) {
     summary: 'The tune has the given number of parts of equal length. With P: lines in a voice each part is judged (the number of parts and the bars of each; music before the first P: counts as a part of its own); a voice without P: lines is judged by the total, parts times barsPerPart bars. Bars are counted as written (repeats are not expanded); a pickup and its final bar count as one.',
     messages: [
       'check.structure.form.short', 'check.structure.form.long', 'check.structure.form.parts', 'check.structure.form.part', 'check.voice_missing',
+    ],
+  });
+
+  // How two sections of the tune relate, bar by bar, comparing the pitches and lengths of each bar (not decorations,
+  // chord symbols or lyrics). Sections are runs of `barsPerPart` bars counted from the first bar (a pickup is skipped).
+  register('structure.relation', {
+    a: { type: 'int', min: 1, required: true, doc: 'Number of the first section (1 is the first run of bars).' },
+    b: { type: 'int', min: 1, required: true, doc: 'Number of the section compared with it.' },
+    relation: { type: 'string', required: true, enum: ['same', 'varied', 'different'], doc: 'same: every bar of b equals the bar of a at the same place; varied: some bars equal, some not; different: no bar equal.' },
+    barsPerPart: { type: 'int', min: 1, default: 4, doc: 'Bars in each section.' },
+    differ: { type: 'string', pattern: '^[0-9]+(,[0-9]+)*$', doc: 'With relation varied: the places in the section (for example "3" or "3,4") that must differ; every other place must be equal.' },
+    voice: { type: 'string', doc: 'Voice id (V:); default: every melodic voice.' },
+  }, (ctx, a) => {
+    const out = [];
+    const per = a.barsPerPart ?? 4;
+    const want = a.differ === undefined ? null : a.differ.split(',').map(Number);
+    if (want && a.relation !== 'varied') return [issue('check.bad_args', { name: 'structure.relation', arg: 'differ', problem: 'only goes with relation varied' })];
+    if (want && want.some((n) => n < 1 || n > per)) return [issue('check.bad_args', { name: 'structure.relation', arg: 'differ', problem: `holds a place outside 1 to ${per} (barsPerPart)` })];
+    for (const t of ctx.tunes) {
+      const { voices, problems } = selectVoices(t, a.voice, 'all');
+      out.push(...problems);
+      for (const v of voices) {
+        const bars = v.bars.filter((b) => b.kind !== 'pickup');
+        const loc = { tune: t.index, voice: v.id };
+        const scope = scopeText(ctx.model, t.index, v.id);
+        const section = (n) => bars.slice((n - 1) * per, n * per);
+        const need = Math.max(a.a, a.b) * per;
+        if (bars.length < need) {
+          out.push(issue('check.structure.relation.short', { scope, found: bars.length, unit: plural(bars.length, 'bar'), need, per, section: bars.length < a.a * per ? a.a : a.b }, { ...loc, line: t.startLine }));
+          continue;
+        }
+        const first = section(a.a);
+        const second = section(a.b);
+        const empty = [...first.map((b) => [a.a, b]), ...second.map((b) => [a.b, b])].filter(([, b]) => signature(b) === null);
+        if (empty.length) {
+          const [sec, b] = empty[0];
+          out.push(issue('check.structure.relation.empty', { scope, bar: b.number, section: sec, count: empty.length, unit: plural(empty.length, 'bar') }, { ...loc, bar: b.number, line: b.line }));
+          continue;
+        }
+        const equal = second.map((b, i) => signature(b) === signature(first[i]));
+        const place = (i) => ({ ...loc, bar: second[i].number, line: second[i].line });
+        const sameAt = (i) => ({ scope, section: a.b, other: a.a, bar: second[i].number, from: first[i].number, place: i + 1 });
+        if (a.relation === 'same') {
+          equal.forEach((e, i) => { if (!e) out.push(issue('check.structure.relation.same', sameAt(i), place(i))); });
+        } else if (a.relation === 'different') {
+          equal.forEach((e, i) => { if (e) out.push(issue('check.structure.relation.different', sameAt(i), place(i))); });
+        } else if (want) {
+          equal.forEach((e, i) => {
+            const mustDiffer = want.includes(i + 1);
+            if (mustDiffer && e) out.push(issue('check.structure.relation.change', sameAt(i), place(i)));
+            if (!mustDiffer && !e) out.push(issue('check.structure.relation.keep', sameAt(i), place(i)));
+          });
+        } else if (equal.every(Boolean)) {
+          out.push(issue('check.structure.relation.copy', { scope, section: a.b, other: a.a }, { ...loc, bar: second[0].number, line: second[0].line }));
+        } else if (!equal.some(Boolean)) {
+          out.push(issue('check.structure.relation.unrelated', { scope, section: a.b, other: a.a }, { ...loc, bar: second[0].number, line: second[0].line }));
+        }
+      }
+    }
+    return out;
+  }, {
+    summary: 'Two sections of the tune (runs of barsPerPart bars) relate as asked, comparing the pitches and lengths of each bar: same (every bar equal), varied (some equal, some not; optionally only the places listed in differ) or different (no bar equal). A section with a rest-only bar fails, so silence cannot pass as repetition. Sections are the bars as written (physical bars), not the bars as played: repeat signs and endings are not expanded.',
+    messages: [
+      'check.structure.relation.short', 'check.structure.relation.empty', 'check.structure.relation.same', 'check.structure.relation.different',
+      'check.structure.relation.change', 'check.structure.relation.keep', 'check.structure.relation.copy', 'check.structure.relation.unrelated', 'check.voice_missing', 'check.bad_args',
     ],
   });
 

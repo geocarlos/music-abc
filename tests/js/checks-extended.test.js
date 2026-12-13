@@ -40,6 +40,7 @@ test('the extended vocabulary is registered with schemas, and every message key 
     'has.repeat', 'has.ending', 'has.tie', 'has.slur', 'has.rest', 'has.dotted', 'has.decoration', 'has.chordSymbols',
     'has.lyrics', 'has.tuplet', 'has.grace', 'repeats.balanced', 'variation.maxIdenticalBars', 'lyrics.slotsMatchNotes',
     'midi.programs.distinct', 'midi.programs.inBank', 'tempo.faster', 'source.changed', 'structure.form', 'score.directive',
+    'tie.samePitch', 'structure.relation',
   ]) assert.ok(names.includes(n), n);
   assert.equal(list.find((c) => c.name === 'harmony.thirdAbove').args.ratio.default, 0.8);
   assert.equal(list.find((c) => c.name === 'structure.form').args.parts.required, true);
@@ -236,6 +237,82 @@ test('variation.maxIdenticalBars', () => {
   pass(tune('CDEF | C2DE | CDEF | C2DE |]'), { name: 'variation.maxIdenticalBars', max: 1 });
   pass(tune('z4 | z4 | z4 | CDEF |]'), { name: 'variation.maxIdenticalBars', max: 1 });
   fail(tune('CDEF |]'), { name: 'variation.maxIdenticalBars' }, 'argument max is required');
+});
+
+// ---- tie versus slur (content plan 6.2) and how sections relate (6.5) ------------------------------------
+
+test('tie.samePitch: a tie joins the same pitch; a hyphen to another note, a rest or the end is wrong', () => {
+  const spec = { name: 'tie.samePitch' };
+  pass(tune('C-C D E | F-F G A |]'), spec);
+  pass(tune('C D E F- | F G A B |]'), spec);
+  pass(tune('(C D E) F |]'), spec);
+  pass(tune('C D E F |]'), spec);
+  pass(tune('[CE]-[CE] D E |]'), spec);
+  fail(tune('C-D E F |]'), spec, 'Line 6: the tie after C joins it to D, a different note', 'use a slur');
+  fail(tune('G-A-B c |]'), spec, 'the tie after G joins it to A');
+  const r = fail(tune('G-A-B c |]'), spec, 'the tie after A joins it to B');
+  assert.equal(r.issues.length, 2);
+  fail(tune('C D E F- | z F G A |]'), spec, 'the tie after F joins it to a rest');
+  fail(tune('C D E F- |]'), spec, 'joins it to nothing');
+  fail(tune('C D E F- | G A B c |]'), spec, 'the tie after F joins it to G, a different note');
+  fail(tune('[CE]-[DF] D E |]'), spec, 'a different note');
+  fail(tune('C-c D E |]'), spec, 'a different note');
+  // a tie over a bar line to the same pitch is right; grace notes in between are skipped
+  pass(tune('C D E F- | F G A B |]'), spec);
+  pass(tune('C D E F- | {g}F G A B |]'), spec);
+  // the check is scoped to a voice
+  const two = 'X:1\nT:t\nM:4/4\nL:1/4\nK:C\nV:1\nC-D E F |\nV:2\nC-C E F |]\n';
+  pass(two, { name: 'tie.samePitch', voice: '2' });
+  fail(two, { name: 'tie.samePitch', voice: '1' }, 'joins it to D');
+});
+
+test('structure.relation compares sections bar by bar: same, varied (optionally only some places) and different', () => {
+  const A = 'C D E F | G A B c | c B A G | F E D C |';
+  const A2 = 'C D E F | G A B c | c B A D | F E D C |';
+  const B = 'E F G A | c B A G | F G A B | c4 |';
+  const same = { name: 'structure.relation', a: 1, b: 2, relation: 'same' };
+  const varied = { name: 'structure.relation', a: 1, b: 2, relation: 'varied' };
+  const different = { name: 'structure.relation', a: 1, b: 2, relation: 'different' };
+  const t = (x, y) => tune(`${x}\n${y.replace(/\|$/, '|]')}`);
+  pass(t(A, A), same);
+  fail(t(A, A2), same, 'Section 2 should repeat section 1 exactly, but its bar 3 (bar 7) is not the same as bar 3');
+  pass(t(A, A2), varied);
+  fail(t(A, A), varied, 'Section 2 is an exact copy of section 1', 'changes at least one bar');
+  fail(t(A, B), varied, 'shares no bar with section 1', 'leave at least one bar the same');
+  pass(t(A, B), different);
+  fail(t(A, A2), different, 'Bar 5 (bar 1 of section 2) is the same as bar 1 of section 1');
+  // varied with `differ`: exactly the listed places change
+  pass(t(A, A2), { ...varied, differ: '3' });
+  fail(t(A, A2), { ...varied, differ: '4' }, 'Bar 7 (bar 3 of section 2) has changed, but only the bar named in the task should', 'Bar 8 (bar 4 of section 2) is still the same as bar 4');
+  pass(t(A, A2.replace('F E D C', 'F E D D')), { ...varied, differ: '3,4' });
+  fail(t(A, A), { ...varied, differ: '3' }, 'Bar 7 (bar 3 of section 2) is still the same');
+  // other section numbers and sizes
+  pass(t(`${A}\n${B}`.replace('\n', ' '), A), { name: 'structure.relation', a: 1, b: 3, relation: 'same' });
+  pass(tune('C D | E F | C D | G A |]', 'M:2/4\nL:1/4\nK:C'), { name: 'structure.relation', a: 1, b: 2, relation: 'varied', barsPerPart: 2 });
+  fail(tune('C D | E F | C D | E F |]', 'M:2/4\nL:1/4\nK:C'), { name: 'structure.relation', a: 1, b: 2, relation: 'varied', barsPerPart: 2 }, 'exact copy');
+  // rest-only bars are not repetition, and a missing section is reported
+  fail(t(A, 'z4 | z4 | z4 | z4 |'), different, 'Bar 5, in section 2, has no notes');
+  fail(t(A, 'C D E F |'), same, 'has 5 bars; section 2 (of 4 bars) is not there yet', 'at least 8 bars');
+  // a pickup does not count as a bar
+  const pick = tune('G |\nC D E F | G A B c | C D E F | G A B |]');
+  pass(pick, { name: 'structure.relation', a: 1, b: 2, relation: 'varied', differ: '2', barsPerPart: 2 });
+  fail(pick, { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 2 }, 'bar 2 (bar 5) is not the same as bar 3');
+  // chord symbols and decorations do not matter; a bar of chords or a triplet bar compares by its notes and lengths
+  const eighths = 'M:4/4\nL:1/8\nK:C';
+  pass(tune('"C"[CEG]4 (3CDE F2 | "F"[CEG]4 (3CDE F2 |]', eighths), { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 1 });
+  fail(tune('(3CDE F2 c4 | (3CDE F2 c4 | (3CDE G2 c4 | (3CDE G2 c4 |]', eighths), { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 2 }, 'bar 2 (bar 4)');
+  pass(tune('(3CDE F2 c4 | (3CDE F2 c4 |]', eighths), { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 1 });
+  fail(tune('(3CDE F2 c4 | C2 E2 G2 c2 |]', eighths), { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 1 }, 'not the same');
+  pass(tune('[CEG]4 z4 | [CEG]4 z4 |]', eighths), { name: 'structure.relation', a: 1, b: 2, relation: 'same', barsPerPart: 1 });
+  // a bad differ is reported, not ignored
+  fail(t(A, A2), { ...varied, differ: '5' }, 'differ', 'outside 1 to 4');
+  fail(t(A, A2), { ...varied, differ: '0' }, 'outside 1 to 4');
+  fail(t(A, A2), { ...same, differ: '3' }, 'differ', 'only goes with relation varied');
+  fail(t(A, B), { ...different, differ: '3' }, 'only goes with relation varied');
+  // arguments
+  fail(tune(`${A}`), { name: 'structure.relation', a: 1, relation: 'same' }, 'argument b is required');
+  fail(tune(`${A}`), { name: 'structure.relation', a: 1, b: 2, relation: 'alike' }, 'must be one of same, varied, different');
+  fail(tune(`${A}`), { name: 'structure.relation', a: 1, b: 2, relation: 'varied', differ: 'x' }, 'differ');
 });
 
 // ---- lyrics -----------------------------------------------------------------------------------------------
