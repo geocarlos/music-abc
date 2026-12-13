@@ -109,6 +109,7 @@ export function registerHeader(register) {
     field: FIELD,
     pattern: { type: 'string', required: true, doc: 'Regular expression the value must match.' },
     flags: { type: 'string', pattern: '^[imsu]*$', default: '' },
+    any: { type: 'bool', default: false, doc: 'true: when the field is written on several lines (such as N:), one line that matches is enough; default: the value the tune has for the field (the last line of a repeated field) is judged.' },
   }, (ctx, a) => {
     let re;
     try { re = new RegExp(a.pattern, a.flags || ''); } catch {
@@ -117,8 +118,11 @@ export function registerHeader(register) {
     const out = [];
     for (const t of ctx.tunes) {
       const v = valueOf(ctx, t, a.field);
+      // the model keeps the last line of a repeated field; with `any` every line of the field is tried
+      const lines = t.fields.filter((x) => x.key === a.field).map((x) => String(x.value));
+      const values = a.any && lines.length ? lines : [v];
       if (v === undefined) out.push(issue('check.header.matches.missing', { field: a.field }, { tune: t.index, line: t.startLine }));
-      else if (!re.test(v)) out.push(issue('check.header.matches.mismatch', { field: a.field, found: v, expected: a.pattern }, { tune: t.index, line: lineOf(t, a.field) }));
+      else if (!values.some((x) => re.test(x))) out.push(issue('check.header.matches.mismatch', { field: a.field, found: v, expected: a.pattern }, { tune: t.index, line: lineOf(t, a.field) }));
     }
     return out;
   }, {

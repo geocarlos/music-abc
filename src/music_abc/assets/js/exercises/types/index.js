@@ -20,6 +20,8 @@
  * @property {()=>void} onEdit call after every learner change (moves the step to `editing`)
  * @property {(message:string)=>void} announce say something through the polite live region
  * @property {((abc:string)=>Promise<{ok:boolean, x?:number, error?:string}>)|null} saveToBook appends a tune to "My Tune Book" (the `saveTo: book` option of `write`); null when there is no bridge
+ * @property {((patch:{status?:string, book?:string})=>void)|null} setCapstone remembers the capstone state (the `capstone` option of `book`); null outside the app
+ * @property {((owner:string, unsaved:boolean)=>void)|null} setUnsaved reports unsaved work to the shell (the `capstone` option of `book`); null outside the app
  * @property {()=>number} [tapOffset] the stored `tap_offset_ms` (positive: the learner's taps register late); used by `rhythm`
  * @property {(key:'style'|'instrument', value:string|number)=>void} setPersonalization store a learner choice (the `stores:` field of `qc`: style text, or the instrument's program number);
  *   a no-op until the shell provides it (task 23 persists it through `set_personalization`)

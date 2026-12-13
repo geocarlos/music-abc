@@ -32,7 +32,7 @@ function fillTokens(root, values) {
 /**
  * @param {import('../shell/router.js').Route & {name:'lesson'}} route
  * @param {{lessonPane:HTMLElement, main:HTMLElement, store:{get:Function}, shortcuts:Record<string,Function>,
- *   onStepResult?:Function, onCheckpointResult?:Function, setPersonalization?:Function, recordEar?:Function, replaceRoute?:Function,
+ *   onStepResult?:Function, onCheckpointResult?:Function, setPersonalization?:Function, recordEar?:Function, setCapstone?:Function, setUnsaved?:Function, replaceRoute?:Function,
  *   loader?:object, heading?:HTMLElement}} ctx `heading`: an existing h1 to reuse. `onStepResult` receives each completed step
  *   (with `contentVersion`), `onCheckpointResult` a finished checkpoint attempt `{id, score, passed, checks, contentVersion}`,
  *   `replaceRoute(route)` rewrites the address without a history entry (deep-link clamping)
@@ -194,10 +194,18 @@ export function mountLesson(route, ctx) {
       fillTokens: (el) => fillTokens(el, values), setPersonalization: ctx.setPersonalization, recordEar: ctx.recordEar,
       getTapOffset: () => Number((ctx.store.get('settings') || {}).tap_offset_ms) || 0,
       saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
+      setCapstone: ctx.setCapstone, setUnsaved: ctx.setUnsaved,
       goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },
       onResult: (r) => {
         const contentVersion = manifest.contentVersion;
         if (ctx.onStepResult) ctx.onStepResult({ ...r, lessonKind: lesson.kind, contentVersion });
+        // The capstone is done when its last lesson is complete without help; before that it is in progress.
+        if (lesson.kind === 'capstone' && ctx.setCapstone) {
+          const rec = { steps: { ...storedSteps() } };
+          for (const [id, kind] of session.results) rec.steps[id] = { passed: true, helped: kind === 'helped' };
+          const last = (found.module.lessons || []).filter((l) => !l.optional).pop();
+          ctx.setCapstone({ status: last && last.id === lesson.id && lessonState(found.lesson, rec).status === 'completed' ? 'completed' : 'in_progress' });
+        }
         if (lesson.kind !== 'checkpoint' || !ctx.onCheckpointResult) return;
         // One attempt per run-through (see `advanceCheckpointRun`). A run resumed from saved results starts with those,
         // unless an attempt was already recorded: then the learner starts a fresh run.

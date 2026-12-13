@@ -230,6 +230,7 @@ export const TYPE_TABLE = Object.freeze({
       file: S({ pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]*\.abc$/, what: 'a data/tunebooks file name ending in .abc' }), startingAbc: S(), task: S(),
       mergeFile: S({ pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]*\.abc$/, what: 'a data/tunebooks file name ending in .abc' }),
       tools: L(E(BOOK_TOOLS), { min: 1, unique: true }), rubric: RUBRIC({ needGroup: 'book' }),
+      capstone: B(),
     },
     required: ['task', 'tools', 'rubric'],
     oneOf: [['file', 'startingAbc']],

@@ -1,12 +1,12 @@
 /** The home screen: continue where you left off, module cards with progress rings and time left, the progress map and
- * the "can do" outcome summary (a first, simple version). It redraws whenever the saved progress changes (the saved
+ * the "can do" outcome summary (O1 to O6, each with the exercises that proved it). It redraws whenever the saved progress changes (the saved
  * snapshot arrives a moment after a lesson is left); the heading element stays the same so focus is not lost.
  * Unlocking and completion come from `buildCourse` (which uses `evaluateProgress`). */
 import { t } from '../core/i18n.js';
 import { h } from '../core/dom.js';
 import { sharedLoader } from '../lesson/loader.js';
-import { buildCourse, continueTarget, outcomeSummary } from './home-model.js';
-import { createRing, renderProgressMap } from './progress-map.js';
+import { buildCourse, continueTarget, outcomeEvidence } from './home-model.js';
+import { createRing, renderProgressMap, renderOutcomeSummary } from './progress-map.js';
 
 function continueLabel(target) {
   const key = { resume: 'home.continueResume', start: 'home.continueStart', next: 'home.continueNext' }[target.kind];
@@ -53,11 +53,10 @@ function buildPage(course) {
   renderProgressMap(map, course);
   out.push(h('section', { attrs: { 'aria-labelledby': 'home-map-h' } }, h('h2', { text: t('home.mapTitle'), attrs: { id: 'home-map-h' } }), map));
 
-  const outcomes = outcomeSummary(course).map((o) => h('li', { cls: 'outcome' },
-    h('strong', { text: `${o.id} ` }), t(`home.outcome.${o.id}`), ': ',
-    h('span', { cls: 'muted', text: o.total ? t('home.outcomeProgress', { done: o.done, total: o.total }) : t('home.outcomeNone') })));
+  const outcomes = h('div', { cls: 'outcome-summary' });
+  renderOutcomeSummary(outcomes, outcomeEvidence(course));
   out.push(h('section', { attrs: { 'aria-labelledby': 'home-outcomes-h' } }, h('h2', { text: t('home.outcomesTitle'), attrs: { id: 'home-outcomes-h' } }),
-    h('p', { cls: 'muted', text: t('home.outcomesIntro') }), h('ul', { cls: 'outcomes' }, ...outcomes)));
+    h('p', { cls: 'muted', text: t('home.outcomesIntro') }), outcomes));
   return out;
 }
 

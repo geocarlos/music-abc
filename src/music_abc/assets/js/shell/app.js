@@ -312,6 +312,12 @@ export async function boot() {
       onCheckpointResult: (r) => progress.recordCheckpoint(r),
       setPersonalization: (key, value) => progress.setPersonalization(key, value),
       recordEar: (counts) => progress.recordEar(counts),
+      // A finished capstone stays finished when the learner opens an earlier capstone step again; `book` is remembered once saved.
+      setCapstone: (patch) => {
+        const cur = ((store.get('progress') || {}).capstone) || {};
+        const status = patch.status === 'in_progress' && cur.status === 'completed' ? 'completed' : (patch.status || cur.status || 'in_progress');
+        progress.setCapstone(patch.book === undefined ? { status } : { status, book: patch.book });
+      },
       replaceRoute: (r) => router.replace(r),
       setLeaveGuard: (fn) => { leaveGuard = fn; },
       setUnsaved: (owner, on) => unsaved.set(owner, on),
