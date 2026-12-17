@@ -546,7 +546,7 @@ Behavior rules:
 ## 5. Progression and assessment
 
 ### Per-lesson completion
-A lesson is complete when all required steps are passed (or skipped after 3 attempts, flagged "needs review"). Optional steps are marked "stretch". Lessons are unlocked in order inside a module (modules can be opened freely after Module 3, since the prerequisites are listed).
+A lesson is complete when all required steps are passed (or skipped after 3 attempts, flagged "needs review"). Optional steps are marked "stretch". Lessons are unlocked in order inside a module (a module opens once every earlier module's lessons are done).
 
 Prerequisite map: 1 to 2 to 3 to 4 to 5 to 6 to 7 to 8; Module 9 requires 1 to 3 (basic ABC) and benefits from 5, 7, 8; recommend the order given. Module 8 can be taken after Module 3 by experienced learners. Module 9 repair steps use the `FIX` skills of modules 3 and 6.
 

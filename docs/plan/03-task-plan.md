@@ -342,7 +342,7 @@ Completion/unlock rules and build-time content spec validation.
 - **Branch**: `feat/validators-progress-rules-spec`
 - **Commit**: `feat(validators): add progress rules and content spec validation`
 - **Files**
-  - create `V/progress-rules.js`: lesson complete when required steps passed; `completed_with_help` after 3 failed checks and skip; in-module sequential unlock; modules free after Module 3; optional lessons (`optional: true`) never block; checkpoints pass at 70% weighted; review queue; status derived from steps and the current manifest (removed/added steps re-evaluate cleanly).
+  - create `V/progress-rules.js`: lesson complete when required steps passed; `completed_with_help` after 3 failed checks and skip; in-module sequential unlock; a module opens when all earlier modules' lessons are done; optional lessons (`optional: true`) never block; checkpoints pass at 70% weighted; review queue; status derived from steps and the current manifest (removed/added steps re-evaluate cleanly).
   - create `V/spec.js`: validates lesson front matter and every exercise block against the 14 per-type field tables (app plan 4.5), common fields, `audioAlt` rules, id convention (`<lessonId>-s<n>`), tokens only where allowed, check names and argument shapes looked up in the registry (`listChecks()`), `expect` codes valid.
   - tests: `tests/js/progress-rules.test.js`, `tests/js/spec.test.js` (a valid and an invalid example per type).
 - **Steps**: implement; derive the per-type tables as data in `spec.js`, not as separate schema files.

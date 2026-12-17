@@ -14,8 +14,8 @@
 //   - A module is `cleared` (complete: ring and badge) when all its blocking lessons are complete and its checkpoint
 //     (if any) is passed. Checkpoints gate completion, NOT unlocking: a failed checkpoint never locks anything
 //     ("retry allowed, no penalty"; steps never block permanently). Unlocking looks only at lessons: Module 2 needs
-//     Module 1's blocking lessons done, Module 3 needs Module 2's, and Modules 4 and up open once the blocking lessons
-//     of Modules 1 to 3 are done, in any order (content plan section 5). `next` still suggests an unpassed checkpoint
+//     Module 1's blocking lessons done, Module 3 needs Module 2's, and so on: a module opens once the blocking lessons
+//     of every earlier module are done. `next` still suggests an unpassed checkpoint
 //     whose lessons are done.
 //   - Nothing is re-locked: a lesson, checkpoint or module that already has progress stays open.
 //   - Progress for ids the manifest does not list is ignored (reported in `unknown`); keys a snapshot lacks
@@ -28,8 +28,6 @@
 
 /** A checkpoint passes at this weighted ratio (70 percent). */
 export const CHECKPOINT_PASS = 0.7;
-/** Modules above this number open freely once the blocking lessons of Modules 1 to this number are done. */
-export const FREE_AFTER_MODULE = 3;
 /** Tolerance for threshold comparisons, so float weights such as 0.1 + 0.2 do not flip a boundary. */
 const EPS = 1e-9;
 
@@ -256,7 +254,7 @@ export function evaluateProgress(manifest, snapshot, opts) {
 
   for (const m of out) {
     if (m.touched) { m.unlocked = true; continue; }
-    const gate = m.n === 1 ? [] : out.filter((x) => x.n < m.n && x.n <= FREE_AFTER_MODULE && !x.lessonsDone);
+    const gate = m.n === 1 ? [] : out.filter((x) => x.n < m.n && !x.lessonsDone);
     if (gate.length) m.lockedBy = gate[0].id; else m.unlocked = true;
   }
 
