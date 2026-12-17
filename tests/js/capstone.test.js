@@ -417,7 +417,7 @@ const doneProgress = (n, extra = {}) => ({
   checkpoints: Object.fromEntries(checkpointsUpTo(n).map((id) => [id, { best: 1, passed: true, attempts: [{ at: '2026-01-01T00:00:00Z', score: 1, checks: {} }] }])),
 });
 
-test('Module 10 opens like modules 4 to 9: after modules 1 to 3; preview opens it at once; lesson 2 follows lesson 1', () => {
+test('Module 10 opens like every module: after modules 1 to 9; preview opens it at once; lesson 2 follows lesson 1', () => {
   const m10 = (ev) => ev.modules.find((m) => m.id === 'm10');
   const fresh = evaluateProgress(built.manifest, {});
   assert.equal(m10(fresh).unlocked, false);
@@ -426,11 +426,14 @@ test('Module 10 opens like modules 4 to 9: after modules 1 to 3; preview opens i
   assert.equal(m10(preview).unlocked, true);
   assert.deepEqual(m10(preview).lessons.map((l) => [l.id, l.unlocked]), [['m10-l1', true], ['m10-l2', true]]);
   const early = evaluateProgress(built.manifest, doneProgress(3));
-  assert.equal(m10(early).unlocked, true);
-  assert.deepEqual(m10(early).lessons.map((l) => [l.id, l.unlocked]), [['m10-l1', true], ['m10-l2', false]]);
-  assert.equal(m10(early).lessons[1].lockedBy, 'm10-l1');
+  assert.equal(m10(early).unlocked, false);
+  assert.equal(m10(early).lockedBy, 'm4');
+  const ready = evaluateProgress(built.manifest, doneProgress(9));
+  assert.equal(m10(ready).unlocked, true);
+  assert.deepEqual(m10(ready).lessons.map((l) => [l.id, l.unlocked]), [['m10-l1', true], ['m10-l2', false]]);
+  assert.equal(m10(ready).lessons[1].lockedBy, 'm10-l1');
   const l1 = built.manifest.modules.find((m) => m.id === 'm10').lessons[0];
-  const afterL1 = evaluateProgress(built.manifest, { lessons: { ...doneProgress(3).lessons, 'm10-l1': { status: 'completed', steps: passAll(stepsOf(l1)) } } });
+  const afterL1 = evaluateProgress(built.manifest, { lessons: { ...doneProgress(9).lessons, 'm10-l1': { status: 'completed', steps: passAll(stepsOf(l1)) } } });
   assert.deepEqual(m10(afterL1).lessons.map((l) => l.unlocked), [true, true]);
 });
 

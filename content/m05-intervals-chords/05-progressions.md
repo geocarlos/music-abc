@@ -23,7 +23,7 @@ A **progression** is a series of chords. Musicians name the chords of a key with
 ```exercise
 type: fill
 id: m5-l5-s1
-prompt: "This tune is in D major. Its chords are I, V, vi and IV, one in each bar. Write the chord symbol for each bar, using the table above."
+prompt: "This tune is in D major. Its chords are I, V, vi and IV, one in each bar. Write the chord symbol for each bar, using the table in the lesson."
 abc: |
   X:1
   T:Progression in D

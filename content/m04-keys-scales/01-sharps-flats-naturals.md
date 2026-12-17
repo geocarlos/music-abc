@@ -52,7 +52,7 @@ E ^F F G | F4 |]
 ```exercise
 type: qc
 id: m4-l1-s2
-prompt: "In the tune above, which F notes are sharp?"
+prompt: "In the tune in the lesson, which F notes are sharp?"
 mode: single
 options:
   - {id: first, text: "Only the first F, the one with the ^", explain: "The sharp lasts to the end of the bar, so the F that follows it in bar 1 is sharp too."}

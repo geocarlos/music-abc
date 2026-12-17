@@ -24,7 +24,7 @@ Reference app: `wildcat-abc-notation` (same author: pywebview + loopback server 
 - No full notation editor (no click-to-edit score except the `STAFF` exercise's input widget), no MIDI/audio export, no printing/PDF engraving.
 - No mobile, macOS, Linux packaging in v1 (the code stays portable, see below). English only (strings externalized, see 9 and 7).
 - No in-app content authoring UI (content is authored in the repo as files).
-- No placement test and no `.abc` file association in v1 (decisions in section 12). Modules still open freely after Module 3, which is the skip-ahead path.
+- No placement test and no `.abc` file association in v1 (decisions in section 12). Modules open in order; `--preview` opens every module.
 - No static/hosted build (the bridge keeps a seam for it, nothing more).
 
 **Target platform.** Windows 10 1809+ / Windows 11 x64, Edge WebView2 runtime (preinstalled on Windows 11; the installer checks and links to it, as wildcat does). Python code is kept OS-neutral except `reveal`, `MessageBox` and path locations (isolated in `paths.py`/`app.py`), so a later Linux/macOS port only needs a small adapter.
@@ -182,7 +182,7 @@ Tunes are addressed by ids (workspace-relative POSIX path like `books/My Tune Bo
 ### 3.4 Lesson completion rules (applied in `lesson/step-runner.js` and pure `progress-rules.js`)
 - Lesson complete when all required steps passed; skipping after 3 failed checks marks the lesson `completed_with_help` (review queue only), as per content plan section 5.
 - Steps never block permanently. Optional steps are `required: false` ("stretch").
-- Within a module lessons unlock in order; modules open freely after Module 3; checkpoints pass at 70% weighted. Computed by pure functions, unit-tested in Node.
+- Within a module lessons unlock in order; a module opens once every earlier module's lessons are done; checkpoints pass at 70% weighted. Computed by pure functions, unit-tested in Node.
 - Lesson front matter may set `optional: true` (content plan lessons 4.5 and 7.5): an optional lesson never blocks unlocking the next lesson or finishing its module.
 - Id conventions (content plan 1:1): lesson `m<N>-l<M>` (`m3-l3`, `m10-l1`), checkpoint `m<N>-cp` (N = 2 to 9), step `<lesson or checkpoint id>-s<k>`. Directories use zero-padded names (`m03-rhythm`), ids never do.
 
@@ -515,7 +515,7 @@ Two panes (resizable splitter, remembered):
 
 ### 8.2 Navigation and progress map
 - Home screen: "Continue where you left off", module cards with progress rings, checkpoint markers, estimated time left.
-- Progress map: 10 modules as a vertical path; lesson dots with states (not started, in progress, completed, completed with help); locked lessons are visually distinct but never hidden (modules open freely after Module 3). Final "can do" summary mapping outcomes O1 to O6 to the exercises that proved them.
+- Progress map: 10 modules as a vertical path; lesson dots with states (not started, in progress, completed, completed with help); locked lessons are visually distinct but never hidden (a module is locked until every earlier module's lessons are done). Final "can do" summary mapping outcomes O1 to O6 to the exercises that proved them.
 - Routes (`#/home`, `#/lesson/<id>/<step>`, `#/sandbox`, `#/books`, `#/prompts`, `#/settings`) so Back/Forward work and refresh keeps place.
 - Shortcuts: Ctrl+Enter check, Alt+H hint, Alt+N / Alt+P next/previous step, Space play (outside text inputs), Ctrl+S save (sandbox), Ctrl+/ cheat sheet, `?` shortcuts list.
 
@@ -678,7 +678,7 @@ music-abc/
 
 **Former open questions, now decided (review)**
 1. Node as a contributor/CI prerequisite: **accepted.** The grading logic and the lint must run against abcjs under Node anyway, so a Python-only content pipeline would still need Node. Runtime and installer need no Node.
-2. Placement test in v1: **no.** It adds a content file, a flow, a progress field and a home entry for little value: modules already open freely after Module 3 and lessons are short. Revisit after real learners use v1.
+2. Placement test in v1: **no.** It adds a content file, a flow, a progress field and a home entry for little value: lessons are short. Revisit after real learners use v1.
 3. `.abc` file association: **skip.** Wildcat is the viewer that owns `.abc`; a tutorial that also claims the association fights it and adds registry code. Learners open work from the workspace folder inside the app, and the sandbox and tune book screens have an explicit "Import..." button (native file dialog); drag-and-drop of files onto the window is not used because it is unreliable in WebView2 (wildcat removed it).
 
 Nothing is left open for the human except the items in `02a-application-plan-review.md`.

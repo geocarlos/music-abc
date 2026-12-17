@@ -101,21 +101,23 @@ test('optional lessons never block the next lesson, the checkpoint or the module
   assert.equal(done.lessons['m3-l2'].status, 'not_started');
 });
 
-test('modules 1 to 3 open in order; 4 and up open once the lessons of Modules 1 to 3 are done, in any order', () => {
+test('every module opens in order, once the blocking lessons of all earlier modules are done', () => {
   const m3lessons = { ...doneM2, 'm3-l1': lesson('m3-l1', 's1'), 'm3-l3': lesson('m3-l3', 's1') };
   let ev = evaluateProgress(MANIFEST, { lessons: { ...doneM2, 'm3-l1': lesson('m3-l1', 's1') }, checkpoints: { 'm2-cp': cp(0.9) } });
   assert.equal(ev.modules[2].unlocked, true);
   assert.equal(ev.modules[3].unlocked, false); // m3-l3 is still open
   assert.equal(ev.modules[3].lockedBy, 'm3');
   assert.equal(ev.lessons['m4-l1'].lockedBy, 'm3');
-  // all Module 3 lessons done, checkpoint 3 not taken: Module 3 is not cleared, but Module 4 and 5 are open
+  // all Module 3 lessons done, checkpoint 3 not taken: Module 3 is not cleared, but Module 4 is open and Module 5 is not
   ev = evaluateProgress(MANIFEST, { lessons: m3lessons, checkpoints: { 'm2-cp': cp(0.9) } });
   assert.equal(ev.modules[2].cleared, false);
-  assert.deepEqual([ev.modules[3].unlocked, ev.modules[4].unlocked], [true, true]);
+  assert.deepEqual([ev.modules[3].unlocked, ev.modules[4].unlocked], [true, false]);
+  assert.equal(ev.modules[4].lockedBy, 'm4');
   ev = evaluateProgress(MANIFEST, { lessons: m3lessons, checkpoints: { 'm2-cp': cp(0.9), 'm3-cp': cp(0.7) } });
   assert.equal(ev.modules[2].status, 'completed');
   assert.equal(ev.modules[2].cleared, true);
-  assert.equal(ev.lessons['m5-l1'].unlocked, true); // Module 5 before Module 4 is fine
+  assert.equal(ev.lessons['m5-l1'].unlocked, false); // Module 5 waits for Module 4
+  assert.equal(ev.lessons['m5-l1'].lockedBy, 'm4');
   assert.equal(evaluateProgress(MANIFEST, { lessons: { 'm1-l1': lesson('m1-l1', 's1') } }).modules[1].unlocked, false);
   assert.equal(evaluateProgress(MANIFEST, { lessons: { 'm4-l1': lesson('m4-l1', 's1') } }).modules[3].unlocked, true);
 });

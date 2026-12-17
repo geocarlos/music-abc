@@ -25,7 +25,7 @@ C D E F | G A B c |]
 ```exercise
 type: qc
 id: m4-l2-s1
-prompt: "In the C major scale above, between which notes are the two half steps?"
+prompt: "In the C major scale in the lesson, between which notes are the two half steps?"
 mode: single
 options:
   - {id: efbc, text: "E to F, and B to c", explain: "Right. These are the two natural half steps, with no black key between them."}
