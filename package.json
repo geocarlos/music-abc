@@ -11,7 +11,8 @@
   "scripts": {
     "test": "node --test \"tests/js/**/*.test.js\"",
     "content:lint": "node tools/content-lint.mjs",
-    "content:build": "node tools/content-build.mjs"
+    "content:build": "node tools/content-build.mjs",
+    "smoke:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/smoke-installer.ps1"
   },
   "devDependencies": {
     "js-yaml": "^4.1.0",

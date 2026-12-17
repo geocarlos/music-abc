@@ -53,22 +53,29 @@ Options: `-SoundFont <path>`, `-IsccPath <path>`, `-SkipInstaller`. The output i
 `dist\installer\MusicABC-Setup-<version>.exe`. Use `-SkipInstaller` to check only the PyInstaller
 step (`dist\MusicABC\MusicABC.exe`).
 
-## 4. Run the smoke checklist
+## 4. Run the installer smoke test
 
-Install the built installer on a Windows machine (a clean user or a virtual machine is best) and go
-through [tools/smoke.md](../tools/smoke.md). Also check:
+Uninstall any copy of Music ABC from this machine first (the test refuses to run over it), then:
 
-- The installed folder `C:\Program Files\Music ABC` holds `MusicABC.exe`, `README.md`, `LICENSE.txt`,
-  `THIRD-PARTY-NOTICES.md` and `GeneralUser-GS-LICENSE.txt`.
-- The app starts from the Start menu and a lesson with a Play button makes sound.
-- Progress is kept after closing and reopening.
-- **Import...** works. A second start shows "Music ABC is already running."
-- Right-click an `.abc` file, then Open with: Music ABC is not listed as registered for it.
-- With a real API key in Settings, Send to Claude from a Module 9 prompt step returns an answer.
-- Uninstalling removes `C:\Program Files\Music ABC` and keeps `Documents\Music ABC`,
-  `%APPDATA%\MusicABC` and `%LOCALAPPDATA%\MusicABC`.
+```powershell
+npm run smoke:installer
+```
 
-Note the result in the release notes. Do not publish a build that fails the checklist.
+Click Yes on the administrator prompt. The script installs the built installer silently, starts the app
+with `--preview` (your own data is not touched), and checks that:
+
+- `C:\Program Files\Music ABC` holds `MusicABC.exe`, `README.md`, `LICENSE.txt`, `THIRD-PARTY-NOTICES.md` and
+  `GeneralUser-GS-LICENSE.txt`, and there is a Start menu entry;
+- Music ABC is not registered for `.abc` files;
+- the home screen loads with 10 module cards and no error, the version matches, and the offline sound bank is found;
+- a second start shows "Music ABC is already running." and opens no second window;
+- a recorded step survives closing and reopening the app;
+- uninstalling removes the program folder and keeps the data folders.
+
+It prints PASS or FAIL for each check and ends with `SMOKE PASSED` or `SMOKE FAILED`; the log is
+`dist\smoke-installer.log`. Do not publish a build that fails. Put the result in the release notes.
+
+Not covered: hearing the sound, the lesson content, Send to Claude with a real API key, and the keyboard and NVDA passes.
 
 ## 5. Tag and publish
 
