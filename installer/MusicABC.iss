@@ -1,6 +1,6 @@
 ; Inno Setup script - per-machine install of Music ABC into Program Files.
 ; Build via build.ps1 (it runs PyInstaller first and passes /DAppVersion), or:
-;   ISCC.exe /DAppVersion=0.1.0 installer\MusicABC.iss
+;   ISCC.exe /DAppVersion=0.1.1 installer\MusicABC.iss
 ; Deliberately no file association and no registry entries beyond Inno's own uninstall record.
 ; Uninstall removes only the files under {app}. The learner's workspace (Documents\Music ABC) and the
 ; per-user data in %APPDATA%\MusicABC and %LOCALAPPDATA%\MusicABC are never touched.
@@ -8,7 +8,7 @@
 #define AppName      "Music ABC"
 #define AppExe       "MusicABC.exe"
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.1.1"
 #endif
 
 [Setup]
