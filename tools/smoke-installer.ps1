@@ -3,7 +3,7 @@
   Automated smoke test of the built installer: install, run, restart, second start, uninstall.
 
 .DESCRIPTION
-  Replaces the "Installed app" part of tools/smoke.md. Needs one click on the Windows administrator prompt
+  Automates the installed-app checks of the release. Needs one click on the Windows administrator prompt
   (the installer is per machine). The app runs with --preview, so your real progress, settings and tunes are not touched.
   Refuses to run when Music ABC is already installed or running, so it can never replace or uninstall your own copy.
 
