@@ -1,6 +1,6 @@
 [project]
 name = "music-abc"
-version = "0.1.0"
+version = "0.1.1"
 description = "Offline desktop tutorial app that teaches music theory with ABC notation."
 license = "Apache-2.0"
 license-files = ["LICENSE"]
