@@ -25,7 +25,7 @@ C D E F | G2 E2 | F E D C | C4 |]
 ```exercise
 type: listen
 id: m1-l1-s1
-prompt: "Press **Play** on the example above, or use the **Play the clip** button below. What do you hear? Choose all that apply."
+prompt: "Press **Play** on the example in the lesson, or use the **Play the clip** button. What do you hear? Choose all that apply."
 clip:
   abc: |
     X:1

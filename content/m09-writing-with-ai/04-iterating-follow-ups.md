@@ -77,7 +77,7 @@ e d c B | A G F E | D F A F | C4 |]
 ```exercise
 type: live
 id: m9-l4-s4
-prompt: "Change bar 4 to `c B A G`, as in the AI's answer above. Press **Play**, listen to the run down, then press **Check**."
+prompt: "Change bar 4 to `c B A G`, as in the AI's answer in the lesson. Press **Play**, listen to the run down, then press **Check**."
 task: "Apply the AI's change to bar 4."
 abc: |
   X:1
