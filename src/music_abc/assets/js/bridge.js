@@ -5,9 +5,15 @@ function bridgeReady(win) {
   return !!(win.pywebview && win.pywebview.api && win.pywebview.api.get_state);
 }
 
+/** The browser build says so with a <meta name="musicabc-build" content="web"> tag; a meta tag keeps the page's CSP free of inline script. */
+function isWebBuild(win) {
+  const meta = win.document && win.document.querySelector('meta[name="musicabc-build"]');
+  return !!meta && meta.getAttribute('content') === 'web';
+}
+
 /**
- * Resolve with the bridge object. In the app that is `window.pywebview.api` (after `pywebviewready`);
- * with `?mock=1` it is the in-memory implementation from `bridge-mock.js`.
+ * Resolve with the bridge object. In the desktop app that is `window.pywebview.api` (after `pywebviewready`);
+ * in the web build it is the browser bridge (`web/web-bridge.js`); with `?mock=1` it is the in-memory implementation from `bridge-mock.js`.
  * @param {{win?: Window, timeoutMs?: number}} [opts]
  * @returns {Promise<object>} rejects with `Error('no-bridge')` when nothing appears in time
  */
@@ -15,6 +21,9 @@ export function waitForBridge({ win = window, timeoutMs = 10000 } = {}) {
   if (bridgeReady(win)) return Promise.resolve(win.pywebview.api);
   if (new URLSearchParams(win.location.search).get('mock') === '1') {
     return import('./bridge-mock.js').then((m) => m.createMockApi(win.location.search));
+  }
+  if (isWebBuild(win)) {
+    return import('./web/web-bridge.js').then((m) => m.createWebApi({ win }));
   }
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('no-bridge')), timeoutMs);

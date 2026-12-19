@@ -1,0 +1,16 @@
+[project]
+name = "music-abc-infra"
+version = "0.1.0"
+description = "AWS stack for the browser version of Music ABC: a private S3 bucket behind CloudFront (no servers)."
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "aws-cdk-lib>=2.180.0",
+    "constructs>=10.0.0",
+]
+
+[dependency-groups]
+dev = []
+
+[tool.uv]
+package = false

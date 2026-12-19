@@ -74,7 +74,8 @@ export function renderSettings(main, ctx) {
     onApply: (ms) => ctx.updateSettings({ tap_offset_ms: clamp(Math.round(ms), -500, 500) }),
   });
 
-  // ---- tune folder -------------------------------------------------------------------------------------
+  // ---- tune folder (desktop only: the browser keeps files in its own storage) ----------------------------
+  const web = store.get('platform') === 'web';
   const folder = h('output', { cls: 'folder' });
   const showFolder = (st) => { folder.textContent = st.workspace_dir ? st.workspace_dir : t('settings.workspaceDefault'); };
   showFolder(s);
@@ -174,8 +175,10 @@ export function renderSettings(main, ctx) {
     h('h2', { text: t('settings.tapping') }), ...field('settings.tapOffset', tap, t('settings.tapOffsetHelp')),
     h('h3', { text: t('calibrate.title') }), calibrateRoot,
     h('h2', { text: t('settings.files') }),
-    h('div', { cls: 'field' }, h('span', { cls: 'field-label', text: t('settings.workspace') }), folder, choose),
-    h('p', { cls: 'muted field-help', text: t('settings.workspaceHelp') }),
+    ...(web
+      ? [h('p', { cls: 'muted field-help', text: t('settings.webStorageHelp') })]
+      : [h('div', { cls: 'field' }, h('span', { cls: 'field-label', text: t('settings.workspace') }), folder, choose),
+        h('p', { cls: 'muted field-help', text: t('settings.workspaceHelp') })]),
     h('h2', { text: t('settings.progress') }), h('p', { cls: 'muted', text: t('settings.resetHelp') }),
     h('div', { cls: 'field' }, resetAll), moduleRow, resetStatus,
     h('h2', { text: t('settings.ai') }), h('p', { cls: 'muted', text: t('settings.aiHelp') }), aiStatus,

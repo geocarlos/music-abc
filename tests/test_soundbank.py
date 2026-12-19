@@ -1,10 +1,11 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
 
 from music_abc import soundbank as sb
-from music_abc.paths import assets_dir
+from music_abc.paths import assets_dir, soundbank_dir
 
 
 class NoteNameTests(unittest.TestCase):
@@ -128,3 +129,50 @@ class IsCompleteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WebFallbackFixtureTests(unittest.TestCase):
+    """The static web host reproduces ``sample_candidates`` with ``web_sample_table()`` (a CloudFront Function).
+    This fixture records what ``sample_candidates`` answers for every instrument and pitch; the JS test checks the
+    function against it. Regenerate with ``MUSICABC_UPDATE_FIXTURE=1 uv run python -m unittest tests.test_soundbank``."""
+
+    FIXTURE = Path(__file__).resolve().parent / "js" / "fixtures" / "web-sample-fallback.json"
+    SYMBOLS = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+    @classmethod
+    def document(cls) -> dict:
+        folders = ["none"]
+        index: dict[str, int] = {}
+        expected = {}
+        for name in [*sb.GM_NAMES, sb.PERCUSSION]:
+            row = []
+            for midi in range(128):
+                candidates = sb.sample_candidates(name, sb.note_name(midi))
+                if not candidates:
+                    row.append(0)
+                    continue
+                folder = candidates[0].split("/")[0]
+                if folder not in index:
+                    index[folder] = len(folders)
+                    folders.append(folder)
+                row.append(index[folder])
+            expected[name] = "".join(cls.SYMBOLS[i] for i in row)
+        return {"table": sb.web_sample_table(), "folders": folders, "expected": expected}
+
+    def test_fixture_matches_sample_candidates(self):
+        doc = self.document()
+        if os.environ.get("MUSICABC_UPDATE_FIXTURE") == "1":
+            self.FIXTURE.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
+        self.assertTrue(self.FIXTURE.is_file(), "run with MUSICABC_UPDATE_FIXTURE=1 to create it")
+        self.assertEqual(json.loads(self.FIXTURE.read_text(encoding="utf-8")), doc)
+
+    def test_candidate_files_exist_in_the_bank_when_it_is_built(self):
+        bank = soundbank_dir()
+        if not sb.is_complete(bank):
+            self.skipTest("the sound bank is not built here")
+        for name in [*sb.GM_NAMES, sb.PERCUSSION]:
+            for midi in range(128):
+                note = sb.note_name(midi)
+                for rel in sb.sample_candidates(name, note)[:1]:
+                    with self.subTest(name=name, note=note):
+                        self.assertTrue((bank / rel).is_file(), rel)

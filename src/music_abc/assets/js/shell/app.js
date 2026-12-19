@@ -245,6 +245,7 @@ export async function boot() {
     route: null, settings: state.settings, settingsReadOnly: !!state.settings_read_only,
     progress: state.progress, workspace: state.workspace, version: state.version,
     offlineSound: !!state.offline_sound, contentHash: state.content_hash, preview: !!state.preview,
+    platform: state.platform,
   });
   applySettings(state.settings, true);
   if (state.version === 'mock') Status.pin('mock', t('shell.mockBanner'));

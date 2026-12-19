@@ -128,7 +128,7 @@ class Api:
 
     @_safe
     def get_state(self) -> dict:
-        return {"ok": True, "version": __version__, "settings": self._settings.ui_dict(),
+        return {"ok": True, "version": __version__, "platform": "desktop", "settings": self._settings.ui_dict(),
                 "settings_read_only": bool(self._settings.read_only),
                 "progress": self._progress.snapshot(), "workspace": self._workspace_info(),
                 "offline_sound": self._offline_sound(), "content_hash": self._manifest_hash(),

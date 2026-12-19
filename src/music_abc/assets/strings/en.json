@@ -90,6 +90,7 @@
     "files": "Files",
     "workspace": "Tune folder",
     "workspaceHelp": "Your own tunes and tune books are kept here as .abc files.",
+    "webStorageHelp": "Your tunes, tune books and progress are saved in this browser only. Export a tune or a book to keep a copy.",
     "workspaceDefault": "Default folder (Documents, Music ABC)",
     "workspaceChoose": "Choose folder...",
     "workspaceChanged": "Tune folder changed.",

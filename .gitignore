@@ -18,3 +18,5 @@ content-lint-report.json
 *.bak
 src/music_abc/assets/content.tmp-*/
 src/music_abc/assets/content.old-*/
+cdk.out/
+infra/cdk-outputs.json
