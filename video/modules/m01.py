@@ -83,7 +83,7 @@ MODULE = dict(
         dict(id="quiz", quiz=dict(
             q="What is ABC?", opts=["A programming language", "Plain-text music notation", "An audio file format"], correct=1,
             words=["programming", "plain", "audio"], why="text in  \u2192  sheet music + sound out", why_word="text",
-            say_q="Quick quiz time! What is ABC? Is it A, a programming language? B, plain text music notation? "
+            say_q="Quick quiz time! {pause 0.9} What is ABC? Is it A, a programming language? B, plain text music notation? "
                   "Or C, an audio file format? Think about it!",
             say_a="The answer is B! ABC is plain text music notation: text in, sheet music and sound out. "
                   "It does not run programs, and it holds no sound itself, only the instructions for the notes. Well done!")),

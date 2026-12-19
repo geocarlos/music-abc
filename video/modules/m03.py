@@ -74,10 +74,10 @@ MODULE = dict(
              hear=dict(abc=tune("Beamed", "ABcd efga | gfed cBAG |]", unit="1/8", q='"Allegro" 1/4=140'), instr="piano",
                        view=dict(title="Allegro, beamed in fours", code=True, code_lines=[4, 6], code_size=36, color="#2EC4B6"))),
         dict(id="quiz", quiz=dict(
-            q="With L:1/4, how long does C3 last?", opts=["One beat", "Three beats", "Four beats"], correct=1,
-            words=["one", "three", "four"], why="C3 = 3 \u00D7 a quarter note = 3 beats", why_word="three",
-            say_q="Quiz time! In ABC, with L one quarter, how long does C three last? A, one beat. B, three beats. Or C, four beats?",
-            say_a="The answer is B! The number multiplies the default length: three quarter notes, so three beats. "
+            q="With L:1/4, how long does C3 last?", opts=["One beat", "Four beats", "Three beats"], correct=2,
+            words=["one", "four", "three"], why="C3 = 3 \u00D7 a quarter note = 3 beats", why_word="three",
+            say_q="Quiz time! {pause 0.9} In ABC, with L one quarter, how long does C three last? A, one beat. B, four beats. Or C, three beats?",
+            say_a="The answer is C! The number multiplies the default length: three quarter notes, so three beats. "
                   "A dotted half note would sound the same.")),
         dict(id="recap", who="Aria", bed="light", tr="slideleft", chapter="Recap",
              recap=dict(title="Recap", items=[("Steady beat; note values share it out", "beat"), ("L sets the length, numbers multiply it", "length"),

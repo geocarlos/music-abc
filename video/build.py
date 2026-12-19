@@ -32,12 +32,15 @@ from spec import expand  # noqa: E402
 MT_DIR = Path(os.environ.get("MEDIA_TOOLS") or HERE.parents[1] / "media-stack" / "media-tools")
 OUT = HERE / "out"
 
+PRON = {"bass": "bˈAs"}  # Kokoro reads "bass" like the fish; in this course it is the low clef/voice, rhyming with "base"
 VOICES = {  # speaker -> Kokoro voice block (Aria is the project default)
     "Aria": {"voice": "af_heart", "lang": "a", "speed": 1.0},
     "Leo": {"voice": "am_michael", "lang": "a", "speed": 1.04},
     "Professor Finch": {"voice": "bm_george", "lang": "b", "speed": 0.97},
     "Nova": {"voice": "af_nova", "lang": "a", "speed": 1.08},
 }
+for _v in VOICES.values():
+    _v["pronunciations"] = PRON
 HEAR_LEAD = abcmini.HEAR_LEAD
 HEAR_TAIL = 1.0
 
