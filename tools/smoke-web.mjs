@@ -3,7 +3,7 @@
 //   - the page loads, the bridge is the web bridge, the content and the sound samples are reachable
 //   - a tune and a progress step are saved, the page is reloaded, and both are still there (IndexedDB in the browser)
 //   - the page logs no errors and throws no exceptions
-// Usage: node tools/smoke-web.mjs [--browser <path to msedge or chrome>]
+// Usage: node tools/smoke-web.mjs [--browser <path to msedge or chrome>] [--url <deployed origin>] [--screenshots <folder>]
 // The browser defaults to Microsoft Edge in Program Files; MUSICABC_BROWSER overrides it. Exit code 0 means all checks passed.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -97,6 +97,7 @@ async function openPage(port, url) {
           return m.result.result.value;
         },
         navigate: (to) => send('Page.navigate', { url: to }),
+        send,
         reload: () => send('Page.reload', { ignoreCache: true }),
         close: () => ws.close(),
       });
@@ -119,6 +120,32 @@ async function waitFor(page, expression, what, ms = 20000) {
   throw new Error(`timed out waiting for ${what} (last: ${JSON.stringify(last)})`);
 }
 
+/** Views saved by `--screenshots`: [file name, route, expression that is true once the view has drawn]. */
+const SHOTS = [
+  ['home', '#/home', `document.querySelectorAll('.cards .card').length >= 10`],
+  ['lesson', '#/lesson/m1-l1/2', `!!document.querySelector('#lesson-pane .lesson-step') && !!document.querySelector('#main .step-title')`],
+  ['settings', '#/settings', `!!document.querySelector('#main .about')`],
+];
+
+/** Save each view in both themes as `<dir>/<view>-<theme>.png` (1280 x 800). */
+async function screenshots(page, dir, check) {
+  fs.mkdirSync(dir, { recursive: true });
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  let saved = 0;
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(`document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)})`);
+    for (const [name, route, ready] of SHOTS) {
+      await page.evaluate(`location.hash = ${JSON.stringify(route)}`);
+      try { await waitFor(page, ready, `${name} to draw`, 15000); } catch (e) { check(`screenshot ${name}-${theme}`, false, e.message); continue; }
+      await sleep(400); // fonts and notation settle
+      const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(dir, `${name}-${theme}.png`), Buffer.from(shot.result.data, 'base64'));
+      saved += 1;
+    }
+  }
+  check(`screenshots saved to ${dir}`, saved === SHOTS.length * 2, `${saved} of ${SHOTS.length * 2}`);
+}
+
 const BRIDGE = `(async () => {
   const m = await import(location.origin + '/js/bridge.js');
   return m.waitForBridge({ timeoutMs: 15000 });
@@ -137,6 +164,9 @@ async function main() {
   // --url <origin> checks a deployed copy (for example https://abcmusic.gratiosoft.com) instead of dist/web.
   const liveIdx = process.argv.indexOf('--url');
   const liveOrigin = liveIdx > 0 && process.argv[liveIdx + 1] ? process.argv[liveIdx + 1].replace(/\/$/, '') : '';
+  // --screenshots <folder> also saves Home, a lesson and Settings in the light and the dark theme, for a visual review.
+  const shotIdx = process.argv.indexOf('--screenshots');
+  const shotDir = shotIdx > 0 && process.argv[shotIdx + 1] ? path.resolve(process.argv[shotIdx + 1]) : '';
   const server = liveOrigin ? null : await serve();
   const origin = liveOrigin || `http://127.0.0.1:${server.address().port}`;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'musicabc-smoke-'));
@@ -177,6 +207,8 @@ async function main() {
 
     const read = await page.evaluate(`${BRIDGE}.then((api) => api.tune_read('tunes/Smoke test.abc'))`);
     check('the tune text round-trips', read.ok === true && read.text === tuneText);
+
+    if (shotDir) await screenshots(page, shotDir, check);
 
     await sleep(500); // let any late console output arrive
     check('no console errors or exceptions', page.problems.length === 0, page.problems.join(' | '));

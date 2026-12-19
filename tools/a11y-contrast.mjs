@@ -37,6 +37,11 @@ export const PAIRS = [
   ['danger', 'accent', DISTINCT, 'danger apart from the accent'], ['danger', 'text', DISTINCT, 'danger apart from body text'], ['danger', 'ink', DISTINCT, 'danger apart from notation ink'],
   ['border-ui', 'bg', UI, 'control borders'], ['border-ui', 'surface', UI, 'control borders on panels'], ['border-ui', 'surface-2', UI, 'control borders on raised panels'],
   ['focus', 'bg', UI, 'focus ring'], ['focus', 'surface', UI, 'focus ring on panels'], ['focus', 'surface-2', UI, 'focus ring on raised panels'], ['focus', 'paper', UI, 'focus ring on the score'],
+  // Decorative marks taken from the video tutorials: the bar beside headings and the speaker colours on lesson boxes.
+  ['mark', 'bg', UI, 'heading bar on the page'], ['mark', 'surface', UI, 'heading bar in the lesson pane'],
+  ['tone-def', 'surface', UI, 'key point edge'], ['tone-def', 'surface-2', UI, 'key point edge on its raised panel'],
+  ['tone-tip', 'bg', UI, 'hint edge'], ['tone-tip', 'surface', UI, 'hint edge on panels'],
+  ['tone-intro', 'surface', UI, 'objectives edge in the lesson pane'], ['tone-intro', 'bg', UI, 'objectives edge on the page'],
   // Notation colours: the playback cursor (bar, dot, highlight) and the marks drawn over the score.
   ['accent', 'paper', UI, 'cursor on the score'], ['danger', 'paper', UI, 'error mark on the score'],
   ['warning', 'paper', UI, 'warning mark on the score'], ['success', 'paper', UI, 'correct mark on the score'],
