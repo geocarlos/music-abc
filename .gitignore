@@ -24,3 +24,4 @@ infra/cdk-outputs.json
 # generated tutorial videos (renders, audio, caches); the scripts in video/ are committed
 video/out/
 video/**/__pycache__/
+video/media/
