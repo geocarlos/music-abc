@@ -165,6 +165,7 @@ class StateAndProgressTests(ApiTestBase):
         self.assertEqual([b["id"] for b in r["workspace"]["books"]], ["books/My Tune Book.abc"])
         self.assertFalse(r["offline_sound"])
         self.assertEqual(len(r["content_hash"]), 64)
+        self.assertEqual(r["platform"], "desktop")
         self.assertIn("theme", r["settings"])
         self.assertIn("lessons", r["progress"])
         json.dumps(r)
