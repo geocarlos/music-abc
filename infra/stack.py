@@ -14,8 +14,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import aws_cdk as cdk
+from aws_cdk import aws_certificatemanager as acm
 from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_cloudfront_origins as origins
+from aws_cdk import aws_route53 as route53
+from aws_cdk import aws_route53_targets as targets
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
@@ -44,8 +47,12 @@ def function_source(name: str, table: str | None = None) -> str:
 
 
 class WebStack(cdk.Stack):
-    def __init__(self, scope: Construct, construct_id: str, *, sample_table: Path, **kwargs) -> None:
+    def __init__(self, scope: Construct, construct_id: str, *, sample_table: Path,
+                 domain_name: str | None = None, certificate_arn: str | None = None,
+                 zone_name: str | None = None, hosted_zone_id: str | None = None, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
+        if domain_name and not (certificate_arn and zone_name and hosted_zone_id):
+            raise ValueError("a custom domain needs certificate_arn, zone_name and hosted_zone_id")
 
         site = s3.Bucket(
             self, "Site",
@@ -92,6 +99,14 @@ class WebStack(cdk.Stack):
             cookie_behavior=cloudfront.OriginRequestCookieBehavior.none(),
         )
 
+        custom = {}
+        if domain_name:
+            # The certificate must be an ACM certificate in us-east-1 (a CloudFront requirement).
+            custom = {
+                "domain_names": [domain_name],
+                "certificate": acm.Certificate.from_certificate_arn(self, "SiteCert", certificate_arn),
+            }
+
         distribution = cloudfront.Distribution(
             self, "Distribution",
             comment="Music ABC (browser version)",
@@ -99,6 +114,7 @@ class WebStack(cdk.Stack):
             price_class=cloudfront.PriceClass.PRICE_CLASS_100,
             minimum_protocol_version=cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
             http_version=cloudfront.HttpVersion.HTTP2_AND_3,
+            **custom,
             default_behavior=cloudfront.BehaviorOptions(
                 origin=site_origin,
                 viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -130,7 +146,16 @@ class WebStack(cdk.Stack):
             },
         )
 
+        if domain_name:
+            # Alias records in the existing public zone: the custom name points at the distribution.
+            zone = route53.HostedZone.from_hosted_zone_attributes(
+                self, "Zone", hosted_zone_id=hosted_zone_id, zone_name=zone_name)
+            target = route53.RecordTarget.from_alias(targets.CloudFrontTarget(distribution))
+            route53.ARecord(self, "SiteA", zone=zone, record_name=domain_name, target=target)
+            route53.AaaaRecord(self, "SiteAaaa", zone=zone, record_name=domain_name, target=target)
+
         cdk.CfnOutput(self, "SiteBucket", value=site.bucket_name,
                       description="Upload dist/web here (infra/deploy.ps1 does it)")
         cdk.CfnOutput(self, "DistributionId", value=distribution.distribution_id)
-        cdk.CfnOutput(self, "SiteUrl", value=f"https://{distribution.distribution_domain_name}/")
+        cdk.CfnOutput(self, "SiteUrl", value=f"https://{domain_name}/" if domain_name
+                      else f"https://{distribution.distribution_domain_name}/")

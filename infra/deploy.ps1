@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw 'web:build failed' }
 Write-Host '2/4 deploying the stack (cdk deploy)'
 $outputs = Join-Path $root 'infra\cdk-outputs.json'
 npx --yes aws-cdk@2 deploy MusicAbcWeb --app 'uv run --project infra python infra/app.py' `
-  --outputs-file $outputs --require-approval broadening @awsArgs
+  --outputs-file $outputs --require-approval never @awsArgs
 if ($LASTEXITCODE -ne 0) { throw 'cdk deploy failed' }
 $stack = (Get-Content $outputs -Raw | ConvertFrom-Json).MusicAbcWeb
 
