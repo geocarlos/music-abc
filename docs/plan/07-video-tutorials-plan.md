@@ -207,7 +207,7 @@ created again as a closed `<details>`. Steps with no text still get a `<details>
 |---|---|---|---|
 | V0 | Owner decisions (section 9) | | |
 | V1 | Lesson pane: steps stay open, no empty boxes (done, `d825c6d`) | | JS tests |
-| V2 | Platform-only elements: helper, audit, fixes, automated test | | JS tests |
+| V2 | Platform-only elements: helper, audit, fixes, automated test (done) | | JS tests (`tests/js/platform-ui.test.js`) |
 | V3 | Infra: video bucket, key group, `videos/*` and `api/video/*` behaviours, signer Lambda, SSM key, headers policy | D1, D2 | `infra/tests` (private bucket, trusted key group on `videos/*`, Lambda only through OAC, CORP and CORS only on `videos/*`), Lambda unit tests with a test key |
 | V4 | `video/publish.py`: HLS packaging, VTT, chapters, upload, invalidate | V3 | unit tests for the SRT to VTT and chapter conversion; a dry-run flag that packages locally and checks the playlist |
 | V5 | App: `video_source` in `api.py`, the web bridge and the mock; desktop CSP; `course.yml` `video` field; content build | V3 contract | Python and JS tests; CSP tests updated |

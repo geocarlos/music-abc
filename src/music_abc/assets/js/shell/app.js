@@ -2,7 +2,7 @@
  * Loaded by `index.html`; importing it in a page without a DOM does nothing. */
 import { waitForBridge, call } from '../bridge.js';
 import { createStore } from '../core/store.js';
-import { loadStrings, t, translateDom } from '../core/i18n.js';
+import { loadStrings, setPlatform, t, translateDom } from '../core/i18n.js';
 import { $, announce, clamp, debounce, focusElement, isTyping, ownsSpace, Status } from '../core/util.js';
 import { createRouter, parseRoute } from './router.js';
 import { createNav } from './nav.js';
@@ -236,6 +236,10 @@ export async function boot() {
     showFatal(main, state.error || t('shell.startFailed'));
     return;
   }
+
+  // From here on, text uses the platform's own wording where it differs (strings.platform in en.json).
+  setPlatform(state.platform);
+  translateDom(document);
 
   // A reload while a tool held unsaved work would leave the app's close prompt armed: start from a clean flag.
   const unsaved = createUnsaved((v) => call(api, 'set_unsaved', v));

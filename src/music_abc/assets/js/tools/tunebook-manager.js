@@ -13,6 +13,7 @@
  * `tunebook-model.js`; the list and its tools are `tunebook-panel.js`. */
 import { t } from '../core/i18n.js';
 import { h, button } from '../core/dom.js';
+import { hasFileFolder } from '../core/platform.js';
 import { announce } from '../core/util.js';
 import { loadAbcjs } from '../core/abcjs-loader.js';
 import { call } from '../bridge.js';
@@ -60,7 +61,9 @@ export function mountBooks(main, ctx) {
   const newBtn = button(t('books.new'), () => run(newBook));
   const importBtn = button(t('books.import'), () => run(importBook));
   const revealBtn = button(t('sandbox.reveal'), () => run(reveal));
-  const toolbar = h('div', { cls: 'sandbox-bar', attrs: { role: 'toolbar', 'aria-label': t('books.fileBar') } }, saveBtn, revertBtn, newBtn, importBtn, revealBtn);
+  // The browser has no folder to show, so Show in Explorer is desktop only.
+  const toolbar = h('div', { cls: 'sandbox-bar', attrs: { role: 'toolbar', 'aria-label': t('books.fileBar') } }, saveBtn, revertBtn, newBtn, importBtn,
+    ...(hasFileFolder(ctx.store) ? [revealBtn] : []));
   const library = h('aside', { cls: 'sandbox-library', attrs: { 'aria-label': t('books.library') } }, h('h2', { text: t('sandbox.books') }), list, libraryNote);
   const root = h('div', { cls: 'sandbox books' }, toolbar, status,
     h('div', { cls: 'sandbox-main' }, library, h('div', { cls: 'sandbox-work' }, note, panelHost)));

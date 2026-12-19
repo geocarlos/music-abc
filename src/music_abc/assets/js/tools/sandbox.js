@@ -9,6 +9,7 @@
  * The state logic is in `sandbox-model.js`. A clean document is kept in memory when the learner leaves and comes back. */
 import { t } from '../core/i18n.js';
 import { h, button } from '../core/dom.js';
+import { hasFileFolder } from '../core/platform.js';
 import { loadAbcjs } from '../core/abcjs-loader.js';
 import { call } from '../bridge.js';
 import { loadInstruments } from '../instruments.js';
@@ -57,8 +58,9 @@ export function mountSandbox(main, ctx) {
   const importBtn = button(t('sandbox.import'), () => run(importFile));
   const exportBtn = button(t('sandbox.export'), () => run(exportFile));
   const revealBtn = button(t('sandbox.reveal'), () => run(reveal));
+  const folder = hasFileFolder(ctx.store); // the browser has no folder to show
   const toolbar = h('div', { cls: 'sandbox-bar', attrs: { role: 'group', 'aria-label': t('sandbox.toolbar') } },
-    newBtn, saveBtn, saveAsBtn, importBtn, exportBtn, revealBtn);
+    newBtn, saveBtn, saveAsBtn, importBtn, exportBtn, ...(folder ? [revealBtn] : []));
   const library = h('aside', { cls: 'sandbox-library', attrs: { 'aria-label': t('sandbox.library') } },
     h('h2', { text: t('sandbox.tunes') }), tuneList, libraryNote,
     h('h2', { text: t('sandbox.books') }), bookList);
@@ -113,10 +115,10 @@ export function mountSandbox(main, ctx) {
       const manage = h('a', { text: i.name, attrs: { href: '#/books', title: t('sandbox.manageHint', { name: i.name }) } });
       manage.addEventListener('click', () => requestBook(i.id)); // the manager opens this book
       bookList.append(h('li', { cls: 'sandbox-book' }, manage,
-        button(t('sandbox.revealShort'), () => run(async () => {
+        ...(folder ? [button(t('sandbox.revealShort'), () => run(async () => {
           const r = await call(api, 'reveal', i.id);
           if (!r.ok) toast(r.error || t('sandbox.revealFailed'), 'error');
-        }), 'btn')));
+        }), 'btn')] : [])));
     }
     if (!bookList.children.length) bookList.append(h('li', { cls: 'muted', text: t('sandbox.noBooks') }));
     paint();

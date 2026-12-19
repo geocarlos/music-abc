@@ -6,6 +6,7 @@ import { t } from '../core/i18n.js';
 import { h, button } from '../core/dom.js';
 import { announce, clamp, Status } from '../core/util.js';
 import { call } from '../bridge.js';
+import { hasFileFolder } from '../core/platform.js';
 import { sharedLoader } from '../lesson/loader.js';
 import { confirmDialog } from './confirm.js';
 import { createTapCalibration } from '../components/tap-calibration.js';
@@ -75,7 +76,7 @@ export function renderSettings(main, ctx) {
   });
 
   // ---- tune folder (desktop only: the browser keeps files in its own storage) ----------------------------
-  const web = store.get('platform') === 'web';
+  const web = !hasFileFolder(store);
   const folder = h('output', { cls: 'folder' });
   const showFolder = (st) => { folder.textContent = st.workspace_dir ? st.workspace_dir : t('settings.workspaceDefault'); };
   showFolder(s);

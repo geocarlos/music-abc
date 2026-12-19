@@ -1120,5 +1120,18 @@
   "calibrate.doneLate": "Your taps were on average {ms} ms late. The offset is now {ms} ms.",
   "calibrate.doneEarly": "Your taps were on average {ms} ms early. The offset is now -{ms} ms.",
   "ex.rhythm.takeOver": "That take is finished and kept. Press Check to grade it, or Clear taps or Start to tap again.",
-  "calibrate.uneven": "Your taps were too uneven to measure (they varied by about {ms} ms). Your offset was not changed; try again."
+  "calibrate.uneven": "Your taps were too uneven to measure (they varied by about {ms} ms). Your offset was not changed; try again.",
+  "platform": {
+    "web": {
+      "shell.settingsNotSaved": "Your settings could not be saved. They will apply until you close or reload this tab.",
+      "settings.aboutSound": "Sound",
+      "settings.aboutSoundOff": "could not be loaded, so playback is off",
+      "player.noBank": "Sound is turned off because the sound samples could not be loaded. Check your internet connection and reload the page. You can still read and edit the music.",
+      "settings.aiHelp": "Prompts are sent to Claude with your own Anthropic API key. In the browser the key is kept in memory for this tab only: it is never saved and never shown again, and you type it again after you reload or close the tab.",
+      "settings.aiSave": "Use key",
+      "settings.aiSaved": "The key is in use until you close or reload this tab.",
+      "settings.aiRemove": "Forget key",
+      "settings.aiStatus.settings": "A key you typed here is in use until you close or reload this tab."
+    }
+  }
 }
