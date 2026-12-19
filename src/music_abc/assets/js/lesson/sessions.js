@@ -8,8 +8,9 @@ export function clearSessions() {
   sessions.clear();
 }
 
-/** @param {string} id @returns {{engines:Map<string,object>, results:Map<string,'passed'|'helped'>}} */
+/** `open`: ids of earlier steps whose text stays open in the lesson pane (left with Next, or opened by the learner).
+ * @param {string} id @returns {{engines:Map<string,object>, results:Map<string,'passed'|'helped'>, open:Set<string>}} */
 export function sessionFor(id) {
-  if (!sessions.has(id)) sessions.set(id, { engines: new Map(), results: new Map() });
+  if (!sessions.has(id)) sessions.set(id, { engines: new Map(), results: new Map(), open: new Set() });
   return sessions.get(id);
 }

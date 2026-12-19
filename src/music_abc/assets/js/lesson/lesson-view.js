@@ -1,5 +1,5 @@
 /** The lesson route (`#/lesson/<id>/<step>`): the lesson pane (breadcrumb, objectives, key points, examples; earlier
- * steps collapsed and re-openable) and, in the practice pane, the step runner for the current step.
+ * steps in boxes that stay open once the learner moves on, or a plain line when a step has no text) and, in the practice pane, the step runner for the current step.
  *
  * Text rules (content compiler): only `block.html` and `promptHtml` are HTML; everything else is plain text and is set
  * with `textContent`. Tokens (`{{style}}`, `{{instrument}}`) are replaced in TEXT NODES, so learner values can never
@@ -17,7 +17,7 @@ import { clearSessions, sessionFor } from './sessions.js';
 import { createStepRunner } from './step-runner.js';
 import { saveToBook } from '../exercises/save-to-book.js';
 import '../exercises/types/builtin.js'; // registers the built-in exercise widgets
-import { buildSteps, clampStep, findLesson, substituteTokens, tokenValues } from './lesson-model.js';
+import { buildSteps, clampStep, findLesson, pastStepMode, substituteTokens, tokenValues } from './lesson-model.js';
 
 export { clearSessions };
 
@@ -143,7 +143,8 @@ export function mountLesson(route, ctx) {
       return;
     }
 
-    // Steps up to the current one are shown (in order); the earlier ones are collapsed and render on first open.
+    // Steps up to the current one are shown (in order). An earlier step is a box that stays open if the learner left it
+    // with Next or opened it (this session), else closed and rendered on first open; a step with no text is a plain line.
     const badges = new Map();
     const storedSteps = () => ((ctx.store.get('progress') || {}).lessons || {})[lesson.id]?.steps || {};
     const mark = (step) => {
@@ -158,12 +159,22 @@ export function mountLesson(route, ctx) {
         renderBlocks(sec, step.blocks);
         lessonPane.append(sec);
       } else {
-        const det = h('details', { cls: 'lesson-step past' });
         const badge = h('span', { cls: 'step-badge', text: mark(step) });
         badges.set(step.id, { badge, step });
-        det.append(h('summary', null, t('lesson.stepOf', { n: step.index, total: steps.length }) + ' - ', badge));
+        const label = t('lesson.stepOf', { n: step.index, total: steps.length }) + ' - ';
+        const mode = pastStepMode(step, session.open);
+        if (mode === 'line') {
+          lessonPane.append(h('p', { cls: 'lesson-step past empty' }, label, badge));
+          continue;
+        }
+        const det = h('details', { cls: 'lesson-step past' });
+        det.append(h('summary', null, label, badge));
         let filled = false;
-        det.addEventListener('toggle', () => { if (det.open && !filled) { filled = true; renderBlocks(det, step.blocks); } });
+        const fill = () => { if (!filled) { filled = true; renderBlocks(det, step.blocks); } };
+        if (mode === 'open') { fill(); det.open = true; }
+        det.addEventListener('toggle', () => {
+          if (det.open) { session.open.add(step.id); fill(); } else session.open.delete(step.id);
+        });
         lessonPane.append(det);
       }
     }
@@ -197,7 +208,11 @@ export function mountLesson(route, ctx) {
       getTapOffset: () => Number((ctx.store.get('settings') || {}).tap_offset_ms) || 0,
       saveToBook: ctx.api ? (abc) => saveToBook(ctx.api, abc) : undefined,
       setCapstone: ctx.setCapstone, setUnsaved: ctx.setUnsaved,
-      goTo: (n) => { location.hash = `#/lesson/${lesson.id}/${n}`; },
+      goTo: (n) => {
+        // Moving on keeps this step's text open above the next one; going back leaves the boxes as they are.
+        if (n > step.index) session.open.add(step.id);
+        location.hash = `#/lesson/${lesson.id}/${n}`;
+      },
       onResult: (r) => {
         const contentVersion = manifest.contentVersion;
         if (ctx.onStepResult) ctx.onStepResult({ ...r, lessonKind: lesson.kind, contentVersion });

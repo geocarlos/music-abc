@@ -227,6 +227,8 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .lesson-step .step-label { font-size: 0.85rem; font-weight: 600; margin: 0 0 4px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .lesson-step.past { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; }
 .lesson-step.past summary { cursor: pointer; }
+/* An earlier step with no text: a plain line, no box and no disclosure triangle. */
+.lesson-step.past.empty { border: 0; padding: 0 12px; margin: 8px 0; color: var(--text-muted); }
 .key-point { border-left: 4px solid var(--accent); padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
 .key-point-label { margin: 0; font-weight: 600; }
 .lesson-example { margin: 12px 0; }

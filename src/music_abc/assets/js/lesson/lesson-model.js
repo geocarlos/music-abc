@@ -95,6 +95,18 @@ export function buildSteps(lesson, entry) {
 }
 
 /**
+ * How an earlier step shows in the lesson pane: a plain `line` when it has no text or examples (no disclosure that
+ * opens onto nothing), else a box that is `open` or `closed`.
+ * @param {{id:string, blocks?:Array<object>}} step
+ * @param {Set<string>} [openIds] steps the learner left with Next or opened (`sessionFor(id).open`)
+ * @returns {'line'|'open'|'closed'}
+ */
+export function pastStepMode(step, openIds) {
+  if (!step || !Array.isArray(step.blocks) || !step.blocks.length) return 'line';
+  return openIds && openIds.has(step.id) ? 'open' : 'closed';
+}
+
+/**
  * Keep a route's step number inside the lesson.
  * @param {number} n
  * @param {number} total

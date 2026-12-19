@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileContent, readSource } from '../../tools/lib/compile.mjs';
-import { buildSteps, clampStep, findLesson, substituteTokens, tokenValues } from '../../src/music_abc/assets/js/lesson/lesson-model.js';
+import { buildSteps, clampStep, findLesson, pastStepMode, substituteTokens, tokenValues } from '../../src/music_abc/assets/js/lesson/lesson-model.js';
+import { clearSessions, sessionFor } from '../../src/music_abc/assets/js/lesson/sessions.js';
 import { createLoader, LoadError } from '../../src/music_abc/assets/js/lesson/loader.js';
 import { registerType, getType, knownTypes, unregisterType } from '../../src/music_abc/assets/js/exercises/types/index.js';
 
@@ -61,6 +62,25 @@ test('buildSteps: blocks after the last exercise join the last step; no exercise
   const r = buildSteps({ blocks: [{ kind: 'text', html: 'a' }] }, { steps: [] });
   assert.equal(r.steps.length, 0);
   assert.equal(r.reading.length, 1);
+});
+
+test('pastStepMode: a step with no text is a plain line; otherwise open only if the learner moved on or opened it', () => {
+  const withText = { id: 'm1-l1-s1', blocks: [{ kind: 'text', html: 'a' }] };
+  const empty = { id: 'm1-l1-s2', blocks: [] };
+  assert.equal(pastStepMode(empty, new Set(['m1-l1-s2'])), 'line', 'an open record does not make an empty step a box');
+  assert.equal(pastStepMode({ id: 'x' }), 'line');
+  assert.equal(pastStepMode(withText, new Set()), 'closed');
+  assert.equal(pastStepMode(withText), 'closed');
+  assert.equal(pastStepMode(withText, new Set(['m1-l1-s1'])), 'open');
+});
+
+test('sessions keep the open steps of a lesson until they are cleared', () => {
+  const s = sessionFor('m1-l1-open-test');
+  assert.ok(s.open instanceof Set);
+  s.open.add('m1-l1-s1');
+  assert.ok(sessionFor('m1-l1-open-test').open.has('m1-l1-s1'), 'the same session comes back on the next step');
+  clearSessions();
+  assert.equal(sessionFor('m1-l1-open-test').open.size, 0, 'a progress reset forgets them');
 });
 
 test('findLesson finds checkpoints; clampStep keeps a step in range', () => {
