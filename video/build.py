@@ -41,6 +41,8 @@ VOICES = {  # speaker -> Kokoro voice block (Aria is the project default)
 }
 for _v in VOICES.values():
     _v["pronunciations"] = PRON
+CHORD_SYMBOL = re.compile(r'"[A-G][#b]?[A-Za-z0-9+/()#-]*"')
+CHORDS = "block+bass gain=0.8 bassgain=0.8"  # accompaniment for "C" / "Dm7" symbols in hear examples
 HEAR_LEAD = abcmini.HEAR_LEAD
 HEAR_TAIL = 1.0
 
@@ -102,7 +104,7 @@ def render_example(sid, h, outdir):
     ex = outdir / "ex"
     ex.mkdir(parents=True, exist_ok=True)
     parts = abcmini.hear_parts(h)
-    key = hashlib.sha1(json.dumps([[p["abc"] for p in parts], h.get("instr", "piano"), h.get("fx")], sort_keys=True).encode()).hexdigest()[:8]
+    key = hashlib.sha1(json.dumps([[p["abc"] for p in parts], h.get("instr", "piano"), h.get("fx"), CHORDS], sort_keys=True).encode()).hexdigest()[:8]
     wav = ex / f"{sid}.{key}.wav"
     if not wav.exists():
         for old in ex.glob(f"{sid}.*"):
@@ -115,6 +117,8 @@ def render_example(sid, h, outdir):
             args = ["music", abc, "-o", raw, "--instrument", p.get("instr") or h.get("instr", "piano")]
             if h.get("fx"):
                 args += ["--fx", h["fx"]]
+            if CHORD_SYMBOL.search(p["abc"]):  # media-tools reads "Am" symbols but plays them only on request
+                args += ["--chords", CHORDS]
             mt(*args, capture=True)
             piece = ex / f"{sid}.{n}.wav"
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af",
