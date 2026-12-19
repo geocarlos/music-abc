@@ -134,8 +134,11 @@ async function main() {
     console.error('no browser found: pass --browser <path to msedge or chrome>');
     process.exit(1);
   }
-  const server = await serve();
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  // --url <origin> checks a deployed copy (for example https://abcmusic.gratiosoft.com) instead of dist/web.
+  const liveIdx = process.argv.indexOf('--url');
+  const liveOrigin = liveIdx > 0 && process.argv[liveIdx + 1] ? process.argv[liveIdx + 1].replace(/\/$/, '') : '';
+  const server = liveOrigin ? null : await serve();
+  const origin = liveOrigin || `http://127.0.0.1:${server.address().port}`;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'musicabc-smoke-'));
   const { child, port } = await launch(browser, profile);
   const checks = [];
@@ -182,7 +185,7 @@ async function main() {
   } finally {
     try { page?.close(); } catch { /* already closed */ }
     child.kill();
-    server.close();
+    if (server) server.close();
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* a locked profile is left for the OS */ }
   }
   for (const c of checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.ok || !c.detail ? '' : ` (${c.detail})`}`);
