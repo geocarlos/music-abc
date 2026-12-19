@@ -171,6 +171,24 @@ def find_sample(bank_dir: Path, instrument: str, note: str) -> Path | None:
     return None
 
 
+def web_sample_table() -> dict:
+    """The range table behind the static web host: a CloudFront Function applies it to ``sf/`` requests to
+    reproduce ``sample_candidates`` without looking at files. Each entry is ``[representative, low, high]``: the
+    bundled folder is ``<representative>-mp3``, and an instrument plays it inside its range. Outside that range the
+    piano (the fallback for every pitch) plays it. The table is kept small because a CloudFront Function is capped at
+    10 KB. ``tests/test_soundbank.py`` checks the table against ``sample_candidates`` for every instrument and pitch."""
+    piano = BUNDLED_BY_PROGRAM[0]
+    instruments = {}
+    for program, name in enumerate(GM_NAMES):
+        voice = BUNDLED_BY_PROGRAM[bundled_program_for(program)]
+        instruments[name] = [voice.name, voice.low, voice.high]
+    return {
+        "piano": [piano.name, piano.low, piano.high],
+        "percussion": [PERCUSSION, DRUM_LOW, DRUM_HIGH],
+        "instruments": instruments,
+    }
+
+
 def is_complete(bank_dir: Path) -> bool:
     """True when the bank looks rendered (the piano is present)."""
     return (bank_dir / f"{GM_NAMES[0]}-mp3" / "C4.mp3").is_file()

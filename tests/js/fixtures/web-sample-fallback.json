@@ -1,0 +1,817 @@
+{
+ "table": {
+  "piano": [
+   "acoustic_grand_piano",
+   21,
+   108
+  ],
+  "percussion": [
+   "percussion",
+   27,
+   87
+  ],
+  "instruments": {
+   "acoustic_grand_piano": [
+    "acoustic_grand_piano",
+    21,
+    108
+   ],
+   "bright_acoustic_piano": [
+    "acoustic_grand_piano",
+    21,
+    108
+   ],
+   "electric_grand_piano": [
+    "acoustic_grand_piano",
+    21,
+    108
+   ],
+   "honkytonk_piano": [
+    "acoustic_grand_piano",
+    21,
+    108
+   ],
+   "electric_piano_1": [
+    "electric_piano_1",
+    28,
+    103
+   ],
+   "electric_piano_2": [
+    "electric_piano_1",
+    28,
+    103
+   ],
+   "harpsichord": [
+    "harpsichord",
+    29,
+    93
+   ],
+   "clavinet": [
+    "harpsichord",
+    29,
+    93
+   ],
+   "celesta": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "glockenspiel": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "music_box": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "vibraphone": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "marimba": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "xylophone": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "tubular_bells": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "dulcimer": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "drawbar_organ": [
+    "church_organ",
+    24,
+    96
+   ],
+   "percussive_organ": [
+    "church_organ",
+    24,
+    96
+   ],
+   "rock_organ": [
+    "church_organ",
+    24,
+    96
+   ],
+   "church_organ": [
+    "church_organ",
+    24,
+    96
+   ],
+   "reed_organ": [
+    "accordion",
+    29,
+    96
+   ],
+   "accordion": [
+    "accordion",
+    29,
+    96
+   ],
+   "harmonica": [
+    "accordion",
+    29,
+    96
+   ],
+   "tango_accordion": [
+    "accordion",
+    29,
+    96
+   ],
+   "acoustic_guitar_nylon": [
+    "acoustic_guitar_nylon",
+    36,
+    88
+   ],
+   "acoustic_guitar_steel": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "electric_guitar_jazz": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "electric_guitar_clean": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "electric_guitar_muted": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "overdriven_guitar": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "distortion_guitar": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "guitar_harmonics": [
+    "acoustic_guitar_steel",
+    36,
+    88
+   ],
+   "acoustic_bass": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "electric_bass_finger": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "electric_bass_pick": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "fretless_bass": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "slap_bass_1": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "slap_bass_2": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "synth_bass_1": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "synth_bass_2": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "violin": [
+    "violin",
+    53,
+    103
+   ],
+   "viola": [
+    "violin",
+    53,
+    103
+   ],
+   "cello": [
+    "cello",
+    33,
+    81
+   ],
+   "contrabass": [
+    "cello",
+    33,
+    81
+   ],
+   "tremolo_strings": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "pizzicato_strings": [
+    "pizzicato_strings",
+    28,
+    96
+   ],
+   "orchestral_harp": [
+    "orchestral_harp",
+    24,
+    103
+   ],
+   "timpani": [
+    "acoustic_bass",
+    23,
+    67
+   ],
+   "string_ensemble_1": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "string_ensemble_2": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "synth_strings_1": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "synth_strings_2": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "choir_aahs": [
+    "choir_aahs",
+    36,
+    84
+   ],
+   "voice_oohs": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "synth_choir": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "orchestra_hit": [
+    "string_ensemble_1",
+    28,
+    103
+   ],
+   "trumpet": [
+    "trumpet",
+    50,
+    88
+   ],
+   "trombone": [
+    "french_horn",
+    33,
+    79
+   ],
+   "tuba": [
+    "french_horn",
+    33,
+    79
+   ],
+   "muted_trumpet": [
+    "trumpet",
+    50,
+    88
+   ],
+   "french_horn": [
+    "french_horn",
+    33,
+    79
+   ],
+   "brass_section": [
+    "french_horn",
+    33,
+    79
+   ],
+   "synth_brass_1": [
+    "trumpet",
+    50,
+    88
+   ],
+   "synth_brass_2": [
+    "trumpet",
+    50,
+    88
+   ],
+   "soprano_sax": [
+    "alto_sax",
+    46,
+    84
+   ],
+   "alto_sax": [
+    "alto_sax",
+    46,
+    84
+   ],
+   "tenor_sax": [
+    "alto_sax",
+    46,
+    84
+   ],
+   "baritone_sax": [
+    "alto_sax",
+    46,
+    84
+   ],
+   "oboe": [
+    "oboe",
+    55,
+    93
+   ],
+   "english_horn": [
+    "oboe",
+    55,
+    93
+   ],
+   "bassoon": [
+    "oboe",
+    55,
+    93
+   ],
+   "clarinet": [
+    "clarinet",
+    48,
+    96
+   ],
+   "piccolo": [
+    "flute",
+    57,
+    100
+   ],
+   "flute": [
+    "flute",
+    57,
+    100
+   ],
+   "recorder": [
+    "whistle",
+    60,
+    100
+   ],
+   "pan_flute": [
+    "flute",
+    57,
+    100
+   ],
+   "blown_bottle": [
+    "flute",
+    57,
+    100
+   ],
+   "shakuhachi": [
+    "flute",
+    57,
+    100
+   ],
+   "whistle": [
+    "whistle",
+    60,
+    100
+   ],
+   "ocarina": [
+    "whistle",
+    60,
+    100
+   ],
+   "lead_1_square": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_2_sawtooth": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_3_calliope": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_4_chiff": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_5_charang": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_6_voice": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_7_fifths": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "lead_8_bass_lead": [
+    "lead_1_square",
+    36,
+    96
+   ],
+   "pad_1_new_age": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_2_warm": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_3_polysynth": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_4_choir": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_5_bowed": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_6_metallic": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_7_halo": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "pad_8_sweep": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_1_rain": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_2_soundtrack": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_3_crystal": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_4_atmosphere": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_5_brightness": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_6_goblins": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_7_echoes": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "fx_8_scifi": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "sitar": [
+    "banjo",
+    45,
+    88
+   ],
+   "banjo": [
+    "banjo",
+    45,
+    88
+   ],
+   "shamisen": [
+    "banjo",
+    45,
+    88
+   ],
+   "koto": [
+    "orchestral_harp",
+    24,
+    103
+   ],
+   "kalimba": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "bagpipe": [
+    "bagpipe",
+    53,
+    84
+   ],
+   "fiddle": [
+    "violin",
+    53,
+    103
+   ],
+   "shanai": [
+    "oboe",
+    55,
+    93
+   ],
+   "tinkle_bell": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "agogo": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "steel_drums": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "woodblock": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "taiko_drum": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "melodic_tom": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "synth_drum": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "reverse_cymbal": [
+    "vibraphone",
+    48,
+    96
+   ],
+   "guitar_fret_noise": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "breath_noise": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "seashore": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "bird_tweet": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "telephone_ring": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "helicopter": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "applause": [
+    "pad_2_warm",
+    36,
+    96
+   ],
+   "gunshot": [
+    "pad_2_warm",
+    36,
+    96
+   ]
+  }
+ },
+ "folders": [
+  "none",
+  "acoustic_grand_piano-mp3",
+  "electric_piano_1-mp3",
+  "harpsichord-mp3",
+  "vibraphone-mp3",
+  "church_organ-mp3",
+  "accordion-mp3",
+  "acoustic_guitar_nylon-mp3",
+  "acoustic_guitar_steel-mp3",
+  "acoustic_bass-mp3",
+  "violin-mp3",
+  "cello-mp3",
+  "string_ensemble_1-mp3",
+  "pizzicato_strings-mp3",
+  "orchestral_harp-mp3",
+  "choir_aahs-mp3",
+  "trumpet-mp3",
+  "french_horn-mp3",
+  "alto_sax-mp3",
+  "oboe-mp3",
+  "clarinet-mp3",
+  "flute-mp3",
+  "whistle-mp3",
+  "lead_1_square-mp3",
+  "pad_2_warm-mp3",
+  "banjo-mp3",
+  "bagpipe-mp3",
+  "percussion-mp3"
+ ],
+ "expected": {
+  "acoustic_grand_piano": "00000000000000000000011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000",
+  "bright_acoustic_piano": "00000000000000000000011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000",
+  "electric_grand_piano": "00000000000000000000011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000",
+  "honkytonk_piano": "00000000000000000000011111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000000000000000",
+  "electric_piano_1": "00000000000000000000011111112222222222222222222222222222222222222222222222222222222222222222222222222222111110000000000000000000",
+  "electric_piano_2": "00000000000000000000011111112222222222222222222222222222222222222222222222222222222222222222222222222222111110000000000000000000",
+  "harpsichord": "00000000000000000000011111111333333333333333333333333333333333333333333333333333333333333333331111111111111110000000000000000000",
+  "clavinet": "00000000000000000000011111111333333333333333333333333333333333333333333333333333333333333333331111111111111110000000000000000000",
+  "celesta": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "glockenspiel": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "music_box": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "vibraphone": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "marimba": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "xylophone": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "tubular_bells": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "dulcimer": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "drawbar_organ": "00000000000000000000011155555555555555555555555555555555555555555555555555555555555555555555555551111111111110000000000000000000",
+  "percussive_organ": "00000000000000000000011155555555555555555555555555555555555555555555555555555555555555555555555551111111111110000000000000000000",
+  "rock_organ": "00000000000000000000011155555555555555555555555555555555555555555555555555555555555555555555555551111111111110000000000000000000",
+  "church_organ": "00000000000000000000011155555555555555555555555555555555555555555555555555555555555555555555555551111111111110000000000000000000",
+  "reed_organ": "00000000000000000000011111111666666666666666666666666666666666666666666666666666666666666666666661111111111110000000000000000000",
+  "accordion": "00000000000000000000011111111666666666666666666666666666666666666666666666666666666666666666666661111111111110000000000000000000",
+  "harmonica": "00000000000000000000011111111666666666666666666666666666666666666666666666666666666666666666666661111111111110000000000000000000",
+  "tango_accordion": "00000000000000000000011111111666666666666666666666666666666666666666666666666666666666666666666661111111111110000000000000000000",
+  "acoustic_guitar_nylon": "00000000000000000000011111111111111177777777777777777777777777777777777777777777777777777111111111111111111110000000000000000000",
+  "acoustic_guitar_steel": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "electric_guitar_jazz": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "electric_guitar_clean": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "electric_guitar_muted": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "overdriven_guitar": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "distortion_guitar": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "guitar_harmonics": "00000000000000000000011111111111111188888888888888888888888888888888888888888888888888888111111111111111111110000000000000000000",
+  "acoustic_bass": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "electric_bass_finger": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "electric_bass_pick": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "fretless_bass": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "slap_bass_1": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "slap_bass_2": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "synth_bass_1": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "synth_bass_2": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "violin": "00000000000000000000011111111111111111111111111111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa111110000000000000000000",
+  "viola": "00000000000000000000011111111111111111111111111111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa111110000000000000000000",
+  "cello": "000000000000000000000111111111111bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1111111111111111111111111110000000000000000000",
+  "contrabass": "000000000000000000000111111111111bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1111111111111111111111111110000000000000000000",
+  "tremolo_strings": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "pizzicato_strings": "0000000000000000000001111111ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd1111111111110000000000000000000",
+  "orchestral_harp": "000000000000000000000111eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee111110000000000000000000",
+  "timpani": "00000000000000000000011999999999999999999999999999999999999999999999111111111111111111111111111111111111111110000000000000000000",
+  "string_ensemble_1": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "string_ensemble_2": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "synth_strings_1": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "synth_strings_2": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "choir_aahs": "000000000000000000000111111111111111fffffffffffffffffffffffffffffffffffffffffffffffff1111111111111111111111110000000000000000000",
+  "voice_oohs": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "synth_choir": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "orchestra_hit": "0000000000000000000001111111cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc111110000000000000000000",
+  "trumpet": "00000000000000000000011111111111111111111111111111ggggggggggggggggggggggggggggggggggggggg111111111111111111110000000000000000000",
+  "trombone": "000000000000000000000111111111111hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh111111111111111111111111111110000000000000000000",
+  "tuba": "000000000000000000000111111111111hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh111111111111111111111111111110000000000000000000",
+  "muted_trumpet": "00000000000000000000011111111111111111111111111111ggggggggggggggggggggggggggggggggggggggg111111111111111111110000000000000000000",
+  "french_horn": "000000000000000000000111111111111hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh111111111111111111111111111110000000000000000000",
+  "brass_section": "000000000000000000000111111111111hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh111111111111111111111111111110000000000000000000",
+  "synth_brass_1": "00000000000000000000011111111111111111111111111111ggggggggggggggggggggggggggggggggggggggg111111111111111111110000000000000000000",
+  "synth_brass_2": "00000000000000000000011111111111111111111111111111ggggggggggggggggggggggggggggggggggggggg111111111111111111110000000000000000000",
+  "soprano_sax": "0000000000000000000001111111111111111111111111iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii1111111111111111111111110000000000000000000",
+  "alto_sax": "0000000000000000000001111111111111111111111111iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii1111111111111111111111110000000000000000000",
+  "tenor_sax": "0000000000000000000001111111111111111111111111iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii1111111111111111111111110000000000000000000",
+  "baritone_sax": "0000000000000000000001111111111111111111111111iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii1111111111111111111111110000000000000000000",
+  "oboe": "0000000000000000000001111111111111111111111111111111111jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj1111111111111110000000000000000000",
+  "english_horn": "0000000000000000000001111111111111111111111111111111111jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj1111111111111110000000000000000000",
+  "bassoon": "0000000000000000000001111111111111111111111111111111111jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj1111111111111110000000000000000000",
+  "clarinet": "000000000000000000000111111111111111111111111111kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk1111111111110000000000000000000",
+  "piccolo": "000000000000000000000111111111111111111111111111111111111llllllllllllllllllllllllllllllllllllllllllll111111110000000000000000000",
+  "flute": "000000000000000000000111111111111111111111111111111111111llllllllllllllllllllllllllllllllllllllllllll111111110000000000000000000",
+  "recorder": "000000000000000000000111111111111111111111111111111111111111mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm111111110000000000000000000",
+  "pan_flute": "000000000000000000000111111111111111111111111111111111111llllllllllllllllllllllllllllllllllllllllllll111111110000000000000000000",
+  "blown_bottle": "000000000000000000000111111111111111111111111111111111111llllllllllllllllllllllllllllllllllllllllllll111111110000000000000000000",
+  "shakuhachi": "000000000000000000000111111111111111111111111111111111111llllllllllllllllllllllllllllllllllllllllllll111111110000000000000000000",
+  "whistle": "000000000000000000000111111111111111111111111111111111111111mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm111111110000000000000000000",
+  "ocarina": "000000000000000000000111111111111111111111111111111111111111mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm111111110000000000000000000",
+  "lead_1_square": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_2_sawtooth": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_3_calliope": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_4_chiff": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_5_charang": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_6_voice": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_7_fifths": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "lead_8_bass_lead": "000000000000000000000111111111111111nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn1111111111110000000000000000000",
+  "pad_1_new_age": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_2_warm": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_3_polysynth": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_4_choir": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_5_bowed": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_6_metallic": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_7_halo": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "pad_8_sweep": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_1_rain": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_2_soundtrack": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_3_crystal": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_4_atmosphere": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_5_brightness": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_6_goblins": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_7_echoes": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "fx_8_scifi": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "sitar": "000000000000000000000111111111111111111111111pppppppppppppppppppppppppppppppppppppppppppp111111111111111111110000000000000000000",
+  "banjo": "000000000000000000000111111111111111111111111pppppppppppppppppppppppppppppppppppppppppppp111111111111111111110000000000000000000",
+  "shamisen": "000000000000000000000111111111111111111111111pppppppppppppppppppppppppppppppppppppppppppp111111111111111111110000000000000000000",
+  "koto": "000000000000000000000111eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee111110000000000000000000",
+  "kalimba": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "bagpipe": "00000000000000000000011111111111111111111111111111111qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq1111111111111111111111110000000000000000000",
+  "fiddle": "00000000000000000000011111111111111111111111111111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa111110000000000000000000",
+  "shanai": "0000000000000000000001111111111111111111111111111111111jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj1111111111111110000000000000000000",
+  "tinkle_bell": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "agogo": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "steel_drums": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "woodblock": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "taiko_drum": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "melodic_tom": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "synth_drum": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "reverse_cymbal": "00000000000000000000011111111111111111111111111144444444444444444444444444444444444444444444444441111111111110000000000000000000",
+  "guitar_fret_noise": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "breath_noise": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "seashore": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "bird_tweet": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "telephone_ring": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "helicopter": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "applause": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "gunshot": "000000000000000000000111111111111111ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1111111111110000000000000000000",
+  "percussion": "000000000000000000000000000rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0000000000000000000000000000000000000000"
+ }
+}
