@@ -7,7 +7,8 @@ Status: plan, decisions made (section 9). Ready to build.
 
 1. **Videos.** Each module gets the tutorial video made in `video/` (one per module, about 4 minutes each, 14 to 25 MB, H.264 and AAC).
    The videos are stored in a private S3 bucket. The desktop app and the web app both stream them from AWS, and the
-   installer does not include them. There is no permanent public link to a video.
+   installer does not include them. There is no permanent public link to a video, and a video cannot be saved with
+   "Save video as" or a download button (section 2.7).
 2. **Visual style.** The app takes on the look of the videos.
 3. **Platform-only elements.** The web app hides elements that only work on the desktop, and the desktop app hides elements that only work on the web.
 4. **Steps stay open.** When the learner moves to the next step, a step they had open stays open.
@@ -26,12 +27,14 @@ App (desktop or web)
   2. the Lambda checks "m3" against a fixed list, signs a CloudFront URL with a
      6-hour expiry that covers videos/m3/* and returns
        { video, captions, chapters, expires }
-  3. <video> streams        https://abcmusic.gratiosoft.com/videos/m3/video.mp4?Policy=...&Signature=...&Key-Pair-Id=...
+  3. the player (hls.js) loads videos/m3/index.m3u8 and then the chunks, each with the signature appended:
+                            https://abcmusic.gratiosoft.com/videos/m3/seg-004.m4s?Policy=...&Signature=...&Key-Pair-Id=...
+                            and feeds them to <video> through a blob: MediaSource address (section 2.7)
 
 AWS (added to the existing MusicAbcWeb stack)
   S3 bucket for videos (new, private, OAC only, Block Public Access on)
   CloudFront: the existing distribution gets two more paths
-     videos/*     -> video bucket. Requires a signed URL (trusted key group). Long cache. Range requests work.
+     videos/*     -> video bucket. Requires a signed URL (trusted key group). Long cache; the cache key ignores the query string.
      api/video/*  -> Lambda function URL (OAC, IAM auth), no caching
   Lambda (Python, about 60 lines): reads the signing key from SSM Parameter Store (SecureString)
   CloudFront public key + key group (the public half; the private half never goes into the repo)
@@ -72,15 +75,17 @@ or more, so it is not included.
 
 ### 2.3 Desktop specifics
 
-- **Python makes the request.** The page's `connect-src` stays `'self'`. A new `Api.video_source(module_id)` in `api.py` calls the
+- **Python asks for the link.** A new `Api.video_source(module_id)` in `api.py` calls the
   endpoint with `urllib` (standard library, 10 s timeout) and returns the same shape as the web bridge. The base URL is a
   constant, and the `MUSICABC_VIDEO_BASE` environment variable overrides it for tests.
-- **CSP:** the desktop server's `media-src` adds `https://abcmusic.gratiosoft.com`. This is a second exception to the
+- **CSP:** the desktop server's `connect-src` adds `https://abcmusic.gratiosoft.com`, because hls.js fetches the playlist,
+  chunks and captions itself. `media-src` keeps `blob:` (already allowed) for the MediaSource address. hls.js runs with
+  `enableWorker: false`, so no `worker-src blob:` is needed. This is a second exception to the
   desktop's "no remote calls" rule (the assistant was the first). The three CSP copies (server, web build, stack) are checked
   against each other by tests today. The desktop copy becomes its own string, and the test is updated to match.
 - **CORS and CORP:** the `videos/*` path gets its own response-headers policy:
   `Access-Control-Allow-Origin: *` (no credentials: the signature is in the query string) and
-  `Cross-Origin-Resource-Policy: cross-origin`. Without them the desktop page could not load the video or the captions.
+  `Cross-Origin-Resource-Policy: cross-origin`. Without them the desktop page could not fetch the chunks or the captions.
   The site's other paths keep their current headers.
 - **Offline:** if the request fails, the player area shows "Videos need an internet connection" and a Retry button.
   The rest of the app keeps working offline as it does today.
@@ -96,11 +101,14 @@ or more, so it is not included.
 
 For each module that has a final render:
 
-1. Remux without re-encoding: `-c copy -movflags +faststart -sn -map_chapters -1`. This puts the index at the start, so the video plays while
-   it downloads, and drops the embedded subtitle and chapter tracks.
+1. Package as HLS without re-encoding: `-c copy -sn -map_chapters -1 -f hls -hls_segment_type fmp4 -hls_time 6
+   -hls_playlist_type vod -hls_flags independent_segments`. Result: `index.m3u8`, `init.mp4` and `seg-NNN.m4s` chunks
+   (about 6 s each, cut at keyframes). The embedded subtitle and chapter tracks are dropped. If the renders' keyframes
+   are too far apart for even chunks, re-encode the video track only, with a 2 s keyframe interval (same quality settings).
 2. Write `captions.en.vtt` and `chapters.json`.
-3. Upload to `s3://<bucket>/m3/video.mp4`, `captions.en.vtt`, `chapters.json` with the correct `Content-Type` and
-   `Cache-Control: max-age=86400`. The S3 keys use the course ids (`m3`), not the video ids (`m03`).
+3. Upload everything to `s3://<bucket>/m3/` with the correct `Content-Type` (`application/vnd.apple.mpegurl`,
+   `video/iso.segment`, `video/mp4`, `text/vtt`, `application/json`) and `Cache-Control: max-age=86400`.
+   The S3 keys use the course ids (`m3`), not the video ids (`m03`). Chunks from an older upload that are no longer listed are deleted.
 4. Invalidate `/videos/m3/*` and print each module's duration, so it can go into `course.yml`.
 
 Uses ffmpeg and the AWS CLI only. It does not touch media-tools.
@@ -111,16 +119,35 @@ Uses ffmpeg and the AWS CLI only. It does not touch media-tools.
 manifest. Without that field, the app shows no video button for the module and makes no network call. This lets
 videos go live one module at a time.
 
+### 2.7 Not easy to save (chunked streaming)
+
+Owner requirement: a video must not be saveable with a right-click "Save video as" or a download button.
+
+- A plain `blob:` address is not enough: if the app downloads the whole MP4 and plays it from a blob, Chrome and Edge still
+  save the whole file, and playback waits for the full download.
+- **Chunked streaming (HLS):** the video is stored as a playlist and short chunks (section 2.5). The player,
+  [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0, vendored under `assets/vendor/hls/` with its licence and a
+  SHA256, like abcjs, and listed in `THIRD-PARTY-NOTICES.md`), fetches the chunks and feeds them to `<video>` through
+  Media Source Extensions. The element's source is a `blob:` MediaSource address, so "Save video" has no file to save,
+  and a single chunk is a few seconds of video that does not play on its own. Safari plays HLS natively; it uses the
+  signed playlist directly.
+- **Signatures on every chunk:** the playlist names chunks by relative path with no query string. The player adds the
+  signed query string to each request (hls.js `xhrSetup`). The 6-hour policy covers `videos/m3/*`, so one signature covers all of them.
+- **Player settings:** `controlsList="nodownload"`,
+  `disablePictureInPicture`, and the context menu on the player is turned off.
+- **Limits:** this stops casual saving. Developer tools, stream-ripping tools and screen recording still work. Only DRM
+  (licence servers, encrypted packaging) would stop them; it is not planned.
+
 ## 3. Video in the UI
 
 - **Home, module card:** a "Watch the video (4 min)" button next to the module's main action. It is shown even while
   the module is locked, because watching is a good preview.
 - **New route `#/video/m3`** (single-column layout): title, player, captions, chapter list, and a "Start the module" or "Continue" link.
-  Uses the browser's built-in controls; no player library.
+  Uses the browser's built-in controls, with hls.js as the source (section 2.7).
 - **First lesson of a module:** a short "Watch the module video" link under the objectives.
 - **Loading states:** "Loading video…", "Videos need an internet connection" (desktop offline), and "This video is not available right now" (any other error).
   When a link is about to expire during a long session, the page requests a new one and resumes from the same time.
-- **Mock bridge (`?mock=1`):** returns a short local test clip under `tests/js/fixtures/`, so the view can be tested without AWS.
+- **Mock bridge (`?mock=1`):** returns a short local HLS test clip (a few chunks) under `tests/js/fixtures/`, so the view can be tested without AWS.
 
 ## 4. Visual style taken from the videos
 
@@ -179,12 +206,12 @@ created again as a closed `<details>`. Steps with no text still get a `<details>
 | # | Work | Depends on | Checks |
 |---|---|---|---|
 | V0 | Owner decisions (section 9) | | |
-| V1 | Lesson pane: steps stay open, no empty boxes | | JS tests |
+| V1 | Lesson pane: steps stay open, no empty boxes (done, `d825c6d`) | | JS tests |
 | V2 | Platform-only elements: helper, audit, fixes, automated test | | JS tests |
 | V3 | Infra: video bucket, key group, `videos/*` and `api/video/*` behaviours, signer Lambda, SSM key, headers policy | D1, D2 | `infra/tests` (private bucket, trusted key group on `videos/*`, Lambda only through OAC, CORP and CORS only on `videos/*`), Lambda unit tests with a test key |
-| V4 | `video/publish.py`: remux, VTT, chapters, upload, invalidate | V3 | unit tests for the SRT to VTT and chapter conversion; a dry-run flag |
+| V4 | `video/publish.py`: HLS packaging, VTT, chapters, upload, invalidate | V3 | unit tests for the SRT to VTT and chapter conversion; a dry-run flag that packages locally and checks the playlist |
 | V5 | App: `video_source` in `api.py`, the web bridge and the mock; desktop CSP; `course.yml` `video` field; content build | V3 contract | Python and JS tests; CSP tests updated |
-| V6 | App: video route, home card button, first-lesson link, loading and offline states, link refresh | V5 | JS tests; the web smoke test plays the mock clip |
+| V6 | App: vendored hls.js, video route, home card button, first-lesson link, loading and offline states, link refresh, no-download settings | V5 | JS tests; the web smoke test plays the mock HLS clip and checks the player's source is a `blob:` address |
 | V7 | Visual style | D3 | token and contrast tests; smoke screenshots for review |
 | V8 | Deploy and publish all ten videos; a smoke run against the live site | V3 to V6 | `npm run smoke:web` against the real URL checks that a signed link plays and an unsigned one returns 403 |
 
@@ -197,6 +224,7 @@ V1, V2 and V7 do not depend on AWS and can ship first.
 
 | Risk | Mitigation |
 |---|---|
+| A determined user saves a video anyway (developer tools, stream rippers, screen recording) | Accepted: chunked streaming stops casual saving only (section 2.7). DRM is not planned |
 | Links can be obtained by anyone with the app (no accounts) | Expiry, key rotation, budget alarm. Accounts if needed later (D2) |
 | Unexpected data-out costs from abuse | CloudFront free tier, Lambda concurrency cap, budget alarm. WAF available later |
 | The signing private key leaks | Stored only in SSM SecureString. Generated by `deploy.ps1` on first run, never written to the repo or `cdk.out`. Rotation documented in `infra/README.md` |
@@ -212,3 +240,4 @@ V1, V2 and V7 do not depend on AWS and can ship first.
   Gratiosoft orange stays, and the app keeps Plus Jakarta Sans.
 - **D4. Steps stay open:** a step left with Next stays open, and the learner's toggles are remembered for the session (not across restarts).
 - **D5. Video placement:** module card button, the `#/video/<id>` page, and a link in the module's first lesson.
+- **D6. Saving videos:** videos must not be saveable with "Save video as" or a download button. Chunked streaming (HLS with hls.js), section 2.7.
