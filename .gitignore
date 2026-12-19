@@ -20,3 +20,7 @@ src/music_abc/assets/content.tmp-*/
 src/music_abc/assets/content.old-*/
 cdk.out/
 infra/cdk-outputs.json
+
+# generated tutorial videos (renders, audio, caches); the scripts in video/ are committed
+video/out/
+video/**/__pycache__/
