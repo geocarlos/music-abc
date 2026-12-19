@@ -661,6 +661,7 @@ class HearScene(VScene):
             tn = p["tune"]
             sc = Score(tn, width=v.get("width", 11.5), sp=v.get("sp", 0.26), clef=p.get("clef", v.get("clef", "treble")),
                        bars_per_system=v.get("bars"), chords=v.get("chords", False), letters=v.get("letters", False))
+            sc.tie_arcs()
             code = AbcCode(tn, lines=v.get("code_lines"), font_size=v.get("code_size", 26), show_header=True) if v.get("code") else None
             if code is not None and code.width > 10.5:
                 code.scale_to_fit_width(10.5)

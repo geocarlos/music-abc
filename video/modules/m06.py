@@ -101,11 +101,11 @@ MODULE = dict(
                  "The second time through, the player skips the first ending, and plays the second."),
         dict(id="hear_repeats", bed="off",
              hear=dict(parts=[dict(abc=tune("Repeat", "C D E F | G A B c | C D E F | G A B c | c4 |]", q="1/4=144"), label="|: bars 1-2 :|  played twice",
-                                   show=tune("Repeat", "|: C D E F | G A B c :| c4 |]", q="1/4=144"), plan=[(0, 2), (0, 2), (2, 3)],
+                                   show=tune("Repeat", "|: C D E F | G A B c :| c4 |]", q="1/4=144"), plan=[(0, 2), (0, 2), (2, 3)], marks=dict(close=2),
                                    segs=["first time", "repeat: back to |:", "after :|"]),
                               dict(abc=tune("Endings", END_FLAT, key="G", q="1/4=144"), label="1st ending, then back, then the 2nd ending",
                                    show=tune("Endings", "|: G B d B | c A F2 |1 G B d g :|2 G A B2 |]", key="G", q="1/4=144"),
-                                   plan=[(0, 3), (0, 2), (3, 4)], segs=["bars 1-2, then 1st ending", "repeat: bars 1-2 again", "skip [1, play 2nd ending"])],
+                                   plan=[(0, 3), (0, 2), (3, 4)], marks=dict(close=3, endings=[(2, 3, "1"), (3, 4, "2")]), segs=["bars 1-2, then 1st ending", "repeat: bars 1-2 again", "skip [1, play 2nd ending"])],
                        instr="piano", view=dict(title="What the player plays", code=True, code_lines=[6], code_size=34, color="#B5E48C"))),
         dict(id="parts", who="Professor Finch", bed="light", tr="slideleft", chapter="Parts and bar lines",
              say="A long tune is built from parts. A P line before each part labels it. Playing part A twice, then part B twice, "

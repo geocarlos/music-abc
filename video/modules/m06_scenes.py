@@ -687,6 +687,30 @@ def _hear_frame(scene, title, col):
     scene.heading(title, col)
 
 
+def _repeat_marks(sc, tn, marks):
+    """Draw |: at the start, :| at bar line `close`, and the numbered ending brackets onto the staff (local coordinates)."""
+    sp = sc.sp
+    xs, ts, te, usable, pad = sc.sys_geo[0]
+    bars = tn.bars
+
+    def bx(b):
+        if b >= len(bars) - 1:
+            return sc.width - 0.2 * sp
+        return sc.x_of(float(bars[b]), 0) - pad * 0.55
+
+    x_open = xs - 0.32
+    for m in (repeat_sign(x_open, 0, 4 * sp, True, AMBER), repeat_sign(bx(marks["close"]) + 0.14, 0, 4 * sp, False, AMBER)):
+        sc.add(m)
+    ytop = 3.4 * sp
+    for a, b, num in marks.get("endings", []):
+        xa = bx(a) + 0.05 if a else x_open
+        xb = bx(b) - 0.05
+        ln = VGroup(Line([xa, ytop - 0.45, 0], [xa, ytop, 0], stroke_width=3, color=AMBER), Line([xa, ytop, 0], [xb, ytop, 0], stroke_width=3, color=AMBER))
+        if num == "1":
+            ln.add(Line([xb, ytop, 0], [xb, ytop - 0.45, 0], stroke_width=3, color=AMBER))
+        sc.add(ln, T(num + ".", 24, AMBER, weight=BOLD).move_to([xa + 0.25, ytop - 0.27, 0]))
+
+
 class S_hear_repeats(VScene):
     """The notation as written (|: :| and endings) while the player jumps back: the lit notes go round again."""
     def build(self):
@@ -701,7 +725,9 @@ class S_hear_repeats(VScene):
             t_start = lead + p["start"]
             self.until(t_start - 0.45 if n else 0)
             tn = abcmini.parse(p["show"])
-            sc = Score(tn, width=11.0, sp=0.26).move_to([0, 0.95, 0])
+            sc = Score(tn, width=11.0, sp=0.26)
+            _repeat_marks(sc, tn, p["marks"])
+            sc.move_to([0, 0.95, 0])
             code = AbcCode(tn, lines=[6], font_size=44, show_header=False).move_to([0, -0.7, 0])
             if code.width > 10.5:
                 code.scale_to_fit_width(10.5)
