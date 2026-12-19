@@ -30,10 +30,12 @@ python video/build.py m01 --draft         # half size and frame rate: for iterat
 python video/build.py m01                 # final: 1920x1080, 30 fps, loudness-normalised for YouTube (-14 LUFS)
 python video/build.py m01 --only title hear1 --draft     # a few scenes
 python video/build.py m01 --no-render     # only write the project, the audio examples and the bed music
+python video/build.py m01 --subtitles burn   # captions baked into the picture (default: soft, see below)
 ```
 
 The video ends up in `video/out/<id>/out/<title>/<title>.mp4` (with `_draft` for drafts), next to its subtitles and a
-`_chapters.txt` for a YouTube description. Re-runs are cheap: narration, scene renders and examples are cached.
+`_chapters.txt` for a YouTube description. Subtitles are a selectable track inside the MP4 (switch them on in the player) and also a separate `.srt` file; `--subtitles burn` bakes them
+into the picture, `--subtitles off` leaves them out. Re-runs are cheap: narration, scene renders and examples are cached.
 
 ## How a module is made
 

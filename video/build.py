@@ -43,6 +43,7 @@ for _v in VOICES.values():
     _v["pronunciations"] = PRON
 CHORD_SYMBOL = re.compile(r'"[A-G][#b]?[A-Za-z0-9+/()#-]*"')
 CHORDS = "block+bass gain=0.8 bassgain=0.8"  # accompaniment for "C" / "Dm7" symbols in hear examples
+SUBTITLES = "soft"
 HEAR_LEAD = abcmini.HEAR_LEAD
 HEAR_TAIL = 1.0
 
@@ -174,7 +175,7 @@ def build_project(mod, outdir, hear_info, music=None, draft=False):
         "title": mod["title"],
         "fps": 30, "width": 1920, "height": 1080, "bg": "#0E1726",
         "voice": VOICES["Aria"],
-        "subtitles": True,
+        "subtitles": {"soft": "soft", "burn": True, "off": False}[SUBTITLES],
         "subtitle_style": "FontName=Segoe UI,FontSize=18,Bold=1,Outline=2,Shadow=0,MarginV=22",
         "master": "youtube",
         "metadata": {"artist": "Music theory with ABC notation", "comment": mod["tagline"], "description": mod["tagline"], "date": 2026},
@@ -196,7 +197,10 @@ def main():
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-music", action="store_true")
     ap.add_argument("--bpm", type=int, default=112)
+    ap.add_argument("--subtitles", choices=["soft", "burn", "off"], default="soft", help="soft (default): a selectable track plus the .srt; burn: baked into the picture; off")
     a = ap.parse_args()
+    global SUBTITLES
+    SUBTITLES = a.subtitles
 
     mod = load_module(a.module)
     outdir = OUT / mod["id"]
