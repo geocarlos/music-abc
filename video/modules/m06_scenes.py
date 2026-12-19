@@ -678,3 +678,89 @@ class S_hear_lyrics(VScene):
                     m.set_color(AMBER if i in now else (SKY if i in done else INK))
             follow(self, tn, t_start, score=sc, code=None, keyboard=None, hook=hook)
         self.at_end(0.0)
+
+
+def _hear_frame(scene, title, col):
+    tag = pill("\u266A  LISTEN", AMBER, 24).to_corner(UR, buff=0.5)
+    tag.add_updater(lambda m: m.set_opacity(0.55 + 0.45 * math.sin(scene.time * 6) ** 2))
+    scene.add(tag)
+    scene.heading(title, col)
+
+
+class S_hear_repeats(VScene):
+    """The notation as written (|: :| and endings) while the player jumps back: the lit notes go round again."""
+    def build(self):
+        from types import SimpleNamespace
+        h = hear_of("hear_repeats")
+        parts = abcmini.hear_parts(h)
+        lead = abcmini.HEAR_LEAD
+        _hear_frame(self, "What the player plays", LIME)
+        kb = Keyboard(55, 84, width=9.5, height=1.3).move_to([0, -2.1, 0])
+        cur = None
+        for n, p in enumerate(parts):
+            t_start = lead + p["start"]
+            self.until(t_start - 0.45 if n else 0)
+            tn = abcmini.parse(p["show"])
+            sc = Score(tn, width=11.0, sp=0.26).move_to([0, 0.95, 0])
+            code = AbcCode(tn, lines=[6], font_size=44, show_header=False).move_to([0, -0.7, 0])
+            if code.width > 10.5:
+                code.scale_to_fit_width(10.5)
+            # the play schedule: the written bars, visited in the order the player takes them
+            inst, t = [], 0.0
+            seg_t = []
+            for a, b in p["plan"]:
+                seg_t.append(t)
+                evs = [e for e in tn.events if a <= e["bar"] < b]
+                t0 = evs[0]["start_s"]
+                for e in evs:
+                    inst.append({**e, "start_s": t + e["start_s"] - t0})
+                t += evs[-1]["start_s"] + evs[-1]["dur_s"] - t0
+            proxy = SimpleNamespace(events=inst, bpm=tn.bpm, total_s=t)
+            segs = VGroup(*[pill(s_, LIME if i == 0 else (AMBER if i == 1 else SKY), 28) for i, s_ in enumerate(p["segs"])])
+            for g in segs:
+                g.move_to([0, 2.3, 0]).set_opacity(0)
+            grp = VGroup(sc, code)
+            if cur is None:
+                self.play(FadeIn(grp, shift=UP * 0.2), FadeIn(kb, shift=UP * 0.2), run_time=0.45)
+            else:
+                self.play(FadeOut(cur), FadeIn(grp, shift=UP * 0.2), run_time=0.45)
+            self.add(segs)
+            cur = VGroup(grp, segs)
+
+            def seg_tick(m, dt, t0=t_start, seg_t=seg_t, segs=segs, total=t):
+                tt = self.time - t0
+                k = max([i for i, x in enumerate(seg_t) if tt >= x - 1e-6] or [0])
+                for i, g in enumerate(segs):
+                    g.set_opacity(1 if (i == k and -0.3 <= tt <= total + 0.3) else 0)
+            drv = Mobject()
+            drv.add_updater(seg_tick)
+            self.add(drv)
+            follow(self, proxy, t_start, score=sc, code=code, keyboard=kb, playhead=False)
+        self.at_end(0.0)
+
+
+class S_hear_slur(VScene):
+    """A tie (two c's join into one long note) and a slur (three different notes, played smoothly) drawn on the staff."""
+    def build(self):
+        h = hear_of("hear_slur")
+        p = abcmini.hear_parts(h)[0]
+        tn = p["tune"]
+        lead = abcmini.HEAR_LEAD
+        _hear_frame(self, "One long c, then a smooth slur", PINK)
+        sc = Score(tn, width=10.5, sp=0.3)
+        evs = sc.events
+        sc.tie_arcs()
+        i0, i1 = h["slur"]
+        x0, x1 = evs[i0]["x"], evs[i1]["x"]
+        top = max(evs[i]["y"] for i in range(i0, i1 + 1)) + 0.95 * sc.sp * 2.2
+        slur = ArcBetweenPoints([x0, top - 0.25, 0], [x1, top - 0.25, 0], angle=-1.0, stroke_width=4, color=PINK)
+        slur_lab = T("slur", 28, PINK, weight=BOLD).move_to([(x0 + x1) / 2, top + 0.45, 0])
+        t0_, t1_ = h["tie"]
+        tie_lab = T("tie", 28, AMBER, weight=BOLD).move_to([(evs[t0_]["x"] + evs[t1_]["x"]) / 2, evs[t0_]["y"] + 1.05, 0])
+        sc.add(slur, slur_lab, tie_lab)
+        sc.move_to([0, 1.0, 0])
+        code = AbcCode(tn, lines=[6], font_size=44, show_header=False).move_to([0, -0.7, 0])
+        kb = Keyboard(60, 77, width=9.0, height=1.3).move_to([0, -2.2, 0])
+        self.play(FadeIn(sc, shift=UP * 0.2), FadeIn(code, shift=UP * 0.2), FadeIn(kb, shift=UP * 0.2), run_time=0.45)
+        follow(self, tn, lead, score=sc, code=code, keyboard=kb)
+        self.at_end(0.0)

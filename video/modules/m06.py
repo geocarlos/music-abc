@@ -100,8 +100,12 @@ MODULE = dict(
                  "For a different last bar the second time, mark endings: bracket one, then bracket two. "
                  "The second time through, the player skips the first ending, and plays the second."),
         dict(id="hear_repeats", bed="off",
-             hear=dict(parts=[dict(abc=tune("Repeat", "C D E F | G A B c | C D E F | G A B c | c4 |]", q="1/4=144"), label="|: bars 1-2 :|  played twice"),
-                              dict(abc=tune("Endings", END_FLAT, key="G", q="1/4=144"), label="1st ending, then back, then the 2nd ending")],
+             hear=dict(parts=[dict(abc=tune("Repeat", "C D E F | G A B c | C D E F | G A B c | c4 |]", q="1/4=144"), label="|: bars 1-2 :|  played twice",
+                                   show=tune("Repeat", "|: C D E F | G A B c :| c4 |]", q="1/4=144"), plan=[(0, 2), (0, 2), (2, 3)],
+                                   segs=["first time", "repeat: back to |:", "after :|"]),
+                              dict(abc=tune("Endings", END_FLAT, key="G", q="1/4=144"), label="1st ending, then back, then the 2nd ending",
+                                   show=tune("Endings", "|: G B d B | c A F2 |1 G B d g :|2 G A B2 |]", key="G", q="1/4=144"),
+                                   plan=[(0, 3), (0, 2), (3, 4)], segs=["bars 1-2, then 1st ending", "repeat: bars 1-2 again", "skip [1, play 2nd ending"])],
                        instr="piano", view=dict(title="What the player plays", code=True, code_lines=[6], code_size=34, color="#B5E48C"))),
         dict(id="parts", who="Professor Finch", bed="light", tr="slideleft", chapter="Parts and bar lines",
              say="A long tune is built from parts. A P line before each part labels it. Playing part A twice, then part B twice, "
@@ -111,7 +115,7 @@ MODULE = dict(
              say="A tie and a slur both look like a curve, but they mean different things. A tie joins two notes of the same pitch into one longer note. "
                  "A slur is a curve over notes of different pitches, in round brackets. Every note still sounds, but a player connects them smoothly."),
         dict(id="hear_slur", bed="off",
-             hear=dict(abc=tune("Tie and Slur", "c-c d e | (c d e) f |]", q="1/4=88"), instr="strings",
+             hear=dict(abc=tune("Tie and Slur", "c-c d e | (c d e) f |]", q="1/4=88"), instr="strings", slur=(4, 6), tie=(0, 1),
                        view=dict(title="One long c, then a smooth slur", code=True, code_lines=[6], code_size=44, color="#FF8FAB"))),
         dict(id="dynamics", who="Aria", bed="light", tr="slideup", chapter="Dynamics and staccato",
              say="A decoration is a mark that goes directly before the note it belongs to. Dynamics set the volume, from very soft to very loud, "
