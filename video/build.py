@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -39,6 +40,20 @@ VOICES = {  # speaker -> Kokoro voice block (Aria is the project default)
 }
 HEAR_LEAD = abcmini.HEAR_LEAD
 HEAR_TAIL = 1.0
+
+
+# Kokoro adds only ~0.1 s for punctuation, so pauses are real silence ("{pause 0.6}" is handled by media-tools' lib/tts.py).
+# Sentences that open with one of these cues get a small automatic pause; "{pause N}" in a module's text sets one by hand.
+CUE_STARTS = ("Let's hear", "Listen", "Pro tip", "Quick quiz", "The answer", "Well done", "Next time", "Next up", "Now ", "Here ",
+              "Think about", "Remember", "Count", "Try ", "Your turn", "Notice", "Look ")
+AUTO_PAUSE = 0.35
+
+
+def pausify(text):
+    def mark(m):
+        return f"{m.group(1)} {{pause {AUTO_PAUSE}}} {m.group(2)}"
+    cue = "|".join(re.escape(c) for c in CUE_STARTS)
+    return re.sub(rf"([.!?])\s+(?!\{{pause)((?:{cue}))", mark, text)
 
 
 def run(cmd, env=None, capture=False):
@@ -123,7 +138,10 @@ def build_project(mod, outdir, hear_info, music=None, draft=False):
         else:
             s["visual"] = {"type": "manim", "script": f"../../modules/{mod['id']}_scenes.py", "scene": cls}
         if sc.get("say"):
-            s["narration"] = sc["say"]
+            s["narration"] = pausify(sc["say"])
+            plain = re.sub(r"\s*\{pause [0-9.]+\}\s*", " ", s["narration"]).strip()
+            if plain != s["narration"]:
+                s["subtitle"] = plain  # captions keep the plain text
             who = sc.get("who", "Aria")
             if who != "Aria":
                 s["voice"] = VOICES[who]

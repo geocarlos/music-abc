@@ -84,8 +84,8 @@ class S_anatomy(VScene):
         self.speaker("Professor Finch")
         self.heading("Anatomy of a tune", VIOLET)
         tn = abcmini.parse("X:1\nT:Anatomy\nM:4/4\nL:1/4\nK:G\n% the music starts after K:\nG A B c | d4 |]")
-        code = AbcCode(tn, font_size=38)
-        code.move_to([-3.1, -0.15, 0])
+        code = AbcCode(tn, font_size=32)
+        code.move_to([-1.5, -0.15, 0])
         box = panel(code.width + 0.7, code.height + 0.6, PANEL, DIM).move_to(code)
         self.play(FadeIn(box, scale=0.95), run_time=0.3)
         self.play(AddTextLetterByLetter(code.rows, time_per_char=0.012), run_time=1.0)
@@ -93,7 +93,7 @@ class S_anatomy(VScene):
         # header
         self.word("header", 1)
         hb = Brace(VGroup(*rows[0:5]), direction=LEFT, color=TEAL)
-        ht = pill("HEADER", TEAL, 26).next_to(hb, LEFT, buff=0.2)
+        ht = pill("HEADER", TEAL, 24).rotate(PI / 2).next_to(hb, LEFT, buff=0.2)
         self.play(GrowFromCenter(hb), FadeIn(ht, shift=RIGHT * 0.3), run_time=0.5)
         info = [("X", "reference number", "reference"), ("T", "title", "title"), ("M", "meter: beats per bar", "meter"), ("L", "default note length", "length"), ("K", "the key", "key")]
         cols = [CORAL, AMBER, SKY, LIME, VIOLET]
@@ -107,7 +107,7 @@ class S_anatomy(VScene):
             labels.add(r, lab, arr)
         self.word("body", 1)
         bb = Brace(VGroup(*rows[5:7]), direction=LEFT, color=AMBER)
-        bt = pill("BODY", AMBER, 26).next_to(bb, LEFT, buff=0.2)
+        bt = pill("BODY", AMBER, 24).rotate(PI / 2).next_to(bb, LEFT, buff=0.2)
         self.play(GrowFromCenter(bb), FadeIn(bt, shift=RIGHT * 0.3), run_time=0.5)
         self.play(Indicate(rows[6], color=AMBER), run_time=0.8)
 

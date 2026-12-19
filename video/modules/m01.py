@@ -40,7 +40,7 @@ MODULE = dict(
         dict(id="title", who="Aria", bed="intro", chapter="Welcome",
              opening=dict(num=1, head="Music theory with ABC notation", sub="Orientation and your first tune",
                           motif=[("A", "#B388FF", 3), ("B", "#2EC4B6", 4), ("C", "#FFB703", 5)]),
-             say="Welcome! In this course you will write music using nothing but plain text. "
+             say="Welcome! {pause 0.4} In this course you will write music using nothing but plain text. "
                  "No special software, no years of lessons. Just letters, numbers, and a little curiosity. Let's get started!",
              sfx=[dict(sound="gen:impact", offset=0.2, gain_db=-8), dict(sound="gen:pop", offset=1.6, gain_db=-10),
                   dict(sound="gen:pop", offset=2.1, gain_db=-10), dict(sound="gen:pop", offset=2.6, gain_db=-10)]),

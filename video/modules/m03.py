@@ -16,7 +16,7 @@ MODULE = dict(
         dict(id="title", who="Aria", bed="intro", chapter="Welcome back",
              opening=dict(num=3, head="Rhythm and meter", sub="Beats, bars and counting", color="#FF6B6B",
                           motif=[("1", "#FF6B6B", 2), ("2", "#FFB703", 2), ("3", "#2EC4B6", 2), ("4", "#B388FF", 2)], big=150),
-             say="Welcome back! Pitch tells you which note to play. Rhythm tells you when, and for how long. "
+             say="Welcome back! {pause 0.5} Pitch tells you which note to play. Rhythm tells you when, and for how long. "
                  "Let's find the beat, and learn to count it.",
              sfx=[dict(sound="gen:impact", offset=0.2, gain_db=-8), dict(sound="gen:pop", offset=1.6, gain_db=-10),
                   dict(sound="gen:pop", offset=2.1, gain_db=-10), dict(sound="gen:pop", offset=2.6, gain_db=-10)]),
