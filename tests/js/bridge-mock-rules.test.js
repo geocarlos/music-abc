@@ -103,7 +103,7 @@ test('settings_update validates and clamps like Settings.apply', async () => {
     theme: 'neon', cursor_type: 'dot', reduced_motion: 'maybe', zoom: 9, tempo: 5, editor_width: 99999.7,
     tap_offset_ms: -900, instrument: 300, loop: 'yes', chords_on: false, workspace_dir: 'C:\\x', bogus: 1,
   })).settings;
-  assert.deepEqual([s.theme, s.cursor_type, s.reduced_motion], ['auto', 'dot', 'auto']);
+  assert.deepEqual([s.theme, s.cursor_type, s.reduced_motion], ['dark', 'dot', 'auto']);
   assert.deepEqual([s.zoom, s.tempo, s.editor_width, s.tap_offset_ms, s.instrument], [1.5, 25, 2000, -500, 127]);
   assert.deepEqual([s.loop, s.chords_on, s.workspace_dir, 'bogus' in s], [false, false, '', false]);
   assert.equal((await api.settings_update({ zoom: 0.12345 })).settings.zoom, 0.8);

@@ -14,7 +14,7 @@ export const DAMAGED_PROGRESS_NOTICE = 'Your progress file was damaged. It was s
 export const WRITE_FAILED = 'Your work could not be saved in this browser. Export it to keep a copy.';
 export const STORAGE_FULL = 'This browser has no room left for your work. Export your tunes and books, then free some space.';
 export const DEFAULT_SETTINGS = Object.freeze({
-  theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
+  theme: 'dark', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
   editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
   ai_model: 'claude-opus-5-5', ai_consent: false,
 });

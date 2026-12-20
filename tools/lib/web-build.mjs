@@ -14,7 +14,7 @@ export const REQUIRED_FILES = [
   'index.html', 'tokens.css', 'app.css', 'js/bridge.js', 'js/web/web-bridge.js', 'js/web/direct-ai.js',
   'js/web/store.js', 'js/web/files.js', 'js/core/api-core.js', 'js/shell/app.js', 'content/manifest.json',
   'sf/acoustic_grand_piano-mp3/C4.mp3', 'vendor/hls/hls.light.esm.min.js',
-  'icon.svg', 'icon.ico', 'favicon.ico',
+  'icon.svg', 'icon.ico', 'favicon.ico', 'notes-bg.svg',
 ];
 
 /**

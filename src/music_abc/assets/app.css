@@ -661,3 +661,59 @@ dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
   .nav-item[aria-current="page"] { border-bottom-color: Highlight; }
   .notice.ex-note::before, .notice.wb-banner::before { background: CanvasText; }
 }
+
+/* ---- The look of the video tutorials (video/lib/vscene.py) ----------------------------------------------------------
+ * Navy ground with faint scattered notes, heavy headings with a coloured bar, filled blocks instead of outlined boxes,
+ * a colour per module, pills, and the speakers' round letter badges. Colours are tokens (tokens.css); this block only
+ * shapes them. Later rules here override the plainer ones above. */
+#main, #lesson-pane { background-image: url("notes-bg.svg"); background-size: 560px 560px; }
+#lesson-pane h1, #main h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; border-left-width: 8px; padding-left: 14px; }
+#main h2, .lesson-objectives h2, .lesson-step h2 { font-weight: 800; }
+.card h3, .pm-module h3 { font-weight: 800; }
+
+/* Buttons are pills, as the labels in the videos; the main one is amber with navy text in dark. */
+.btn { border-radius: 999px; padding: 0 16px; font-weight: 600; background: var(--surface-2); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { font-weight: 800; }
+
+/* Module cards: a filled panel with the module's colour as a top strip and as the progress arc. A locked card is the
+   darker top-bar fill (it keeps its colour strip), no dashed outline; a planned card has a grey strip. */
+.card { border: 0; box-shadow: inset 0 5px 0 var(--card-hue, var(--brand)); padding-top: 17px; border-radius: 12px; }
+.card .ring-value { stroke: var(--card-hue, var(--brand)); }
+.card--hue-1 { --card-hue: var(--hue-1); } .card--hue-2 { --card-hue: var(--hue-2); } .card--hue-3 { --card-hue: var(--hue-3); }
+.card--hue-4 { --card-hue: var(--hue-4); } .card--hue-5 { --card-hue: var(--hue-5); } .card--hue-6 { --card-hue: var(--hue-6); }
+.card--locked, .card--planned { border: 0; background: var(--bar); }
+.card--planned { --card-hue: var(--border-soft); }
+.card--locked .card-status { color: var(--text-muted); }
+.card .ring-text { font-weight: 800; }
+
+/* Step labels in amber capitals; done steps get a filled pill. */
+.lesson-step .step-label { color: var(--accent); font-weight: 800; }
+.step-badge { background: var(--success); color: var(--on-tone); font-weight: 700; }
+.lesson-step.past { border: 0; background: var(--surface-2); border-radius: 12px; }
+
+/* The lesson boxes belong to the video speakers: a tinted fill, the speaker's bar and their round letter badge
+   (Professor Finch for key points, Leo for hints, Aria for the objectives). The letter is decoration: "/ ''" keeps it
+   out of the accessible name. */
+.key-point { background: var(--tint-def); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.lesson-objectives { background: var(--tint-intro); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.fb-hints:not(:empty) { background: var(--tint-tip); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.key-point-label, .lesson-objectives h2, .fb-hint-label { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.key-point-label::before, .lesson-objectives h2::before, .fb-hint-label::before {
+  flex: none; display: inline-grid; place-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  color: var(--on-tone); font-size: 0.95rem; font-weight: 800;
+}
+.key-point-label::before { content: "F" / ""; background: var(--tone-def); }
+.lesson-objectives h2::before { content: "A" / ""; background: var(--tone-intro); }
+.fb-hint-label::before { content: "L" / ""; background: var(--tone-tip); }
+
+/* Feedback: filled, with the coloured bar only. */
+.fb[data-kind="fail"] .fb-live, .fb[data-kind="success"] .fb-live, .fb[data-kind="info"] .fb-live { border-top: 0; border-right: 0; border-bottom: 0; border-radius: 12px; background: var(--surface-2); }
+.fb[data-kind="info"] .fb-live { border-left: 5px solid var(--accent); }
+
+/* The lesson's video: a filled amber-edged block, like a scene card. */
+.lesson-clip-open { border: 0; border-left: 5px solid var(--accent); border-radius: 12px; padding: 12px 14px; }
+.lesson-clip-open .play-icon { width: 1.6em; height: 1.6em; }
+.lesson-clip-open .play-icon::after { left: 0.6em; top: 0.42em; border-width: 0.38em 0 0.38em 0.6em; }
+.video-frame { border-radius: 12px; }
+.video-chapter:hover { background: var(--surface-2); }

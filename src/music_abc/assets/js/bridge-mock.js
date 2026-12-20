@@ -89,7 +89,7 @@ export function createMockApi(search = '', pageUrl = globalThis.location?.href) 
   const q = new URLSearchParams(search);
   const cancelDialogs = q.get('cancel') === '1';
   const settings = {
-    theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
+    theme: 'dark', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
     editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
     ai_model: 'claude-opus-5-5', ai_consent: false,
   };

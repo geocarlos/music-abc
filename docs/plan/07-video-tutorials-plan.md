@@ -262,3 +262,12 @@ the card's one-line "Video · N min" link on open modules only, a locked module'
 the video page in two columns with chapters grouped by lesson. `npm run smoke:web` covers all of it (24 checks).
 Not deployed yet. Next: the restyle from the video frames, screenshots for the owner, then redeploy (`infra/deploy.ps1`),
 PR, and the 1.0.0 release (`docs/RELEASING.md`).
+
+Restyle (same day, committed after the functional fixes): dark navy is now the default theme (`settings.py`, the web
+and mock bridges, `index.html`); light and auto stay in Settings. From the frames: a faint scattered-notes background
+(`assets/notes-bg.svg`), heavier headings with a wider bar, pill buttons with an amber main button (navy text) in dark,
+module cards as filled panels with a module colour (six in turn: `--hue-1..6`) as top strip and progress arc, locked
+cards a darker fill instead of a dashed outline, the lesson boxes as tinted fills with the speakers' round letter badges
+(F key point, A objectives, L hints), filled "completed" pills. All colours are tokens with contrast pairs
+(`tools/a11y-contrast.mjs`, 172 pairs; `tests/js/tokens.test.js`). Existing installs keep a saved "auto" theme until
+changed in Settings. Next: owner review of the screenshots, then redeploy, PR and the 1.0.0 release.

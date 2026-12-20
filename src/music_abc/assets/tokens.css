@@ -1,23 +1,25 @@
-/* Design tokens. Light is the default; dark applies with data-theme="dark", or with data-theme="auto"
- * when the system prefers dark. Text pairs are >= 4.5:1 and UI/focus colours >= 3:1 against --bg and
+/* Design tokens. Dark is the default (the look of the video tutorials); light applies with data-theme="light", or with
+ * data-theme="auto" when the system prefers light. Text pairs are >= 4.5:1 and UI/focus colours >= 3:1 against --bg and
  * --surface (checked by tests/js/tokens.test.js and tools/a11y-contrast.mjs). The dark block appears twice and the test
  * keeps the two copies identical.
  *
  * The look follows the video tutorials (video/lib/vscene.py): a navy background (#0e1726), navy panels (#17243b), warm
- * off-white text (#f4f1ea), blue-grey secondary text, and amber (#ffb703) for highlights and links. The dark theme uses
- * those colours as they are; the light theme is the same palette on a light ground: navy text, warm off-white panels.
+ * off-white text (#f4f1ea), blue-grey secondary text, amber (#ffb703) for highlights, links and the main button, and a
+ * colour per topic. The light theme is the same palette on a light ground: navy text, warm off-white panels.
  *
- * Gratiosoft brand: orange, purple focus. --accent-fill (#d63a00, a deep brand orange) is the fill of buttons, checkboxes
- * and the skip link, always with white --on-accent text (4.7:1). --brand (#ff5722, #f55322 in light) is the bright brand
- * orange for graphics that carry no text (the progress ring arc, the active-tab underline, the app icon). --accent is
- * the colour of links, the cursor and marks: amber in dark (as in the videos), a deep brand orange in light (amber is
- * too pale on white).
+ * Gratiosoft brand: orange, purple focus. --accent-fill is the fill of the main button, checkboxes and the skip link,
+ * with --on-accent text: amber with navy text in dark (as the videos' highlights), a deep brand orange (#d63a00) with
+ * white text in light. --brand (#ff5722, #f55322 in light) is the bright brand orange for graphics that carry no text
+ * (the active-tab underline, the app icon). --accent is the colour of links, the cursor and marks: amber in dark, a deep
+ * brand orange in light (amber is too pale on white).
  *
- * Decorative marks (3:1, no text on them), after the speakers of the videos: --mark is the bar beside headings (amber in
- * dark, deep orange in light); --tone-def is Professor Finch's violet (key points), --tone-tip is Leo's amber (hints),
- * --tone-intro is Aria's teal (the lesson's objectives). Nova's coral is not used: it would read as the danger colour.
- * Danger is a dark crimson (light) / coral (dark): it differs from the accent, and from text and ink, in lightness as well
- * as hue (checked as pairs in tools/a11y-contrast.mjs).
+ * The speakers of the videos: --tone-def is Professor Finch's violet (key points), --tone-tip is Leo's amber (hints),
+ * --tone-intro is Aria's teal (the lesson's objectives). They are the round letter badges (with --on-tone letters,
+ * 4.5:1) and the bars of those boxes (3:1); --tint-* are the boxes' fills (text on them 4.5:1). Nova's coral is not used
+ * for a speaker: it would read as the danger colour. --mark is the bar beside headings. --hue-1 .. --hue-6 are the
+ * module colours (teal, amber, coral, violet, sky, lime, as the topic bars of the videos): the card's top strip and
+ * progress arc, 3:1 against --surface, never under text. Danger is a dark crimson (light) / coral (dark): it differs
+ * from the accent, and from text and ink, in lightness as well as hue (checked as pairs in tools/a11y-contrast.mjs).
  *
  * Third-party notice: the UI font Plus Jakarta Sans (c) 2020 The Plus Jakarta Sans Project Authors
  * (the tokotype PlusJakartaSans repository on GitHub), SIL Open Font License 1.1; the licence text is fonts/OFL.txt
@@ -50,8 +52,18 @@
   --ink: #111111;
   --mark: #d63a00;
   --tone-def: #7444d6;
-  --tone-tip: #b06e00;
-  --tone-intro: #0e8a80;
+  --tone-tip: #8a5a00;
+  --tone-intro: #0b7a71;
+  --on-tone: #ffffff;
+  --tint-def: #eee8f1;
+  --tint-tip: #f1e8d9;
+  --tint-intro: #e1ebe6;
+  --hue-1: #0b7a71;
+  --hue-2: #b06e00;
+  --hue-3: #c8364a;
+  --hue-4: #7444d6;
+  --hue-5: #1677a8;
+  --hue-6: #4d7c1a;
 
   --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: Consolas, "Cascadia Mono", monospace;
@@ -71,8 +83,8 @@
     --text: #f4f1ea;
     --text-muted: #9fb1c9;
     --accent: #ffb703;
-    --accent-fill: #d63a00;
-    --on-accent: #ffffff;
+    --accent-fill: #ffb703;
+    --on-accent: #0e1726;
     --brand: #ff5722;
     --border-ui: #7387a6;
     --border-soft: #2a3b59;
@@ -86,6 +98,16 @@
     --tone-def: #b388ff;
     --tone-tip: #ffb703;
     --tone-intro: #2ec4b6;
+    --on-tone: #0e1726;
+    --tint-def: #2d3256;
+    --tint-tip: #3c3c32;
+    --tint-intro: #1a3a4c;
+    --hue-1: #2ec4b6;
+    --hue-2: #ffb703;
+    --hue-3: #ff6b6b;
+    --hue-4: #b388ff;
+    --hue-5: #4cc9f0;
+    --hue-6: #b5e48c;
   }
 }
 
@@ -98,8 +120,8 @@
   --text: #f4f1ea;
   --text-muted: #9fb1c9;
   --accent: #ffb703;
-  --accent-fill: #d63a00;
-  --on-accent: #ffffff;
+  --accent-fill: #ffb703;
+  --on-accent: #0e1726;
   --brand: #ff5722;
   --border-ui: #7387a6;
   --border-soft: #2a3b59;
@@ -113,4 +135,14 @@
   --tone-def: #b388ff;
   --tone-tip: #ffb703;
   --tone-intro: #2ec4b6;
+  --on-tone: #0e1726;
+  --tint-def: #2d3256;
+  --tint-tip: #3c3c32;
+  --tint-intro: #1a3a4c;
+  --hue-1: #2ec4b6;
+  --hue-2: #ffb703;
+  --hue-3: #ff6b6b;
+  --hue-4: #b388ff;
+  --hue-5: #4cc9f0;
+  --hue-6: #b5e48c;
 }

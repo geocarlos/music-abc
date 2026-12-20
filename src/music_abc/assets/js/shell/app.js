@@ -70,7 +70,7 @@ let panesEl = null;
 /** Apply settings to the page. The width is applied at boot, or when it differs and nothing is changing it. */
 function applySettings(s, boot = false) {
   const root = document.documentElement;
-  root.dataset.theme = ['auto', 'light', 'dark'].includes(s.theme) ? s.theme : 'auto';
+  root.dataset.theme = ['auto', 'light', 'dark'].includes(s.theme) ? s.theme : 'dark';
   root.dataset.motion = ['auto', 'on', 'off'].includes(s.reduced_motion) ? s.reduced_motion : 'auto';
   if (typeof s.zoom === 'number') root.style.setProperty('--ui-scale', String(s.zoom));
   if (typeof s.editor_width === 'number' && (boot || (!dragging && !widthPending && Math.round(s.editor_width) !== lessonWidth))) {
