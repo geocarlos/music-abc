@@ -3,8 +3,17 @@
 An interactive tutorial for **basic music theory** and **ABC music notation**. You read a short idea,
 then try it at once: edit a tune, see it as sheet music and hear it played.
 
-Music ABC is a Windows desktop app. It runs on your computer and works offline. The only thing that
-can reach the internet is the optional Claude assistant, and only when you press **Send to Claude**
+Use it in two ways:
+
+- **In your browser** at <https://abcmusic.gratiosoft.com>. Nothing to install and no account.
+- **As a Windows desktop app.** The lessons, sheet music and playback work offline.
+
+**[Open Music ABC in your browser: abcmusic.gratiosoft.com](https://abcmusic.gratiosoft.com)**
+
+![A lesson in Music ABC: the lesson pane plays its part of the module video (0:33 of 0:54) above the lesson's objectives, and the exercise on the right asks what you hear in a clip.](docs/images/app-lesson.png)
+
+Each module has a short narrated video, and every lesson can play its own part of it (see [Videos](#videos)).
+The videos and the optional Claude assistant are the only parts that use the internet in the desktop app
 (see [Privacy](#privacy)).
 
 ## What you will learn
@@ -27,11 +36,43 @@ It is not tied to any genre. It is not a full music course and it does not teach
   tune, filling blanks, ear training, tapping a rhythm, building chords and scales, writing from
   scratch, writing prompts and organising tune books.
 - Your ABC is parsed and checked as you go, with hints on what to fix.
-- Sheet music and playback run on your computer. A sound bank is bundled, so playback works with
+- Sheet music and playback run on your computer. The desktop app bundles a sound bank, so playback works with
   no internet.
-- Your tunes are plain `.abc` text files in your Documents folder.
+- Your tunes are plain `.abc` text files in your Documents folder (in the desktop app) or kept in your
+  browser (in the web version).
 
-## Install
+## Videos
+
+Every module has a narrated video of 4 to 7 minutes. Its speakers walk through the same ABC examples as the lessons,
+with sheet music, a keyboard and the code drawn as they play.
+
+- **In a lesson**, press **Watch this lesson** at the top of the lesson. It plays only that lesson's part of the module
+  video, with its own timeline, and stops at the part's end.
+- **The whole module video** opens from the module's card on the home screen (**Video**) or from the
+  **Whole module video** link in a lesson. Its chapter list is grouped by lesson.
+- A module's video opens together with the module. While a module is locked, so is its video.
+- Captions in English are available in every video. They are off at first; turn them on in the player.
+
+The videos stream from <https://abcmusic.gratiosoft.com>, so they need an internet connection, in the desktop app
+too. Everything else in the lesson works without them.
+
+## Use it in the browser
+
+Open <https://abcmusic.gratiosoft.com>. It is the same course as the desktop app, with the same lessons,
+exercises, videos, Sandbox and Tune Books.
+
+- You need a current desktop browser: Chrome, Edge, Firefox or Safari. The layout is made for a computer
+  screen; phones are not supported yet.
+- There is no account. Your tunes, tune books, progress and settings are kept in this browser on this
+  computer. They do not follow you to another browser or device, and clearing the site's data in the browser
+  deletes them. Use **Export...** in the Sandbox to save copies of your tunes as files.
+- Import and Export use your browser's file picker and downloads.
+- Playback loads its sound samples from the site as it needs them.
+- The Claude assistant works as in the desktop app, with your own API key (see [Privacy](#privacy)).
+- The desktop app's file and folder options (**Show in Explorer**, choosing the tunes folder, the Windows key
+  store) are not in the browser.
+
+## Install the desktop app
 
 1. Download `MusicABC-Setup-<version>.exe` from the
    [Releases page](https://github.com/geocarlos/music-abc/releases).
@@ -57,6 +98,8 @@ the app for `.abc` files.
 
 ## Where your data lives
 
+In the desktop app:
+
 | What | Where |
 |---|---|
 | Your tunes and tune books | `Documents\Music ABC` (`tunes` and `books` folders). The Documents folder is the real one Windows reports, so this follows OneDrive if it moves your Documents. You can change the folder in Settings. |
@@ -66,13 +109,19 @@ the app for `.abc` files.
 The uninstaller never touches these folders. To start from nothing, delete them yourself, or use
 **Reset all progress** in Settings to clear only your lesson results.
 
+In the web version, everything is kept in your browser's storage for the site (IndexedDB for your tunes,
+books and progress; local storage for your settings). Nothing is sent to a server.
+
 ## Privacy
 
-- **Offline by default.** Lessons, sheet music, playback, checking and saving all run on your
-  computer with no network. The app has no telemetry, no analytics and no update check.
+- **Offline by default.** In the desktop app, lessons, sheet music, playback, checking and saving all run on
+  your computer with no network. The app has no telemetry, no analytics and no update check.
   The window only loads its own pages from a local server on `127.0.0.1`, and a content policy
-  blocks any other address.
-- **The Claude assistant is the one exception.** Prompt boxes have a **Send to Claude** button.
+  allows no other address except the video site below.
+- **Videos** come from <https://abcmusic.gratiosoft.com>, only when you open a video or press
+  **Watch this lesson**. The app asks the site for a short-lived link to that module's video, sending only the
+  module's number and the app's version, then streams the video. No progress, settings or tunes are sent.
+- **The Claude assistant** is the other exception. Prompt boxes have a **Send to Claude** button.
   - It talks to Anthropic only when you press that button, never at startup and never in the
     background.
   - It sends your prompt text. It also sends the tune text when you tick **Include the tune from the answer box**.
@@ -84,7 +133,11 @@ The uninstaller never touches these folders. To start from nothing, delete them 
   - The first time you press Send, a notice explains this and asks you to accept.
   - Without a key, Send is disabled and everything else still works. You can still finish any
     lesson step with its **Skip with help** and **Show solution** buttons.
-- **Where the key comes from**, first match wins:
+- **In the web version**, you type your API key into Settings. The page keeps it in memory only, never stores or
+  logs it, and forgets it when you close or reload the tab. The assistant's requests go through the site's own
+  address (`abcmusic.gratiosoft.com/api/anthropic/`), which forwards them to Anthropic; the site keeps no copy.
+  The web version has no analytics or tracking.
+- **Where the key comes from** in the desktop app, first match wins:
   1. A key you enter in **Settings**. It is encrypted with Windows DPAPI for your Windows user and
      stored in `%LOCALAPPDATA%\MusicABC\ai-key.bin`. It is never written to `settings.json`, never
      logged and never given to the web page. **Remove key** deletes the file.
@@ -161,7 +214,24 @@ npm run content:lint
 npm run content:build
 ```
 
-CI runs these four on every pull request.
+CI runs these four on every pull request. To check the browser version too:
+
+```powershell
+npm run web:build
+npm run smoke:web
+```
+
+`npm run web:build` writes the static site to `dist/web`. `npm run smoke:web` serves it locally and drives it in
+headless Edge (it stands in a short test clip for the videos).
+
+## The web version and the videos (maintainers)
+
+- **Web site.** The browser version is a static site on AWS: S3 and CloudFront, with no servers or database.
+  `infra/deploy.ps1` builds and deploys it. See [infra/README.md](infra/README.md).
+- **Videos.** The videos are generated from the course's own examples by the scripts in `video/`, then packaged
+  for streaming and uploaded with `video/publish.py`. See [video/README.md](video/README.md) and
+  [the video plan](docs/plan/07-video-tutorials-plan.md). The lesson parts are set in `content/course.yml`
+  (`video.lessons`; see [docs/content-authoring.md](docs/content-authoring.md)).
 
 ## Build the installer
 
@@ -200,6 +270,6 @@ See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). The design and the task list a
 ## License
 
 Music ABC is licensed under the Apache License 2.0: see [LICENSE](LICENSE). It bundles other
-people's work under their own licenses: abcjs, the GeneralUser GS sound samples, the Plus Jakarta
-Sans font, pywebview and the Python packages of the Claude assistant. They are listed, with their
+people's work under their own licenses: abcjs, hls.js (video streaming), the GeneralUser GS sound samples,
+the Plus Jakarta Sans font, pywebview and the Python packages of the Claude assistant. They are listed, with their
 licenses, in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
