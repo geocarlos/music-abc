@@ -64,15 +64,24 @@ test('the shell UI built at run time has no unnamed controls', () => {
   return Promise.all([import('../../src/music_abc/assets/js/shell/nav.js'), import('../../src/music_abc/assets/js/shell/shortcuts-help.js')]).then(([nav, help]) => {
     const navEl = doc.createElement('nav');
     navEl.setAttribute('aria-label', en.nav.label);
-    nav.createNav(navEl, { onCheatSheet() {}, onShortcuts() {} });
+    nav.createNav(navEl, { onCheatSheet() {}, onShortcuts() {}, onAbout() {} });
     holder.append(navEl);
     help.toggleShortcutsPanel();
     const dialog = doc.querySelector('dialog.shortcuts-panel');
     assert.ok(dialog && dialog.open, 'the shortcuts panel opens');
     expectClean(holder.outerHTML + dialog.outerHTML, 'nav and shortcuts panel');
-    assert.ok(navEl.querySelectorAll('.nav-item').length >= 7);
+    assert.ok(navEl.querySelectorAll('.nav-item').length >= 8);
     help.toggleShortcutsPanel();
     assert.equal(doc.querySelector('dialog.shortcuts-panel'), null, 'toggle closes it');
+    return import('../../src/music_abc/assets/js/shell/about-panel.js').then((about) => {
+      about.toggleAboutPanel();
+      const dlg = doc.querySelector('dialog.about-panel');
+      assert.ok(dlg && dlg.open, 'the about panel opens');
+      expectClean(dlg.outerHTML, 'about panel');
+      assert.equal(dlg.querySelector('a').getAttribute('href'), 'https://gratiosoft.com/contact');
+      about.toggleAboutPanel();
+      assert.equal(doc.querySelector('dialog.about-panel'), null, 'toggle closes it');
+    });
   });
 });
 

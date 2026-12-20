@@ -627,6 +627,9 @@ input[type="range"] { accent-color: var(--accent); }
 .piano { min-width: calc(var(--piano-whites, 7) * 4rem); } /* a black key is half a white one: still 32 px wide */
 /* The shortcuts list. */
 dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
+dialog.about-panel { max-width: 92vw; width: min(36rem, 92vw); max-height: 85vh; overflow: auto; }
+dialog.about-panel h3 { margin: 16px 0 4px; font-size: 1.05rem; }
+dialog.about-panel p { margin: 0; line-height: 1.5; }
 .shortcuts-table { border-collapse: collapse; width: 100%; margin: 8px 0; }
 .shortcuts-table th, .shortcuts-table td { border: 1px solid var(--border-soft); padding: 4px 8px; text-align: left; vertical-align: top; }
 .shortcuts-table tbody th { white-space: nowrap; font-family: var(--font-mono); font-weight: 600; }

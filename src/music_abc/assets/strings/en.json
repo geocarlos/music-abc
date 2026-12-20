@@ -44,7 +44,24 @@
     "prompts": "Prompt Workshop",
     "cheatsheet": "Cheat sheet",
     "shortcuts": "Shortcuts",
+    "about": "About",
     "settings": "Settings"
+  },
+  "about": {
+    "title": "About Music ABC",
+    "abcHeading": "What is ABC notation?",
+    "abcBody": "ABC notation is a compact way to write music as plain text. Letters are notes, numbers are lengths, and a few header lines give the title, key and meter. Any text editor can read and write it, and tools turn it into printed notation and sound.",
+    "appHeading": "What is this app?",
+    "appBody": "Music ABC is an interactive course that teaches you to read, write and play tunes in ABC notation. You practise in lessons with instant feedback, experiment in the sandbox, keep your tunes in books, and can ask an AI assistant for help.",
+    "devHeading": "Who made it?",
+    "devBody": "Geo (Geocarlos Alves) is a software engineer and Claude Certified Developer. He built this app with Claude Code and open-source tools.",
+    "pitchHeading": "Need software built?",
+    "pitchBody": "If you want to develop computer, cloud or web systems, you can find Geo's contact on the Gratiosoft website:",
+    "contactUrl": "https://gratiosoft.com/contact",
+    "pitchLink": "gratiosoft.com/contact",
+    "newTab": "(opens in a new tab)",
+    "close": "Close",
+    "failed": "The About panel could not be loaded."
   },
   "view": {
     "home": {
