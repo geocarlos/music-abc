@@ -8,6 +8,10 @@ Use it in two ways:
 - **In your browser** at <https://abcmusic.gratiosoft.com>. Nothing to install and no account.
 - **As a Windows desktop app.** The lessons, sheet music and playback work offline.
 
+**[Open Music ABC in your browser: abcmusic.gratiosoft.com](https://abcmusic.gratiosoft.com)**
+
+![A lesson in Music ABC: the lesson pane plays its part of the module video (0:33 of 0:54) above the lesson's objectives, and the exercise on the right asks what you hear in a clip.](docs/images/app-lesson.png)
+
 Each module has a short narrated video, and every lesson can play its own part of it (see [Videos](#videos)).
 The videos and the optional Claude assistant are the only parts that use the internet in the desktop app
 (see [Privacy](#privacy)).
