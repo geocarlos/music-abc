@@ -105,6 +105,15 @@ class WebStackTests(unittest.TestCase):
         custom = {h["Header"]: h["Value"] for h in policy["CustomHeadersConfig"]["Items"]}
         self.assertEqual(custom["Cross-Origin-Resource-Policy"], "same-origin")
 
+    def test_site_files_are_revalidated_so_a_deploy_reaches_browsers(self):
+        policies = self.t.find_resources("AWS::CloudFront::ResponseHeadersPolicy")
+        site = next(p for p in policies.values()
+                    if "SecurityHeadersConfig" in p["Properties"]["ResponseHeadersPolicyConfig"]
+                    and "ContentSecurityPolicy" in p["Properties"]["ResponseHeadersPolicyConfig"]["SecurityHeadersConfig"]
+                    and CSP in json.dumps(p))
+        items = site["Properties"]["ResponseHeadersPolicyConfig"]["CustomHeadersConfig"]["Items"]
+        self.assertIn({"Header": "Cache-Control", "Value": "no-cache", "Override": False}, items)
+
     def test_two_cloudfront_functions_under_the_size_limit(self):
         fns = list(self.t.find_resources("AWS::CloudFront::Function").values())
         self.assertEqual(len(fns), 2)

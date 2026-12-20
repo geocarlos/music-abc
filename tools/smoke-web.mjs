@@ -68,7 +68,9 @@ function serve() {
     if (rel === 'content/manifest.json') {
       const manifest = JSON.parse(fs.readFileSync(path.join(dist, rel), 'utf8'));
       const m1 = manifest.modules.find((m) => m.id === 'm1');
-      if (m1 && !m1.video) m1.video = { minutes: 1 };
+      // The test clip is 6 s with chapters at 0 and 3: the first lesson's part is its second half, so the lesson check
+      // can see that the part starts at its own time, not at the start of the video.
+      if (m1) m1.video = { minutes: 1, lessons: { 'm1-l1': { start: 3, end: 6 } } };
       res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
       res.end(JSON.stringify(manifest));
       return;
@@ -232,6 +234,12 @@ async function videoChecks(page, check, origin, local) {
   const inline = await waitFor(page, `(() => { const v = document.querySelector('#lesson-pane video.video-element');
     return v && v.readyState >= 2 && v.src.startsWith('blob:') ? v.src : ''; })()`, 'the lesson part to load', 30000).catch((e) => e.message);
   check('the lesson part plays inline from a blob: address', String(inline).startsWith('blob:'), inline);
+  // The part starts at its own time: the player sits at (or just past) the part's start, never at 0.
+  const want = local ? 3 : await page.evaluate(`fetch('/content/manifest.json').then((r) => r.json()).then((m) => m.modules[0].video.lessons['m1-l1'].start)`);
+  const at = await waitFor(page, `(() => { const v = document.querySelector('#lesson-pane video.video-element');
+    return v && v.readyState >= 2 && v.currentTime > 0 ? String(v.currentTime) : ''; })()`, 'the lesson part to seek', 15000).catch(() => '');
+  // Live, module 1's first part starts at 0:00 and a fresh profile cannot open the second lesson: nothing to tell apart.
+  if (want > 0) check(`the lesson part starts at its own time (${want} s)`, at !== '' && Number(at) >= want - 0.5 && Number(at) < want + 4, `currentTime ${at || 0}`);
   await page.evaluate(`(() => { const v = document.querySelector('#lesson-pane video'); if (v) v.pause(); })()`);
 }
 

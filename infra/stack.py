@@ -103,6 +103,10 @@ class WebStack(cdk.Stack):
             custom_headers_behavior=cloudfront.ResponseCustomHeadersBehavior(custom_headers=[
                 cloudfront.ResponseCustomHeader(
                     header="Cross-Origin-Resource-Policy", value="same-origin", override=True),
+                # Browsers ask again (a cheap 304 when nothing changed) before using a stored file, so a deploy reaches
+                # them at once. Without it they guessed a lifetime and ran an old player.js beside a new lesson view.
+                # A response that sets its own Cache-Control keeps it.
+                cloudfront.ResponseCustomHeader(header="Cache-Control", value="no-cache", override=False),
             ]),
         )
 
