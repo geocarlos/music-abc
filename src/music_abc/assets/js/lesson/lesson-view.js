@@ -18,6 +18,7 @@ import { createStepRunner } from './step-runner.js';
 import { saveToBook } from '../exercises/save-to-book.js';
 import '../exercises/types/builtin.js'; // registers the built-in exercise widgets
 import { buildSteps, clampStep, findLesson, pastStepMode, substituteTokens, tokenValues } from './lesson-model.js';
+import { isFirstLesson, videoOf } from '../video/video-model.js';
 
 export { clearSessions };
 
@@ -116,6 +117,11 @@ export function mountLesson(route, ctx) {
       const ul = h('ul', { cls: 'objectives' });
       for (const o of objectives) ul.append(h('li', { text: substituteTokens(o, values) }));
       lessonPane.append(h('section', { cls: 'lesson-objectives' }, h('h2', { text: t('lesson.objectives') }), ul));
+    }
+    // The module's first lesson points to the module video, when there is one.
+    const video = videoOf(found.module);
+    if (video && isFirstLesson(found.module, lesson.id)) {
+      lessonPane.append(h('p', { cls: 'lesson-video' }, h('a', { text: t('video.watchModule', { minutes: video.minutes }), attrs: { href: `#/video/${found.module.id}` } })));
     }
 
     function renderBlocks(host, blocks) {

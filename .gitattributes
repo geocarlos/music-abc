@@ -1,2 +1,5 @@
 # Keep vendored files byte-identical (SHA256 must stay stable across checkouts and autocrlf).
 src/music_abc/assets/vendor/** -text
+
+# The video test clip is binary.
+tests/js/fixtures/mock-video/** -text

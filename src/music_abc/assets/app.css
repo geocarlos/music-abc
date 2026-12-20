@@ -343,6 +343,24 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .card p { margin: 2px 0; }
 .card .btn { margin-top: 2px; min-width: 6rem; justify-content: center; }
 .card-status { font-weight: 600; }
+.card-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-unlock + .card-video { margin-top: 6px; }
+
+/* Module video page (#/video/<id>). The player keeps a 16:9 frame; chapters are plain text buttons. */
+.video-player { max-width: 960px; }
+.video-frame { aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); overflow: hidden; }
+.video-element { display: block; width: 100%; height: 100%; }
+.video-tip { margin: 6px 0 0; }
+.video-chapter-list h2 { font-size: 1.1rem; margin: 16px 0 6px; }
+.video-chapters { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.video-chapter { display: inline-flex; gap: 8px; padding: 4px 6px; border: 0; border-radius: var(--radius); background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; }
+.video-chapter span:last-child { text-decoration: underline; text-underline-offset: 2px; }
+.video-chapter:hover { background: var(--surface-2); }
+.video-chapter-time { color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 3.5em; }
+.video-failed { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 960px; }
+.video-failed p { margin: 0; flex: 1; }
+.video-next { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.lesson-video { margin: -8px 0 16px; }
 
 .pmap { display: flex; flex-direction: column; gap: 16px; }
 .pm-module h3 { margin: 0; font-size: 1.05rem; }

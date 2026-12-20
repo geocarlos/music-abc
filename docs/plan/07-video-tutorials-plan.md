@@ -211,7 +211,7 @@ created again as a closed `<details>`. Steps with no text still get a `<details>
 | V3 | Infra: video bucket, key group, `videos/*` and `api/video/*` behaviours, signer Lambda, SSM key, headers policy (built and tested; not deployed) | D1, D2 | `infra/tests` (private bucket, trusted key group on `videos/*`, Lambda only through OAC, CORP and CORS only on `videos/*`), Lambda unit tests with a test key |
 | V4 | `video/publish.py`: HLS packaging, VTT, chapters, upload, invalidate (built; all ten modules package and check locally; upload not run) | V3 | unit tests for the SRT to VTT and chapter conversion; a dry-run flag that packages locally and checks the playlist |
 | V5 | App: `video_source` in `api.py`, the web bridge and the mock; desktop CSP; `course.yml` `video` field; content build (done; no module has the `video` field until V8) | V3 contract | Python and JS tests; CSP tests updated |
-| V6 | App: vendored hls.js, video route, home card button, first-lesson link, loading and offline states, link refresh, no-download settings | V5 | JS tests; the web smoke test plays the mock HLS clip and checks the player's source is a `blob:` address |
+| V6 | App: vendored hls.js, video route, home card button, first-lesson link, loading and offline states, link refresh, no-download settings (done) | V5 | JS tests; the web smoke test plays the mock HLS clip and checks the player's source is a `blob:` address |
 | V7 | Visual style (done) | D3 | token and contrast tests; smoke screenshots for review |
 | V8 | Deploy and publish all ten videos; a smoke run against the live site | V3 to V6 | `npm run smoke:web` against the real URL checks that a signed link plays and an unsigned one returns 403 |
 

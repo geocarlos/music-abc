@@ -1133,5 +1133,22 @@
       "settings.aiRemove": "Forget key",
       "settings.aiStatus.settings": "A key you typed here is in use until you close or reload this tab."
     }
+  },
+  "video": {
+    "title": "Module {n} video: {title}",
+    "watch": "Watch the video ({minutes} min)",
+    "watchLabel": "Watch the video for {title} ({minutes} min)",
+    "watchModule": "Watch the module video ({minutes} min)",
+    "loading": "Loading video…",
+    "offline": "Videos need an internet connection.",
+    "unavailable": "This video is not available right now.",
+    "none": "This module has no video yet.",
+    "retry": "Retry",
+    "chapters": "Chapters",
+    "captions": "English",
+    "captionsTip": "Captions are off at first. Turn them on with the captions button in the player.",
+    "start": "Start the module",
+    "continue": "Continue the module",
+    "backToCourse": "Back to the course"
   }
 }

@@ -1,8 +1,9 @@
-/** Hash routes: `#/home`, `#/lesson/<id>/<step>`, `#/sandbox`, `#/books`, `#/prompts`, `#/settings`,
+/** Hash routes: `#/home`, `#/lesson/<id>/<step>`, `#/video/<module>`, `#/sandbox`, `#/books`, `#/prompts`, `#/settings`,
  * `#/cheatsheet` and `#/cheatsheet/<sheet>` (`<sheet>` is a compiled sheet name such as `m2`). */
 
 // Same bounds as progress.py: module and lesson numbers are 1 to 99.
 const LESSON_ID = /^m[1-9][0-9]?-(l[1-9][0-9]?|cp)$/;
+const MODULE_ID = /^m[1-9][0-9]?$/;
 const SIMPLE = ['home', 'sandbox', 'books', 'prompts', 'settings'];
 // Same rule as the content build for file stems: lowercase letters, digits and -.
 const SHEET = /^[a-z0-9][a-z0-9-]{0,59}$/;
@@ -10,6 +11,7 @@ const SHEET = /^[a-z0-9][a-z0-9-]{0,59}$/;
 /**
  * @typedef {{name: 'home'|'sandbox'|'books'|'prompts'|'settings'}
  *   | {name: 'lesson', id: string, step: number}
+ *   | {name: 'video', id: string}
  *   | {name: 'cheatsheet', sheet: string|null}} Route
  */
 
@@ -26,6 +28,7 @@ export function parseRoute(hash) {
     if (id === undefined) return { name: 'cheatsheet', sheet: null };
     if (SHEET.test(id)) return { name: 'cheatsheet', sheet: id };
   }
+  if (head === 'video' && step === undefined && rest.length === 0 && MODULE_ID.test(id || '')) return { name: 'video', id };
   if (head === 'lesson' && rest.length === 0 && LESSON_ID.test(id || '')) {
     if (step === undefined) return { name: 'lesson', id, step: 1 };
     if (/^[1-9]\d{0,3}$/.test(step)) return { name: 'lesson', id, step: Number(step) };
@@ -41,6 +44,7 @@ export function parseRoute(hash) {
 export function formatRoute(route) {
   if (route.name === 'cheatsheet') return route.sheet ? `#/cheatsheet/${route.sheet}` : '#/cheatsheet';
   if (route.name === 'lesson') return `#/lesson/${route.id}/${route.step || 1}`;
+  if (route.name === 'video') return `#/video/${route.id}`;
   return `#/${SIMPLE.includes(route.name) ? route.name : 'home'}`;
 }
 

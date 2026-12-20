@@ -63,3 +63,20 @@ test('card meta text may wrap: no nowrap rule on it', () => {
     for (const r of rules) assert.doesNotMatch(r, /white-space:\s*nowrap/, `${sel} must not be nowrap (long text spilled past the card)`);
   }
 });
+
+test('a module with a video gets a "Watch the video" link on its card, locked or not; others get none', async () => {
+  const saved = structuredClone(manifest.modules);
+  manifest.modules[0].video = { minutes: 4 };
+  manifest.modules[2].video = { minutes: 3 };
+  try {
+    const [first, second, third] = await renderCards({});
+    assert.match(first, /class="btn card-video"[^>]*href="#\/video\/m1"|href="#\/video\/m1"[^>]*class="btn card-video"/);
+    assert.match(first, /Watch the video \(4 min\)/);
+    assert.doesNotMatch(second, /card-video/);
+    assert.match(third, /card--locked/);
+    assert.match(third, /href="#\/video\/m3"/); // a locked module's video is a preview
+    assert.doesNotMatch(first, /btn primary/); // the video link never competes with the page's one primary action
+  } finally {
+    manifest.modules.splice(0, manifest.modules.length, ...saved);
+  }
+});

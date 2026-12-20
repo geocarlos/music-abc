@@ -165,3 +165,12 @@ test('replace rewrites the address without a new history entry and does not show
   assert.deepEqual(calls, [['replaceState', '#/lesson/m1-l1/2']]);
   assert.equal(shown.length, 1);
 });
+
+test('video routes name a module; anything else falls back to home', () => {
+  assert.deepEqual(parseRoute('#/video/m3'), { name: 'video', id: 'm3' });
+  assert.deepEqual(parseRoute('#/video/m10'), { name: 'video', id: 'm10' });
+  assert.equal(formatRoute({ name: 'video', id: 'm3' }), '#/video/m3');
+  for (const bad of ['#/video', '#/video/m0', '#/video/m100', '#/video/m3/2', '#/video/m3-l1', '#/video/..%2Fm3']) {
+    assert.deepEqual(parseRoute(bad), { name: 'home' }, bad);
+  }
+});

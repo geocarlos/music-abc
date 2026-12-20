@@ -2,6 +2,8 @@
 // It serves dist/web on a local port, opens the page, and drives the real bridge in the page:
 //   - the page loads, the bridge is the web bridge, the content and the sound samples are reachable
 //   - a tune and a progress step are saved, the page is reloaded, and both are still there (IndexedDB in the browser)
+//   - the module video page plays a short HLS test clip through hls.js from a blob: address, with captions and
+//     chapters (local runs only: this server stands in for the signed-link endpoint and the video bucket)
 //   - the page logs no errors and throws no exceptions
 // Usage: node tools/smoke-web.mjs [--browser <path to msedge or chrome>] [--url <deployed origin>] [--screenshots <folder>]
 // The browser defaults to Microsoft Edge in Program Files; MUSICABC_BROWSER overrides it. Exit code 0 means all checks passed.
@@ -23,7 +25,12 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2',
   '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.m3u8': 'application/vnd.apple.mpegurl', '.m4s': 'video/iso.segment', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
 };
+// The test clip (tests/js/fixtures/mock-video/make.sh) stands in for Module 1's video in local runs.
+const CLIP = path.join(root, 'tests', 'js', 'fixtures', 'mock-video', 'm1');
+const SMOKE_QUERY = 'Policy=smoke&Signature=smoke&Key-Pair-Id=SMOKE';
+const videoRequests = { signed: 0, unsigned: 0 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function argBrowser() {
@@ -37,6 +44,34 @@ function serve() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+    // The signed-link endpoint (the Lambda on the real site): Module 1 only.
+    if (rel.startsWith('api/video/')) {
+      const ok = rel === 'api/video/m1';
+      res.writeHead(ok ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(ok ? { ok: true, base: '/videos/m1/', query: SMOKE_QUERY, expires: Math.floor(Date.now() / 1000) + 6 * 3600,
+        playlist: 'index.m3u8', captions: 'captions.en.vtt', chapters: 'chapters.json' } : { ok: false, error: 'no such video' }));
+      return;
+    }
+    // The video files (CloudFront on the real site): refused without the signature, as CloudFront does.
+    if (rel.startsWith('videos/m1/')) {
+      const name = rel.slice('videos/m1/'.length);
+      const clip = path.join(CLIP, name);
+      if (url.search !== `?${SMOKE_QUERY}`) { videoRequests.unsigned += 1; res.writeHead(403).end(); return; }
+      if (!/^[a-z0-9.-]+$/.test(name) || !fs.existsSync(clip)) { res.writeHead(404).end(); return; }
+      videoRequests.signed += 1;
+      res.writeHead(200, { 'content-type': TYPES[path.extname(clip)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      fs.createReadStream(clip).pipe(res);
+      return;
+    }
+    // Module 1 gets a video in the served manifest (course.yml has none until the videos are published).
+    if (rel === 'content/manifest.json') {
+      const manifest = JSON.parse(fs.readFileSync(path.join(dist, rel), 'utf8'));
+      const m1 = manifest.modules.find((m) => m.id === 'm1');
+      if (m1 && !m1.video) m1.video = { minutes: 1 };
+      res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+      res.end(JSON.stringify(manifest));
+      return;
+    }
     let file = path.join(dist, rel);
     if (!file.startsWith(dist) || (fs.existsSync(file) && fs.statSync(file).isDirectory())) file = path.join(file, 'index.html');
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -125,16 +160,18 @@ const SHOTS = [
   ['home', '#/home', `document.querySelectorAll('.cards .card').length >= 10`],
   ['lesson', '#/lesson/m1-l1/2', `!!document.querySelector('#lesson-pane .lesson-step') && !!document.querySelector('#main .step-title')`],
   ['settings', '#/settings', `!!document.querySelector('#main .about')`],
+  ['video', '#/video/m1', `!!document.querySelector('.video-chapter') && document.querySelector('video.video-element').readyState >= 2`, { local: true }],
 ];
 
 /** Save each view in both themes as `<dir>/<view>-<theme>.png` (1280 x 800). */
-async function screenshots(page, dir, check) {
+async function screenshots(page, dir, check, local) {
+  const shots = SHOTS.filter((s) => local || !s[3]?.local);
   fs.mkdirSync(dir, { recursive: true });
   await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   let saved = 0;
   for (const theme of ['light', 'dark']) {
     await page.evaluate(`document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)})`);
-    for (const [name, route, ready] of SHOTS) {
+    for (const [name, route, ready] of shots) {
       await page.evaluate(`location.hash = ${JSON.stringify(route)}`);
       try { await waitFor(page, ready, `${name} to draw`, 15000); } catch (e) { check(`screenshot ${name}-${theme}`, false, e.message); continue; }
       await sleep(400); // fonts and notation settle
@@ -143,7 +180,37 @@ async function screenshots(page, dir, check) {
       saved += 1;
     }
   }
-  check(`screenshots saved to ${dir}`, saved === SHOTS.length * 2, `${saved} of ${SHOTS.length * 2}`);
+  check(`screenshots saved to ${dir}`, saved === shots.length * 2, `${saved} of ${shots.length * 2}`);
+}
+
+/** The video page plays the test clip: hls.js, a blob: source, captions as a blob: track, chapters that seek. */
+async function videoChecks(page, check) {
+  const card = await waitFor(page, `(() => { location.hash = '#/home'; const a = document.querySelector('.cards .card a.card-video');
+    return a ? a.getAttribute('href') : ''; })()`, 'the video button on the Module 1 card');
+  check('the Module 1 card has a video button', card === '#/video/m1', card);
+  await page.evaluate(`location.hash = '#/video/m1'`);
+  const ready = await waitFor(page, `(() => { const v = document.querySelector('video.video-element');
+    return v && v.readyState >= 2 && v.src.startsWith('blob:') ? v.src : ''; })()`, 'the video to load', 30000).catch((e) => e.message);
+  check('the video plays from a blob: MediaSource address', String(ready).startsWith('blob:'), ready);
+  const attrs = await page.evaluate(`(() => { const v = document.querySelector('video.video-element');
+    return v ? [v.getAttribute('controlslist'), v.hasAttribute('disablepictureinpicture')].join('|') : ''; })()`);
+  check('the player offers no download or picture-in-picture', /nodownload/.test(attrs) && attrs.endsWith('|true'), attrs);
+  const track = await waitFor(page, `(() => { const tr = document.querySelector('video.video-element track');
+    return tr && tr.src.startsWith('blob:') && tr.kind === 'subtitles' && !tr.default ? tr.srclang : ''; })()`, 'the captions track', 10000).catch(() => '');
+  check('captions are a subtitles track (off at first)', track === 'en', track);
+  const chapters = await waitFor(page, `document.querySelectorAll('.video-chapter').length`, 'the chapter list', 10000).catch(() => 0);
+  check('the chapter list is shown', chapters === 2, String(chapters));
+  const seeked = await page.evaluate(`(async () => { const v = document.querySelector('video.video-element'); v.muted = true;
+    document.querySelectorAll('.video-chapter')[1].click();
+    for (let i = 0; i < 40 && v.currentTime < 2.9; i += 1) await new Promise((r) => setTimeout(r, 100));
+    v.pause(); return v.currentTime; })()`);
+  check('a chapter seeks the video', seeked >= 2.9, String(seeked));
+  check('every video file was asked for with the signature', videoRequests.signed >= 3 && videoRequests.unsigned === 0,
+    JSON.stringify(videoRequests));
+  await page.evaluate(`location.hash = '#/lesson/m1-l1/1'`);
+  const link = await waitFor(page, `(() => { const a = document.querySelector('#lesson-pane .lesson-video a'); return a ? a.getAttribute('href') : ''; })()`,
+    'the video link in the first lesson', 15000).catch(() => '');
+  check('the first lesson links to the module video', link === '#/video/m1', link);
 }
 
 const BRIDGE = `(async () => {
@@ -208,7 +275,9 @@ async function main() {
     const read = await page.evaluate(`${BRIDGE}.then((api) => api.tune_read('tunes/Smoke test.abc'))`);
     check('the tune text round-trips', read.ok === true && read.text === tuneText);
 
-    if (shotDir) await screenshots(page, shotDir, check);
+    if (!liveOrigin) await videoChecks(page, check);
+
+    if (shotDir) await screenshots(page, shotDir, check, !liveOrigin);
 
     await sleep(500); // let any late console output arrive
     check('no console errors or exceptions', page.problems.length === 0, page.problems.join(' | '));
