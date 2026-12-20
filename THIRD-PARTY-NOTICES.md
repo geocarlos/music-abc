@@ -17,6 +17,7 @@ text is reproduced at the end of this file.
 | Component | Version | License | License text |
 |---|---|---|---|
 | abcjs (Paul Rosen and Gregory Dyke), sheet music and playback engine | 6.7.2 | MIT | [src/music_abc/assets/vendor/abcjs/LICENSE.md](src/music_abc/assets/vendor/abcjs/LICENSE.md) (next to the vendored `abcjs-basic-min.js`) |
+| hls.js (Dailymotion and the hls.js contributors), video streaming player; `dist/hls.light.min.mjs` of the npm package, saved as `hls.light.esm.min.js` so every host serves it as JavaScript | 1.7.5 | Apache-2.0 | [src/music_abc/assets/vendor/hls/LICENSE](src/music_abc/assets/vendor/hls/LICENSE) (next to the vendored file) |
 | GeneralUser GS SoundFont by S. Christian Collins ([source](https://github.com/mrbumpy409/GeneralUser-GS)); the MP3 sound bank is rendered from it | 2.0.3 | GeneralUser GS License | [installer/GeneralUser-GS-LICENSE.txt](installer/GeneralUser-GS-LICENSE.txt); installed as `GeneralUser-GS-LICENSE.txt` |
 | Plus Jakarta Sans font (The Plus Jakarta Sans Project Authors) | variable font, woff2 | SIL Open Font License 1.1 | [src/music_abc/assets/fonts/OFL.txt](src/music_abc/assets/fonts/OFL.txt) |
 

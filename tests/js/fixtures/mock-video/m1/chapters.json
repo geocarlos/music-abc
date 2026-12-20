@@ -1,0 +1,13 @@
+{
+  "chapters": [
+    {
+      "start": 0.0,
+      "title": "Start"
+    },
+    {
+      "start": 3.0,
+      "title": "Second half"
+    }
+  ],
+  "duration": 6.0
+}

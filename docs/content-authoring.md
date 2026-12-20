@@ -38,6 +38,11 @@ content/
 Module folders are named `m<NN>-<name>`; the number matches the module id (`m03-rhythm` is `m3`).
 Lesson files start with a number that sets the order.
 
+A module in `course.yml` can say it has a tutorial video: `{id: m3, ..., video: {minutes: 4}}`. Add
+it only after `video/publish.py` has uploaded that module's video; the app shows the video button
+for that module only. `minutes` is the length `publish.py` prints, rounded. When a module's lessons
+change, check that its video still matches them.
+
 ## A lesson file
 
 A lesson starts with YAML front matter, then Markdown. See

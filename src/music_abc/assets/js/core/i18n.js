@@ -23,6 +23,19 @@ export function isStrict() {
   return !!(env && (env.NODE_ENV === 'test' || env.NODE_TEST_CONTEXT));
 }
 
+/** The platform whose wording wins (`desktop`, `web` or `mock`); see `setPlatform`. */
+let platform = null;
+
+/**
+ * Pick the platform whose wording `t` uses. `strings.platform.<name>` holds flat dotted keys that replace the general
+ * string on that platform only (for example the web says "this tab" where the desktop says "the app"), so call sites
+ * never branch on the platform for text.
+ * @param {string|null} name `get_state().platform`; null for none
+ */
+export function setPlatform(name) {
+  platform = typeof name === 'string' && name ? name : null;
+}
+
 /**
  * Replace the string table (used by tests and by `loadStrings`).
  * @param {object} table nested object of strings
@@ -51,8 +64,11 @@ export async function loadStrings(fetchFn = fetch) {
  * @throws {Error} when the key is missing and strict mode is on
  */
 export function t(key, params) {
-  // Flat dotted keys (e.g. "prescan.x_missing", used by validators/messages.js) win over nested lookup.
-  let value = strings && Object.hasOwn(strings, String(key)) ? strings[String(key)] : strings;
+  const own = platform && strings?.platform?.[platform];
+  // The platform's wording first, then flat dotted keys (e.g. "prescan.x_missing", used by validators/messages.js),
+  // then the nested lookup.
+  let value = own && Object.hasOwn(own, String(key)) ? own[String(key)]
+    : strings && Object.hasOwn(strings, String(key)) ? strings[String(key)] : strings;
   if (value === strings) {
     for (const part of String(key).split('.')) {
       value = value && typeof value === 'object' && Object.hasOwn(value, part) ? value[part] : undefined;

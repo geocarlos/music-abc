@@ -74,7 +74,8 @@ a { color: var(--accent); }
 #lesson-pane, #main { min-width: 0; min-height: 0; overflow: auto; padding: 16px; }
 #lesson-pane { background: var(--surface); }
 #main { background: var(--bg); }
-#lesson-pane h1, #main h1 { margin-top: 0; font-size: 1.5rem; }
+/* Page headings carry a bar beside them, as the headings of the video tutorials do (--mark: amber in dark, deep orange in light). */
+#lesson-pane h1, #main h1 { margin-top: 0; font-size: 1.5rem; border-left: 6px solid var(--mark); padding-left: 12px; border-radius: 2px; }
 #main h2 { font-size: 1.2rem; }
 #lesson-pane h1:focus, #main h1:focus { outline: none; }
 /* Headings and labels the app focuses by script (tabindex -1, so Tab never reaches them) take focus for screen readers without the heavy box. */
@@ -227,7 +228,17 @@ select { background: var(--bg); border: 1px solid var(--border-ui); border-radiu
 .lesson-step .step-label { font-size: 0.85rem; font-weight: 600; margin: 0 0 4px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .lesson-step.past { border: 1px solid var(--border-ui); border-radius: var(--radius); padding: 8px 12px; }
 .lesson-step.past summary { cursor: pointer; }
-.key-point { border-left: 4px solid var(--accent); padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
+/* An earlier step with no text: a plain line, no box and no disclosure triangle. */
+.lesson-step.past.empty { border: 0; padding: 0 12px; margin: 8px 0; color: var(--text-muted); }
+/* Lesson boxes take the colours of the video speakers: key points are Professor Finch's (definitions), hints Leo's (tips),
+ * the objectives Aria's (the narrator who opens each video). */
+.key-point { border-left: 4px solid var(--tone-def); padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
+.lesson-objectives { border-left: 4px solid var(--tone-intro); padding: 2px 12px; margin-bottom: 16px; }
+.lesson-objectives h2 { margin-top: 0; font-size: 1.1rem; }
+.fb-hints:not(:empty) { border-left: 4px solid var(--tone-tip); padding: 2px 12px; margin: 8px 0; }
+.fb-hint-label { margin: 0; font-weight: 600; }
+/* Step badges are pills, like the labels in the videos. */
+.step-badge { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--surface-2); font-size: 0.85rem; }
 .key-point-label { margin: 0; font-weight: 600; }
 .lesson-example { margin: 12px 0; }
 .step-title { margin-top: 0; font-size: 1.2rem; }
@@ -332,6 +343,55 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .card p { margin: 2px 0; }
 .card .btn { margin-top: 2px; min-width: 6rem; justify-content: center; }
 .card-status { font-weight: 600; }
+.card-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+/* The card's video entry: one short line with a play icon, never a second button. */
+.card-video { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; text-decoration: none; }
+.card-video:hover span:last-child { text-decoration: underline; text-underline-offset: 2px; }
+.play-icon { flex: none; width: 1.25em; height: 1.25em; border-radius: 50%; background: var(--accent); position: relative; }
+.play-icon::after { content: ""; position: absolute; left: 0.45em; top: 0.3em; border-style: solid; border-width: 0.32em 0 0.32em 0.5em; border-color: transparent transparent transparent var(--bg); }
+
+/* Module video page (#/video/<id>): player and, beside it on a wide window, chapters grouped by lesson.
+   The player is sized so the whole frame fits in the window below the heading. */
+.video-layout { display: grid; gap: 16px 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .video-layout { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); align-items: start; }
+  .video-side { max-height: calc(100vh - 9rem); overflow-y: auto; }
+}
+.video-main { min-width: 0; }
+.video-stage { width: 100%; max-width: calc((100vh - 11rem) * 16 / 9); }
+.video-frame { aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); overflow: hidden; }
+.video-element { display: block; width: 100%; height: 100%; }
+.video-tip { margin: 6px 0 0; }
+.video-side h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.video-lesson { font-size: 0.95rem; margin: 12px 0 2px; }
+.video-chapters { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.video-chapter { display: flex; width: 100%; gap: 8px; padding: 4px 6px; border: 0; border-radius: var(--radius); background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; }
+.video-chapter-title { text-decoration: underline; text-underline-offset: 2px; }
+.video-chapter:hover { background: var(--surface-2); }
+.video-chapter-time { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 3.5em; }
+.video-failed { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.video-failed p { margin: 0; flex: 1; }
+.video-next { margin: 16px 0 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+/* A lesson part's own controls (part-controls.js): play, the part's timeline, its time, captions, sound, full screen. */
+.video-pc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; }
+.video-pc .btn { min-width: 0; }
+.video-pc .btn[hidden] { display: none; }
+.video-pc-play { min-width: 6.5rem; justify-content: center; }
+.video-pc-seek { flex: 1 1 8rem; min-width: 8rem; accent-color: var(--accent-fill); }
+.video-pc-time { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.video-pc .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); font-weight: 800; }
+.video-part .video-element { cursor: pointer; }
+.video-part:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 16px; background: var(--bg); }
+.video-part:fullscreen .video-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
+.video-part:fullscreen .video-element { object-fit: contain; }
+
+/* A lesson's part of the module video, at the top of the lesson pane. */
+.lesson-clip { margin: 0 0 16px; }
+.lesson-clip-open { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.lesson-clip-open:hover { border-color: var(--accent); }
+.lesson-clip-open[hidden], .lesson-clip-close[hidden] { display: none; }
+.lesson-clip-time { margin-left: auto; color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.lesson-clip-links { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; font-size: 0.95rem; }
 
 .pmap { display: flex; flex-direction: column; gap: 16px; }
 .pm-module h3 { margin: 0; font-size: 1.05rem; }
@@ -611,3 +671,59 @@ dialog.shortcuts-panel { max-height: 85vh; overflow: auto; }
   .nav-item[aria-current="page"] { border-bottom-color: Highlight; }
   .notice.ex-note::before, .notice.wb-banner::before { background: CanvasText; }
 }
+
+/* ---- The look of the video tutorials (video/lib/vscene.py) ----------------------------------------------------------
+ * Navy ground with faint scattered notes, heavy headings with a coloured bar, filled blocks instead of outlined boxes,
+ * a colour per module, pills, and the speakers' round letter badges. Colours are tokens (tokens.css); this block only
+ * shapes them. Later rules here override the plainer ones above. */
+#main, #lesson-pane { background-image: url("notes-bg.svg"); background-size: 560px 560px; }
+#lesson-pane h1, #main h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; border-left-width: 8px; padding-left: 14px; }
+#main h2, .lesson-objectives h2, .lesson-step h2 { font-weight: 800; }
+.card h3, .pm-module h3 { font-weight: 800; }
+
+/* Buttons are pills, as the labels in the videos; the main one is amber with navy text in dark. */
+.btn { border-radius: 999px; padding: 0 16px; font-weight: 600; background: var(--surface-2); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { font-weight: 800; }
+
+/* Module cards: a filled panel with the module's colour as a top strip and as the progress arc. A locked card is the
+   darker top-bar fill (it keeps its colour strip), no dashed outline; a planned card has a grey strip. */
+.card { border: 0; box-shadow: inset 0 5px 0 var(--card-hue, var(--brand)); padding-top: 17px; border-radius: 12px; }
+.card .ring-value { stroke: var(--card-hue, var(--brand)); }
+.card--hue-1 { --card-hue: var(--hue-1); } .card--hue-2 { --card-hue: var(--hue-2); } .card--hue-3 { --card-hue: var(--hue-3); }
+.card--hue-4 { --card-hue: var(--hue-4); } .card--hue-5 { --card-hue: var(--hue-5); } .card--hue-6 { --card-hue: var(--hue-6); }
+.card--locked, .card--planned { border: 0; background: var(--bar); }
+.card--planned { --card-hue: var(--border-soft); }
+.card--locked .card-status { color: var(--text-muted); }
+.card .ring-text { font-weight: 800; }
+
+/* Step labels in amber capitals; done steps get a filled pill. */
+.lesson-step .step-label { color: var(--accent); font-weight: 800; }
+.step-badge { background: var(--success); color: var(--on-tone); font-weight: 700; }
+.lesson-step.past { border: 0; background: var(--surface-2); border-radius: 12px; }
+
+/* The lesson boxes belong to the video speakers: a tinted fill, the speaker's bar and their round letter badge
+   (Professor Finch for key points, Leo for hints, Aria for the objectives). The letter is decoration: "/ ''" keeps it
+   out of the accessible name. */
+.key-point { background: var(--tint-def); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.lesson-objectives { background: var(--tint-intro); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.fb-hints:not(:empty) { background: var(--tint-tip); border-left-width: 5px; border-radius: 12px; padding: 8px 14px; }
+.key-point-label, .lesson-objectives h2, .fb-hint-label { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.key-point-label::before, .lesson-objectives h2::before, .fb-hint-label::before {
+  flex: none; display: inline-grid; place-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  color: var(--on-tone); font-size: 0.95rem; font-weight: 800;
+}
+.key-point-label::before { content: "F" / ""; background: var(--tone-def); }
+.lesson-objectives h2::before { content: "A" / ""; background: var(--tone-intro); }
+.fb-hint-label::before { content: "L" / ""; background: var(--tone-tip); }
+
+/* Feedback: filled, with the coloured bar only. */
+.fb[data-kind="fail"] .fb-live, .fb[data-kind="success"] .fb-live, .fb[data-kind="info"] .fb-live { border-top: 0; border-right: 0; border-bottom: 0; border-radius: 12px; background: var(--surface-2); }
+.fb[data-kind="info"] .fb-live { border-left: 5px solid var(--accent); }
+
+/* The lesson's video: a filled amber-edged block, like a scene card. */
+.lesson-clip-open { border: 0; border-left: 5px solid var(--accent); border-radius: 12px; padding: 12px 14px; }
+.lesson-clip-open .play-icon { width: 1.6em; height: 1.6em; }
+.lesson-clip-open .play-icon::after { left: 0.6em; top: 0.42em; border-width: 0.38em 0 0.38em 0.6em; }
+.video-frame { border-radius: 12px; }
+.video-chapter:hover { background: var(--surface-2); }

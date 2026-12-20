@@ -33,6 +33,9 @@ const PAIRS = [
   ['danger', 'bg', 4.5], ['danger', 'surface', 4.5], ['success', 'bg', 4.5], ['warning', 'bg', 4.5],
   ['ink', 'paper', 4.5],
   ['border-ui', 'bg', 3], ['border-ui', 'surface', 3], ['focus', 'bg', 3], ['focus', 'surface', 3],
+  ['on-tone', 'tone-def', 4.5], ['on-tone', 'tone-tip', 4.5], ['on-tone', 'tone-intro', 4.5],
+  ['text', 'tint-def', 4.5], ['text', 'tint-tip', 4.5], ['text', 'tint-intro', 4.5],
+  ['hue-1', 'surface', 3], ['hue-2', 'surface', 3], ['hue-3', 'surface', 3], ['hue-4', 'surface', 3], ['hue-5', 'surface', 3], ['hue-6', 'surface', 3],
 ];
 
 for (const [name, tokens] of [['light', light], ['dark', dark]]) {

@@ -27,6 +27,7 @@ from .fileio import MAX_BYTES, read_abc, write_abc
 from .progress import ProgressStore
 from .settings import Settings
 from .soundbank import is_complete
+from .video import VideoLinks
 from .workspace import BOOKS_DIR, TUNES_DIR, Workspace, WorkspaceError
 
 MAX_NAME_CHARS = 200
@@ -89,6 +90,7 @@ class Api:
                  soundbank_dir: "str | Path | None" = None,
                  workspace_factory: Callable[[Path], Workspace] = Workspace,
                  ai: "AiService | None" = None,
+                 video: "VideoLinks | None" = None,
                  preview: bool = False) -> None:
         self._settings = settings
         self._preview = bool(preview)
@@ -104,6 +106,7 @@ class Api:
         self._workspace_factory = workspace_factory
         self._logger: "logging.Logger | None" = None
         self._ai = ai if ai is not None else AiService()
+        self._video = video if video is not None else VideoLinks()
 
     # ----- state ---------------------------------------------------------------------------------
 
@@ -335,6 +338,13 @@ class Api:
     def ai_cancel(self) -> dict:
         self._ai.cancel()
         return {"ok": True}
+
+    # ----- module tutorial videos (docs/plan/07-video-tutorials-plan.md) -----------------------------------
+    # The only call to the site; it runs when the learner opens a video, never at start.
+
+    @_safe
+    def video_source(self, module_id: Any) -> dict:
+        return self._video.source(_str(module_id, "The module id", max_chars=8, allow_empty=False))
 
     # ----- diagnostics -------------------------------------------------------------------------------
 

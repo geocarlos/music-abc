@@ -1,9 +1,10 @@
-/** The shared rule book and the 27 public methods of `music_abc.api.Api`, written once for every JS bridge.
+/** The shared rule book and the 28 public methods of `music_abc.api.Api`, written once for every JS bridge.
  * The desktop app runs the Python `Api`; the in-memory mock (`bridge-mock.js`) and the browser build
  * (`web/web-bridge.js`) both run `buildApi` from this file and differ only in their adapters:
  *   - `io`: persistence (memory, or IndexedDB in the browser). Every write is awaited before it is reported OK.
  *   - `dialogs`: file import/export, and folder choice or reveal where the host has them.
  *   - `ai`: the optional Claude assistant (a fake in the mock, a direct browser call in the web build).
+ *   - `video`: signed links to the module videos (a local test clip in the mock, the site's `api/video/<id>` on the web).
  * Rules copied from `settings.py`, `progress.py`, `workspace.py` and `api.py` live in this file. */
 
 export const OK = (extra = {}) => ({ ok: true, ...extra });
@@ -53,6 +54,33 @@ const trimDotsSpaces = (s) => s.replace(/^[ .]+|[ .]+$/g, '');
 const len = (s) => [...s].length;
 
 export class RuleError extends Error {}
+
+// ---- video links (video.py; docs/plan/07-video-tutorials-plan.md) ---------------------------------
+export const VIDEO_MESSAGES = Object.freeze({
+  offline: 'Videos need an internet connection.',
+  unavailable: 'This video is not available right now.',
+});
+export const VIDEO_FAIL = (kind) => ({ ok: false, kind, error: VIDEO_MESSAGES[kind] });
+const VIDEO_QUERY = /^Policy=[A-Za-z0-9_~-]{1,4096}&Signature=[A-Za-z0-9_~-]{1,4096}&Key-Pair-Id=[A-Za-z0-9]{1,64}$/;
+const VIDEO_FILE = /^[a-z0-9][a-z0-9.-]{0,39}$/;
+
+/**
+ * The site's answer for one module, checked as `video.py` checks it: only a well-formed link for the module that was
+ * asked reaches the page, with `base` made absolute against `siteUrl`.
+ * @param {unknown} data the parsed JSON answer of `api/video/<id>`
+ * @param {string} moduleId
+ * @param {string} [siteUrl] the address the answer's `base` path is resolved against; without one it stays a path
+ * @returns {object} the link, or `VIDEO_FAIL('unavailable')`
+ */
+export function checkVideoLink(data, moduleId, siteUrl) {
+  if (!isObj(data) || data.ok !== true || data.base !== `/videos/${moduleId}/`) return VIDEO_FAIL('unavailable');
+  const files = { playlist: data.playlist, captions: data.captions, chapters: data.chapters };
+  const good = typeof data.query === 'string' && VIDEO_QUERY.test(data.query)
+    && Number.isInteger(data.expires) && data.expires > 0
+    && Object.values(files).every((v) => typeof v === 'string' && VIDEO_FILE.test(v));
+  if (!good) return VIDEO_FAIL('unavailable');
+  return OK({ base: siteUrl ? new URL(data.base, siteUrl).href : data.base, query: data.query, expires: data.expires, ...files });
+}
 const isInt = (v) => Number.isInteger(v);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -316,6 +344,7 @@ export function abcFileName(name) {
  *   `putBackup(name, text)`, `removeBackup(name)`. A rejected write is reported as a failed call.
  * @param {object} ctx.dialogs `importFile() -> result`, `exportFile(text, name) -> result`, optional
  *   `chooseFolder(settings) -> result` (absent in the browser), `canReveal: boolean`.
+ * @param {object} [ctx.video] `source(moduleId) -> Promise<result>` (see `checkVideoLink`); absent: no videos.
  * @param {object} ctx.ai `source() -> string`, `storedFile() -> boolean`, `setKey(key)`, `clearKey()`,
  *   `generate(prompt, context, model) -> Promise<result>`, `cancel()`.
  * @param {object} [ctx.flags] `readOnly`, `preview`, `offlineSound`, and mock-only failure switches.
@@ -537,6 +566,14 @@ export function buildApi(ctx) {
     ai_cancel: safe(async () => {
       ai.cancel();
       return OK();
+    }),
+
+    // ---- module videos: the adapter asks the site; only a checked link comes back (api.py video_source)
+    video_source: safe(async (moduleId) => {
+      str(moduleId, 'The module id', { max: 8, allowEmpty: false });
+      if (!MODULE_ID.test(moduleId)) throw new RuleError('That is not a module id.');
+      if (!ctx.video) return VIDEO_FAIL('unavailable');
+      return ctx.video.source(moduleId);
     }),
 
     log_client_error: safe(async (msg) => {

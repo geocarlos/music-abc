@@ -49,6 +49,20 @@ export function renderView(route, ctx) {
     lessonPane.append(h);
     return { title, layout: 'split', heading: h, dispose() { disposed = true; stop(); } };
   }
+  if (route.name === 'video') {
+    // The player (and hls.js) is loaded on demand; the heading is filled in once the manifest names the module.
+    const title = t('video.loading');
+    const h1 = heading('h1', title);
+    main.append(h1);
+    let disposed = false;
+    let stop = () => {};
+    import('../video/video-view.js').then((m) => { if (!disposed) stop = m.mountVideo(main, route, { ...ctx, heading: h1 }).dispose; })
+      .catch((e) => {
+        console.error(e);
+        if (!disposed) main.appendChild(Object.assign(el('p', t('video.unavailable'), 'notice error'), { role: 'alert' }));
+      });
+    return { title, layout: 'single', heading: h1, dispose() { disposed = true; stop(); } };
+  }
   if (route.name === 'sandbox') {
     const title = t('view.sandbox.title');
     const h1 = heading('h1', title);

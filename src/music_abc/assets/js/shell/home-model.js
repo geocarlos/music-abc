@@ -2,6 +2,7 @@
  * Unlocking, completion and checkpoint pass rules come from `evaluateProgress` / `checkpointScore`; nothing here
  * re-implements them. The input is the compiled manifest plus a progress snapshot (which may lack keys). */
 import { evaluateProgress, isComplete, checkpointScore } from '../validators/progress-rules.js';
+import { videoOf } from '../video/video-model.js';
 
 /** The six course outcomes, in order (content plan section 1). */
 export const OUTCOMES = Object.freeze(['O1', 'O2', 'O3', 'O4', 'O5', 'O6']);
@@ -109,6 +110,7 @@ export function buildCourse(manifest, progress, opts) {
       id: em.id, n: em.n, title: raw.title || titleOf(em.id), color: typeof raw.color === 'string' ? raw.color : '', icon: raw.icon || '',
       status: planned ? 'planned' : em.status, planned, cleared: em.cleared && !planned, unlocked: em.unlocked && !planned, lockReason: planned ? null : reasonFor(em.lockedBy),
       percent, doneUnits, totalUnits, minutesLeft, minutesKnown: known && !planned, lessons, checkpoint, firstOpen,
+      video: videoOf(raw),
     };
   });
 

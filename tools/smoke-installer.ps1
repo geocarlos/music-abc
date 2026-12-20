@@ -9,7 +9,7 @@
 
 .EXAMPLE
   npm run smoke:installer
-  powershell -NoProfile -ExecutionPolicy Bypass -File tools\smoke-installer.ps1 [-Installer dist\installer\MusicABC-Setup-0.1.1.exe]
+  powershell -NoProfile -ExecutionPolicy Bypass -File tools\smoke-installer.ps1 [-Installer dist\installer\MusicABC-Setup-1.0.0.exe]
 #>
 param([string]$Installer)
 $ErrorActionPreference = 'Stop'

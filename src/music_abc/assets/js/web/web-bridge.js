@@ -1,10 +1,10 @@
-/** The browser bridge: the same 27 methods as the desktop `Api`, answered from this browser's storage.
+/** The browser bridge: the same 28 methods as the desktop `Api`, answered from this browser's storage.
  *
  * `createWebApi()` loads the learner's state (IndexedDB and localStorage) into memory, then hands it to the shared
  * `buildApi` with browser adapters. Every write goes to storage before it is reported OK, so a refused write is shown
  * as a failure and nothing is left half-saved in memory. */
 
-import { applyUserSettings, buildApi, emptyDoc, RuleError } from '../core/api-core.js';
+import { applyUserSettings, buildApi, checkVideoLink, emptyDoc, RuleError, VIDEO_FAIL } from '../core/api-core.js';
 import { createDirectAi } from './direct-ai.js';
 import { createFileDialogs } from './files.js';
 import { createIdbStore, createSettingsStorage, openDb, requestPersistence } from './store.js';
@@ -14,7 +14,7 @@ export const DAMAGED_PROGRESS_NOTICE = 'Your progress file was damaged. It was s
 export const WRITE_FAILED = 'Your work could not be saved in this browser. Export it to keep a copy.';
 export const STORAGE_FULL = 'This browser has no room left for your work. Export your tunes and books, then free some space.';
 export const DEFAULT_SETTINGS = Object.freeze({
-  theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
+  theme: 'dark', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
   editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
   ai_model: 'claude-opus-5-5', ai_consent: false,
 });
@@ -57,11 +57,36 @@ async function contentHash(fetchFn, subtle) {
 }
 
 /**
+ * Signed video links from the site's own `api/video/<id>` (same origin, so the page CSP is unchanged).
+ * @param {(url: string, init?: object) => Promise<Response>} fetchFn
+ * @param {string} [pageUrl] the page address; the answer's `base` path is resolved against it
+ */
+export function createWebVideo(fetchFn, pageUrl) {
+  return {
+    source: async (moduleId) => {
+      let res;
+      try {
+        res = await fetchFn(`api/video/${moduleId}`, { headers: { accept: 'application/json' }, cache: 'no-store' });
+      } catch {
+        return VIDEO_FAIL('offline'); // no answer at all
+      }
+      if (!res || !res.ok) return VIDEO_FAIL('unavailable');
+      try {
+        return checkVideoLink(await res.json(), moduleId, pageUrl);
+      } catch {
+        return VIDEO_FAIL('unavailable');
+      }
+    },
+  };
+}
+
+/**
  * @param {object} [env] injectable parts; the defaults are the real browser objects
  * @param {object} [env.store] storage (see `store.js`); default IndexedDB
  * @param {object} [env.settingsStorage] default localStorage
  * @param {(url: string, init?: object) => Promise<Response>} [env.fetchFn]
  * @param {object} [env.ai] default the direct browser client
+ * @param {object} [env.video] default `createWebVideo` on this page
  * @param {object} [env.dialogs] default the file picker and download
  * @param {object} [env.subtle] default `crypto.subtle`
  * @param {Window} [env.win] receives the unsaved-work guard; default `window`
@@ -139,6 +164,7 @@ export async function createWebApi(env = {}) {
     io,
     dialogs: env.dialogs ?? createFileDialogs({ document: env.document ?? globalThis.document }),
     ai: env.ai ?? createDirectAi({ fetchFn }),
+    video: env.video ?? createWebVideo(fetchFn, win?.location?.href),
     flags: { readOnly: false, preview: false, offlineSound },
     platform: 'web',
     version,

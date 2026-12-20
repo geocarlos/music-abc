@@ -1,5 +1,6 @@
 // Pure helpers for the static web build (tools/web-build.mjs). No file access here, so tests can run them directly.
-// The CSP must be the same policy the desktop server sends (src/music_abc/server.py); tests/js/web-build.test.js checks it.
+// The CSP is the policy the desktop server sends (src/music_abc/server.py) without the video site in connect-src,
+// since the web page gets its videos from its own origin; tests/js/web-build.test.js checks it.
 
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
   + "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
@@ -12,7 +13,8 @@ export const BUILD_META = '<meta name="musicabc-build" content="web">';
 export const REQUIRED_FILES = [
   'index.html', 'tokens.css', 'app.css', 'js/bridge.js', 'js/web/web-bridge.js', 'js/web/direct-ai.js',
   'js/web/store.js', 'js/web/files.js', 'js/core/api-core.js', 'js/shell/app.js', 'content/manifest.json',
-  'sf/acoustic_grand_piano-mp3/C4.mp3',
+  'sf/acoustic_grand_piano-mp3/C4.mp3', 'vendor/hls/hls.light.esm.min.js',
+  'icon.svg', 'icon.ico', 'favicon.ico', 'notes-bg.svg',
 ];
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "music-abc",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Dev tooling for music-abc (tests, content lint and build).",

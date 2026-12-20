@@ -73,8 +73,11 @@ planned task. Its top sections hold the global definition of done and the conven
 - **JavaScript:** ES modules, no framework, no bundler. Validators are pure (no DOM). Use
   `textContent`, never `innerHTML`, for learner or AI text. No inline `style=`. UI text goes through
   `t(key)` and `strings/en.json`.
-- **No remote calls.** No CDN, no analytics, no online soundfont. The only network access is the
-  Claude assistant, called from `src/music_abc/ai.py` on an explicit Send click. The content lint
+- **No remote calls.** No CDN, no analytics, no online soundfont. There are two exceptions. The
+  Claude assistant is called from `src/music_abc/ai.py` on an explicit Send click. The module videos
+  stream from the site when the learner opens one: `src/music_abc/video.py` asks for a signed link,
+  and the page fetches the chunks from that single host, which the desktop CSP names in
+  `connect-src` (`MUSICABC_VIDEO_BASE` points the link request at another site, for tests). The content lint
   scans for web addresses. With a key from the environment or an Anthropic profile, the SDK honours
   `ANTHROPIC_BASE_URL`. A key stored in Settings is pinned to `https://api.anthropic.com` in
   `ai.py`, so that variable cannot redirect it. Keep it that way.

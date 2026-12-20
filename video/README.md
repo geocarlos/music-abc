@@ -13,6 +13,8 @@ video/
   lib/vscene.py         Manim pieces: staff, keyboard, ABC code view, playback driver, quiz/recap/title scenes
   lib/bedgen.py         bed-music generator (drums, bass, stabs, marimba, pad) in sections that sync to the scenes
   lib/spec.py           expands compact spec entries (quiz -> question + think timer + answer; outro card)
+  publish.py            final renders -> chunked streaming (HLS), captions, chapters; --upload sends them to AWS
+  tests/                checks on publish.py (python -m unittest discover -s video/tests)
   out/                  generated: renders, audio, caches (ignored)
 ```
 
@@ -36,6 +38,23 @@ python video/build.py m01 --subtitles burn   # captions baked into the picture (
 The video ends up in `video/out/<id>/out/<title>/<title>.mp4` (with `_draft` for drafts), next to its subtitles and a
 `_chapters.txt` for a YouTube description. Subtitles are a selectable track inside the MP4 (switch them on in the player) and also a separate `.srt` file; `--subtitles burn` bakes them
 into the picture, `--subtitles off` leaves them out. Re-runs are cheap: narration, scene renders and examples are cached.
+
+## Publish to the app
+
+The app streams the videos from AWS in short chunks (HLS), so a right-click cannot save them
+(`docs/plan/07-video-tutorials-plan.md`, section 2.7). `publish.py` prepares and uploads them:
+
+```sh
+python video/publish.py m01               # package into video/out/publish/m1/ and check (no AWS)
+python video/publish.py all               # every module with a final render
+python video/publish.py all --upload --profile <p> --region <r>   # after infra/deploy.ps1: upload and invalidate
+```
+
+Per module it writes `index.m3u8`, `init.mp4` and `seg-NNN.m4s` (no re-encoding: the chunks follow the render's
+keyframes), `captions.en.vtt` from the `.srt` and `chapters.json` from `_chapters.txt`. It uploads them to
+`s3://<VideoBucket>/videos/<course id>/` (`m1`, not `m01`) with the playlist last, deletes files of an older upload that
+are no longer listed, and invalidates `/videos/<course id>/*`. At the end it prints the `video: {minutes: N}` lines for
+`content/course.yml`: the app shows a video button only for modules that have one.
 
 ## How a module is made
 

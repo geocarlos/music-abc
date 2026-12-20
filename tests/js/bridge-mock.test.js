@@ -22,7 +22,7 @@ test('every method returns an ok-shaped result', async () => {
     book_append: ['books/sample-book.abc', 'K:C\nD\n'], book_create: ['Reels'], book_backup: ['books/sample-book.abc'], book_delete: ['books/sample-book.abc'],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], reveal: ['books/sample-book.abc'],
     log_client_error: ['lesson.load_failed'], set_unsaved: [true],
-    ai_set_key: ['sk-test-key'], ai_generate: ['Write a tune'],
+    ai_set_key: ['sk-test-key'], ai_generate: ['Write a tune'], video_source: ['m1'],
   };
   for (const m of methods) {
     const api = createMockApi('?ai=1'); // fresh state per method

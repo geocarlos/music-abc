@@ -8,6 +8,8 @@ URL layout (everything sits under a random per-process token):
 
 Documents never travel through the server: Python reads and writes them through the JS bridge.
 Only the page carries the CSP (module scripts inherit it). Only GET and HEAD are answered.
+The CSP is the web build's policy plus one host in ``connect-src``: the site the module videos stream from
+(``video.SITE``; hls.js fetches the playlist, chunks and captions, and plays them through a ``blob:`` MediaSource).
 There is no online sound fallback: a missing bank simply yields 404 for samples.
 """
 
@@ -29,7 +31,7 @@ mimetypes.add_type("audio/mpeg", ".mp3")
 
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
-       "connect-src 'self'; object-src 'none'; frame-src 'none'; "
+       "connect-src 'self' https://abcmusic.gratiosoft.com; object-src 'none'; frame-src 'none'; "
        "base-uri 'none'; form-action 'none'")
 
 

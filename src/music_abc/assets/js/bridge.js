@@ -20,7 +20,7 @@ function isWebBuild(win) {
 export function waitForBridge({ win = window, timeoutMs = 10000 } = {}) {
   if (bridgeReady(win)) return Promise.resolve(win.pywebview.api);
   if (new URLSearchParams(win.location.search).get('mock') === '1') {
-    return import('./bridge-mock.js').then((m) => m.createMockApi(win.location.search));
+    return import('./bridge-mock.js').then((m) => m.createMockApi(win.location.search, win.location.href));
   }
   if (isWebBuild(win)) {
     return import('./web/web-bridge.js').then((m) => m.createWebApi({ win }));

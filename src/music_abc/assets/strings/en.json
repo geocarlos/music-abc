@@ -327,6 +327,14 @@
     "lockedGo": "Go to {title}",
     "lockedPractice": "Practice opens when the lesson unlocks.",
     "backToCourse": "Back to the course",
+    "card": "Video · {minutes} min",
+    "watchLesson": "Watch this lesson",
+    "watchLessonLabel": "Watch this lesson's part of the module video ({duration})",
+    "wholeVideo": "Whole module video",
+    "replayPart": "Replay this part",
+    "closePart": "Hide the video",
+    "locked": "The video opens with the module, after {title}.",
+    "lockedPlain": "The video opens with the module.",
     "nextLesson": "Next lesson: {title}"
   },
   "exercise": {
@@ -1120,5 +1128,52 @@
   "calibrate.doneLate": "Your taps were on average {ms} ms late. The offset is now {ms} ms.",
   "calibrate.doneEarly": "Your taps were on average {ms} ms early. The offset is now -{ms} ms.",
   "ex.rhythm.takeOver": "That take is finished and kept. Press Check to grade it, or Clear taps or Start to tap again.",
-  "calibrate.uneven": "Your taps were too uneven to measure (they varied by about {ms} ms). Your offset was not changed; try again."
+  "calibrate.uneven": "Your taps were too uneven to measure (they varied by about {ms} ms). Your offset was not changed; try again.",
+  "platform": {
+    "web": {
+      "shell.settingsNotSaved": "Your settings could not be saved. They will apply until you close or reload this tab.",
+      "settings.aboutSound": "Sound",
+      "settings.aboutSoundOff": "could not be loaded, so playback is off",
+      "player.noBank": "Sound is turned off because the sound samples could not be loaded. Check your internet connection and reload the page. You can still read and edit the music.",
+      "settings.aiHelp": "Prompts are sent to Claude with your own Anthropic API key. In the browser the key is kept in memory for this tab only: it is never saved and never shown again, and you type it again after you reload or close the tab.",
+      "settings.aiSave": "Use key",
+      "settings.aiSaved": "The key is in use until you close or reload this tab.",
+      "settings.aiRemove": "Forget key",
+      "settings.aiStatus.settings": "A key you typed here is in use until you close or reload this tab."
+    }
+  },
+  "video": {
+    "title": "Module {n} video: {title}",
+    "watch": "Watch the video ({minutes} min)",
+    "watchLabel": "Watch the video for {title} ({minutes} min)",
+    "watchModule": "Watch the module video ({minutes} min)",
+    "loading": "Loading video…",
+    "offline": "Videos need an internet connection.",
+    "unavailable": "This video is not available right now.",
+    "none": "This module has no video yet.",
+    "retry": "Retry",
+    "chapters": "Chapters",
+    "captions": "English",
+    "captionsTip": "Captions are off at first. Turn them on with the captions button in the player.",
+    "start": "Start the module",
+    "continue": "Continue the module",
+    "backToCourse": "Back to the course",
+    "card": "Video · {minutes} min",
+    "watchLesson": "Watch this lesson",
+    "watchLessonLabel": "Watch this lesson's part of the module video ({duration})",
+    "wholeVideo": "Whole module video",
+    "replayPart": "Replay this part",
+    "closePart": "Hide the video",
+    "locked": "The video opens with the module, after {title}.",
+    "lockedPlain": "The video opens with the module.",
+    "play": "Play",
+    "pause": "Pause",
+    "seekPart": "Position in this lesson's part",
+    "partTime": "{at} of {len}",
+    "partControls": "Video controls",
+    "captionsButton": "Captions",
+    "mute": "Mute",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
+  }
 }

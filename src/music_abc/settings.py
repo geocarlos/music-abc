@@ -34,7 +34,7 @@ def _default_window() -> dict:
 @dataclass
 class Settings:
     schema_version: int = SCHEMA_VERSION
-    theme: str = "auto"
+    theme: str = "dark"
     cursor_type: str = "bar"
     zoom: float = 1.0            # UI scale
     tempo: int = 100             # playback speed, percent of the tune's own tempo

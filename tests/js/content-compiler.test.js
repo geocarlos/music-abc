@@ -66,6 +66,31 @@ test('the manifest is what progress-rules reads', () => {
   assert.equal(p.lessons['m2-l2'].requiredTotal ?? 1, 1);
 });
 
+test('a module video in course.yml reaches the manifest, and a module without one has no video key', () => {
+  const plain = compile(fixture());
+  assert.equal('video' in JSON.parse(plain.outputs.get('manifest.json')).modules[0], false);
+  const withVideo = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    video: {minutes: 4}\n`));
+  assert.deepEqual(withVideo.errors, []);
+  assert.deepEqual(JSON.parse(withVideo.outputs.get('manifest.json')).modules[0].video, { minutes: 4 });
+  for (const bad of ['video: 4', 'video: {minutes: 0}', 'video: {minutes: 2.5}', 'video: {minutes: 61}', 'video: {minutes: 4, url: x}']) {
+    const r = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    ${bad}\n`));
+    assert.ok(messages(r).includes('video must look like {minutes: 4}'), bad);
+  }
+});
+
+test('a module video can give each lesson its part, as seconds in the manifest; parts are checked', () => {
+  const ok = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    video: {minutes: 4, lessons: {m2-l1: "0:15-1:03", m2-cp: "3:05-3:50"}}\n`));
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(JSON.parse(ok.outputs.get('manifest.json')).modules[0].video,
+    { minutes: 4, lessons: { 'm2-l1': { start: 15, end: 63 }, 'm2-cp': { start: 185, end: 230 } } });
+  for (const bad of ['{m2-l1: "1:03-0:15"}', '{m2-l1: "0:15"}', '{m2-l1: "0:15-9:00"}', '{m2-l1: 15}']) {
+    const r = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    video: {minutes: 4, lessons: ${bad}}\n`));
+    assert.match(messages(r), /video\.lessons\.m2-l1 must be a part of the video/, bad);
+  }
+  const foreign = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    video: {minutes: 4, lessons: {m3-l1: "0:15-1:03"}}\n`));
+  assert.match(messages(foreign), /names m3-l1, which is not a lesson or checkpoint of this module/);
+});
+
 test('token defaults come from course.yml and are exposed in the manifest', () => {
   assert.deepEqual(compile(fixture()).manifest.tokens, { instrument: 'piano', style: 'folk' });
   const r = compile(withFile('course.yml', (t) => t.replace('  style:\n    default: folk\n', '')));

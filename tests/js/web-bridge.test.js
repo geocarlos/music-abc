@@ -91,11 +91,12 @@ test('every method returns an ok-shaped answer on a fresh browser', async () => 
     book_read: [FIRST_BOOK], book_save: [FIRST_BOOK, 'X:1\nK:C\nC\n'],
     book_append: [FIRST_BOOK, 'K:C\nD\n'], book_create: ['Reels'], book_backup: [FIRST_BOOK], book_delete: [FIRST_BOOK],
     export_dialog: ['X:1', 'tune'], settings_update: [{ theme: 'dark' }], log_client_error: ['lesson.load_failed'],
-    set_unsaved: [true], ai_set_key: ['sk-test-key'], ai_generate: ['Write a tune'],
+    set_unsaved: [true], ai_set_key: ['sk-test-key'], ai_generate: ['Write a tune'], video_source: ['m1'],
   };
   for (const m of methods) {
     const picked = dialogsFake({ importFile: async () => ({ ok: true, name: 'a', text: 'X:1\n', warning: '' }) });
-    const { api } = await boot({ ai: aiFake(m === 'ai_generate' ? 'settings' : 'none'), dialogs: picked });
+    const video = { source: async () => ({ ok: true, base: '/videos/m1/' }) };
+    const { api } = await boot({ ai: aiFake(m === 'ai_generate' ? 'settings' : 'none'), dialogs: picked, env: { video } });
     if (m === 'ai_generate') await api.settings_update({ ai_consent: true });
     if (m === 'tune_delete') await call(api, 'tune_save', null, 'X:1\nK:C\nC\n', 'Gone');
     if (m === 'tune_read') await call(api, 'tune_save', null, 'X:1\nK:C\nC\n', 'Untitled');

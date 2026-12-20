@@ -8,9 +8,13 @@
  * and every progress write refused), `cancel=1` (every native dialog is cancelled), `progressfail=1` (every progress
  * write fails, to see the error handling), `notice=1` (starts with a corrupt-file notice), `backupfail=1` (every
  * `book_backup` fails) and `bookwritefail=1` (every `book_save` fails), to see how the tune book manager copes.
- * Assistant flags: `ai=1` (a credential exists), `aifail=<kind>` (every call fails with that kind), `aidelay=<ms>`. */
+ * Assistant flags: `ai=1` (a credential exists), `aifail=<kind>` (every call fails with that kind), `aidelay=<ms>`.
+ * Video flags: `videofail=offline|unavailable` (every `video_source` fails that way). Otherwise every module has a video:
+ * a link to the local test clip under `mock-video/` next to the page, with a fake signature. */
 
-import { abcFileName, applyUserSettings, buildApi, CANCELLED, emptyDoc, FAIL, OK, MAX_AI_KEY_CHARS } from './core/api-core.js';
+import {
+  abcFileName, applyUserSettings, buildApi, CANCELLED, checkVideoLink, emptyDoc, FAIL, OK, MAX_AI_KEY_CHARS, VIDEO_FAIL,
+} from './core/api-core.js';
 
 export { applyUserSettings };
 
@@ -58,15 +62,34 @@ function fakeAi(q, aiDelay) {
   };
 }
 
+export const MOCK_VIDEO_QUERY = 'Policy=mock&Signature=mock&Key-Pair-Id=MOCK';
+
+/** Video links without AWS: the answer the site would give, pointing at `mock-video/<id>/` next to the page. */
+function fakeVideo(q, pageUrl) {
+  const fail = q.get('videofail');
+  return {
+    source: async (moduleId) => {
+      if (fail) return VIDEO_FAIL(fail === 'offline' ? 'offline' : 'unavailable');
+      const link = checkVideoLink({
+        ok: true, base: `/videos/${moduleId}/`, query: MOCK_VIDEO_QUERY, expires: Math.floor(Date.now() / 1000) + 6 * 3600,
+        playlist: 'index.m3u8', captions: 'captions.en.vtt', chapters: 'chapters.json',
+      }, moduleId, pageUrl);
+      const base = `mock-video/${moduleId}/`;
+      return link.ok ? { ...link, base: pageUrl ? new URL(base, pageUrl).href : base } : link;
+    },
+  };
+}
+
 /**
  * @param {string} [search] the page's query string
+ * @param {string} [pageUrl] the page address (mock video links are resolved against it; without one they stay paths)
  * @returns {Record<string, (...args: any[]) => Promise<object>>} the mock `Api`
  */
-export function createMockApi(search = '') {
+export function createMockApi(search = '', pageUrl = globalThis.location?.href) {
   const q = new URLSearchParams(search);
   const cancelDialogs = q.get('cancel') === '1';
   const settings = {
-    theme: 'auto', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
+    theme: 'dark', cursor_type: 'bar', zoom: 1, tempo: 100, loop: false, chords_on: true,
     editor_width: 440, workspace_dir: '', tap_offset_ms: 0, reduced_motion: 'auto', instrument: -1,
     ai_model: 'claude-opus-5-5', ai_consent: false,
   };
@@ -105,7 +128,7 @@ export function createMockApi(search = '') {
   const aiDelay = q.has('aidelay') ? Number(q.get('aidelay')) || 0 : 150;
 
   return buildApi({
-    state, io, dialogs, ai: fakeAi(q, aiDelay), platform: 'mock', version: 'mock',
+    state, io, dialogs, ai: fakeAi(q, aiDelay), video: fakeVideo(q, pageUrl), platform: 'mock', version: 'mock',
     flags: {
       readOnly: q.get('readonly') === '1', preview: q.get('preview') === '1',
       failWrites: q.get('progressfail') === '1', failBackups: q.get('backupfail') === '1',

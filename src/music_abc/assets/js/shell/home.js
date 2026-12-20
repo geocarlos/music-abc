@@ -13,10 +13,22 @@ function continueLabel(target) {
   return t(key, { title: target.title, step: target.step });
 }
 
+/** The module's colour class (six colours in turn, as the topic bars of the videos): app.css draws the card's top strip
+ * and progress arc in it. */
+const hue = (m) => ` card--hue-${((Number(m.n) || 1) - 1) % 6 + 1}`;
+
+/** "▶ Video · 4 min": a small one-line link on an open module's card. The video is part of the module, so a locked
+ * module shows none. */
+function videoLink(m) {
+  if (!m.video || !m.unlocked) return null;
+  return h('a', { cls: 'card-video', attrs: { href: `#/video/${m.id}`, 'aria-label': t('video.watchLabel', { title: m.title, minutes: m.video.minutes }) } },
+    h('span', { cls: 'play-icon', attrs: { 'aria-hidden': 'true' } }), h('span', { text: t('video.card', { minutes: m.video.minutes }) }));
+}
+
 function moduleCard(m) {
   const info = h('div', { cls: 'card-info' }, h('h3', { text: `${m.n}. ${m.title}` }),
     h('p', { cls: 'card-status', text: m.unlocked || m.status !== 'not_started' ? t(`home.status.${m.status}`) : t('progressMap.state.locked') }));
-  if (m.planned) return h('li', { cls: 'card card--planned' }, createRing(0, { quiet: true }), info);
+  if (m.planned) return h('li', { cls: `card card--planned${hue(m)}` }, createRing(0, { quiet: true }), info);
   if (!m.unlocked && m.status === 'not_started') {
     // A locked module nobody has started: its size on one line, and what opens it where open cards have their button.
     if (m.totalUnits > 0) {
@@ -24,7 +36,7 @@ function moduleCard(m) {
     }
     // Plain text, not a link: every locked card would otherwise repeat the same orange link (the course map has the links).
     if (m.lockReason) info.append(h('div', { cls: 'card-action' }, h('p', { cls: 'muted card-unlock', text: t('home.unlocksAfter', { title: m.lockReason.title }) })));
-    return h('li', { cls: 'card card--not_started card--locked' }, createRing(m.percent), info);
+    return h('li', { cls: `card card--not_started card--locked${hue(m)}` }, createRing(m.percent), info);
   }
   if (m.totalUnits > 0) info.append(h('p', { cls: 'muted', text: t('home.stepsOf', { done: m.doneUnits, total: m.totalUnits }) }));
   if (!m.unlocked && m.lockReason) {
@@ -49,9 +61,13 @@ function moduleCard(m) {
     // The lesson name is text above the button; the button is short, and its accessible name carries the lesson.
     info.append(h('div', { cls: 'card-action' },
       h('p', { cls: 'card-lesson', text: item.title }),
-      h('a', { cls: 'btn', text: t(`home.${kind}`), attrs: { href: item.href, 'aria-label': t(`home.${kind}Label`, { title: item.title }) } })));
+      h('div', { cls: 'card-buttons' },
+        h('a', { cls: 'btn', text: t(`home.${kind}`), attrs: { href: item.href, 'aria-label': t(`home.${kind}Label`, { title: item.title }) } }),
+        videoLink(m))));
+  } else if (m.video && m.unlocked) {
+    info.append(h('div', { cls: 'card-action' }, videoLink(m)));
   }
-  return h('li', { cls: `card card--${m.status}${m.unlocked ? '' : ' card--locked'}` }, createRing(m.percent), info);
+  return h('li', { cls: `card card--${m.status}${m.unlocked ? '' : ' card--locked'}${hue(m)}` }, createRing(m.percent), info);
 }
 
 function buildPage(course) {

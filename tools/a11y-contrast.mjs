@@ -19,7 +19,7 @@ export const PAIRS = [
   ['text', 'bg', TEXT, 'body text'], ['text', 'surface', TEXT, 'text on panels'], ['text', 'surface-2', TEXT, 'text on raised panels'],
   ['text-muted', 'bg', TEXT, 'muted text'], ['text-muted', 'surface', TEXT, 'muted text on panels'], ['text-muted', 'surface-2', TEXT, 'muted text on raised panels'],
   ['accent', 'bg', TEXT, 'links'], ['accent', 'surface', TEXT, 'links on panels'], ['accent', 'surface-2', TEXT, 'links on raised panels'],
-  ['on-accent', 'accent-fill', TEXT, 'primary buttons, skip link, selected buttons (white on the deep brand orange)'],
+  ['on-accent', 'accent-fill', TEXT, 'primary buttons, skip link, selected buttons (navy on amber in dark, white on the deep brand orange in light)'],
   ['accent-fill', 'bg', UI, 'primary button fill against the page'], ['accent-fill', 'surface', UI, 'primary button fill on panels'],
   // The top bar has its own surface token (--bar); --brand is the bright #ff5722, used only for graphics that carry no text.
   ['text', 'bar', TEXT, 'top bar text'], ['text-muted', 'bar', TEXT, 'muted text in the top bar'], ['accent', 'bar', TEXT, 'links in the top bar'],
@@ -37,6 +37,20 @@ export const PAIRS = [
   ['danger', 'accent', DISTINCT, 'danger apart from the accent'], ['danger', 'text', DISTINCT, 'danger apart from body text'], ['danger', 'ink', DISTINCT, 'danger apart from notation ink'],
   ['border-ui', 'bg', UI, 'control borders'], ['border-ui', 'surface', UI, 'control borders on panels'], ['border-ui', 'surface-2', UI, 'control borders on raised panels'],
   ['focus', 'bg', UI, 'focus ring'], ['focus', 'surface', UI, 'focus ring on panels'], ['focus', 'surface-2', UI, 'focus ring on raised panels'], ['focus', 'paper', UI, 'focus ring on the score'],
+  // Decorative marks taken from the video tutorials: the bar beside headings and the speaker colours on lesson boxes.
+  ['mark', 'bg', UI, 'heading bar on the page'], ['mark', 'surface', UI, 'heading bar in the lesson pane'],
+  ['tone-def', 'surface', UI, 'key point edge'], ['tone-def', 'surface-2', UI, 'key point edge on its raised panel'],
+  ['tone-tip', 'bg', UI, 'hint edge'], ['tone-tip', 'surface', UI, 'hint edge on panels'],
+  ['tone-intro', 'surface', UI, 'objectives edge in the lesson pane'], ['tone-intro', 'bg', UI, 'objectives edge on the page'],
+  // The speakers' round letter badges, the boxes' tinted fills, and the module colours (card strip and progress arc).
+  ['on-tone', 'tone-def', TEXT, 'Finch badge letter'], ['on-tone', 'tone-tip', TEXT, 'Leo badge letter'], ['on-tone', 'tone-intro', TEXT, 'Aria badge letter'],
+  ['tone-def', 'tint-def', UI, 'key point bar on its fill'], ['tone-tip', 'tint-tip', UI, 'hint bar on its fill'], ['tone-intro', 'tint-intro', UI, 'objectives bar on its fill'],
+  ['text', 'tint-def', TEXT, 'key point text'], ['text', 'tint-tip', TEXT, 'hint text'], ['text', 'tint-intro', TEXT, 'objectives text'],
+  ['text-muted', 'tint-def', TEXT, 'muted text in a key point'], ['accent', 'tint-def', TEXT, 'links in a key point'],
+  ['accent', 'tint-tip', TEXT, 'links in a hint'], ['accent', 'tint-intro', TEXT, 'links in the objectives'],
+  ['hue-1', 'surface', UI, 'module colour 1 on a card'], ['hue-2', 'surface', UI, 'module colour 2 on a card'], ['hue-3', 'surface', UI, 'module colour 3 on a card'],
+  ['hue-4', 'surface', UI, 'module colour 4 on a card'], ['hue-5', 'surface', UI, 'module colour 5 on a card'], ['hue-6', 'surface', UI, 'module colour 6 on a card'],
+  ['accent-fill', 'surface-2', UI, 'primary button fill on raised panels'], ['on-tone', 'success', TEXT, 'done-step pill text'],
   // Notation colours: the playback cursor (bar, dot, highlight) and the marks drawn over the score.
   ['accent', 'paper', UI, 'cursor on the score'], ['danger', 'paper', UI, 'error mark on the score'],
   ['warning', 'paper', UI, 'warning mark on the score'], ['success', 'paper', UI, 'correct mark on the score'],

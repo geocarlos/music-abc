@@ -13,10 +13,12 @@ function pythonCsp(source) {
   return [...block[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).join('');
 }
 
-test('the web build sends the same content security policy as the desktop server and the CDK stack', () => {
-  assert.equal(CSP, pythonCsp(read('src/music_abc/server.py')));
+test('the web build sends the same content security policy as the CDK stack, and the desktop adds only the video site', () => {
+  assert.equal(CSP, pythonCsp(read('src/music_abc/server.py')).replace(" https://abcmusic.gratiosoft.com;", ';'));
+  assert.ok(pythonCsp(read('src/music_abc/server.py')).includes("connect-src 'self' https://abcmusic.gratiosoft.com;"));
+  assert.ok(read('src/music_abc/video.py').includes('SITE = "https://abcmusic.gratiosoft.com"'));
   assert.equal(CSP, pythonCsp(read('infra/stack.py')));
-  assert.doesNotMatch(CSP, /https?:|anthropic/); // the page names no other host
+  assert.doesNotMatch(CSP, /https?:|anthropic/); // the web page names no other host: videos are same-origin there
 });
 
 test('the web markers go after the color-scheme meta tag, once', () => {
@@ -34,7 +36,7 @@ test('the desktop page has no web marker (the bridge keeps the pywebview path)',
 });
 
 test('the version comes from pyproject.toml', () => {
-  assert.equal(versionFromPyproject(read('pyproject.toml')), '0.1.1');
+  assert.equal(versionFromPyproject(read('pyproject.toml')), '1.0.0');
   assert.throws(() => versionFromPyproject('[project]\nname = "x"\n'), /no version/);
 });
 
@@ -51,4 +53,11 @@ test('the required files include the bridge, the web modules and one sample', ()
     'sf/acoustic_grand_piano-mp3/C4.mp3']) {
     assert.ok(REQUIRED_FILES.includes(f), f);
   }
+});
+
+test('the page names its icon (the shipped SVG, the .ico as fallback), and the site has /favicon.ico', () => {
+  assert.match(desktopIndex, /<link rel="icon" href="icon\.svg" type="image\/svg\+xml">/);
+  assert.match(desktopIndex, /<link rel="icon" href="icon\.ico" sizes="any">/);
+  assert.doesNotMatch(desktopIndex, /href="data:,"/);
+  for (const f of ['icon.svg', 'icon.ico', 'favicon.ico']) assert.ok(REQUIRED_FILES.includes(f), f);
 });

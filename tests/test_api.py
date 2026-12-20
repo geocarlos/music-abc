@@ -107,6 +107,7 @@ class SurfaceTests(ApiTestBase):
             ("export_dialog", (5, "n")), ("export_dialog", ("t", 5)),
             ("settings_update", ("x",)), ("settings_update", ([],)), ("reveal", (5,)),
             ("log_client_error", (5,)), ("log_client_error", (None,)),
+            ("video_source", (3,)), ("video_source", (None,)), ("video_source", ("",)), ("video_source", ("../m3",)),
         ]
         for name, args in calls:
             with self.subTest(name=name, args=args):
@@ -365,6 +366,29 @@ class LogTests(ApiTestBase):
         self.assertEqual(handler.maxBytes, api_mod.LOG_MAX_BYTES)
 
 
+
+class VideoSourceTest(unittest.TestCase):
+    def test_the_link_comes_from_the_injected_service_and_nothing_else_is_asked(self):
+        from music_abc.video import VideoLinks
+        asked = []
+        body = json.dumps({"ok": True, "base": "/videos/m3/", "expires": 9,
+                           "query": "Policy=a&Signature=b&Key-Pair-Id=K1", "playlist": "index.m3u8",
+                           "captions": "captions.en.vtt", "chapters": "chapters.json"}).encode()
+        links = VideoLinks(env={}, opener=lambda url, timeout: asked.append(url) or (200, body))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            ws = Workspace(base / "ws")
+            ws.ensure()
+            settings = Settings()
+            settings.save = mock.Mock(return_value=True)
+            api = Api(settings, ProgressStore(base / "p.json"), ws, Fake().dialogs(), video=links)
+            api.get_state()
+            self.assertEqual(asked, [])  # nothing at start
+            out = api.video_source("m3")
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["base"], "https://abcmusic.gratiosoft.com/videos/m3/")
+        self.assertEqual(asked, ["https://abcmusic.gratiosoft.com/api/video/m3"])
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -420,6 +444,7 @@ class AiBridgeTests(ApiTestBase):
 
     def test_cancel_ok(self):
         self.assertEqual(self.api.ai_cancel(), {"ok": True})
+
 
     def test_consent_setting_roundtrip_and_no_enabled_key(self):
         out = self.api.settings_update({"ai_consent": True, "ai_enabled": True, "ai_model": "bad model!"})
