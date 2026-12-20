@@ -17,7 +17,7 @@
 // `\n`, there are no timestamps or absolute paths, and `contentVersion` is a sha256 over all other output files.
 //
 // Source layout (app plan 4.2):
-//   course.yml                       {title?, tokens?: {style: {default}, instrument: {default}}, modules: [{id: m2, title, color?, icon?, estimatedMinutes?}]}
+//   course.yml                       {title?, tokens?: {style: {default}, instrument: {default}}, modules: [{id: m2, title, color?, icon?, estimatedMinutes?, video?: {minutes}}]}
 //   m<NN>-<name>/*.md                lessons and the checkpoint (module directory matched by its number)
 //   data/glossary.yml                [{id, term, definition}]
 //   data/prompt-checklist.yml        {items: [{id, label, hint?, weight?, required?, min?, rules: [{label?, regex? | keywords?, flags?}]}]} (rules: validators/prompt-score.js)
@@ -354,7 +354,7 @@ function parseCourse(files, problems) {
   value.modules.forEach((m, i) => {
     const at = `modules[${i + 1}]`;
     if (!isObj(m)) { err(null, 'course', `${at} must be a map`); return; }
-    for (const k of Object.keys(m)) if (!['id', 'title', 'color', 'icon', 'estimatedMinutes'].includes(k)) err(null, 'course', `${at}: unknown key ${JSON.stringify(k)}`);
+    for (const k of Object.keys(m)) if (!['id', 'title', 'color', 'icon', 'estimatedMinutes', 'video'].includes(k)) err(null, 'course', `${at}: unknown key ${JSON.stringify(k)}`);
     if (!isModuleId(m.id)) { err(null, 'course', `${at}: id must look like m3 (got ${JSON.stringify(m.id)})`); return; }
     if (seen.has(m.id)) err(idLine(text0, m.id), 'course', `${at}: module ${m.id} is listed twice`);
     seen.add(m.id);
@@ -362,7 +362,15 @@ function parseCourse(files, problems) {
     if (m.color !== undefined && !(typeof m.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(m.color))) err(idLine(text0, m.id), 'course', `${at} (${m.id}): color must look like #3366aa`);
     if (m.icon !== undefined && !(typeof m.icon === 'string' && /^[a-z0-9-]{1,40}$/.test(m.icon))) err(idLine(text0, m.id), 'course', `${at} (${m.id}): icon must be a lowercase name such as note`);
     if (m.estimatedMinutes !== undefined && !(Number.isInteger(m.estimatedMinutes) && m.estimatedMinutes > 0 && m.estimatedMinutes <= 1000)) err(idLine(text0, m.id), 'course', `${at} (${m.id}): estimatedMinutes must be a whole number`);
-    course.modules.push({ id: m.id, title: m.title, color: m.color, icon: m.icon, estimatedMinutes: m.estimatedMinutes });
+    // `video: {minutes: 4}` says the module's tutorial video is published (video/publish.py); the app shows it only then.
+    let video;
+    if (m.video !== undefined) {
+      const okVideo = isObj(m.video) && Object.keys(m.video).every((k) => k === 'minutes')
+        && Number.isInteger(m.video.minutes) && m.video.minutes > 0 && m.video.minutes <= 60;
+      if (okVideo) video = { minutes: m.video.minutes };
+      else err(idLine(text0, m.id), 'course', `${at} (${m.id}): video must look like {minutes: 4} (whole minutes, 1 to 60)`);
+    }
+    course.modules.push({ id: m.id, title: m.title, color: m.color, icon: m.icon, estimatedMinutes: m.estimatedMinutes, video });
   });
   return course;
 }
@@ -622,7 +630,7 @@ export function compileContent(files, options) {
     const own = parsed.filter((l) => l.moduleNumber === n).sort((a, b) => a.meta.order - b.meta.order);
     const entry = (l, cp) => ({ id: l.meta.id, title: l.meta.title, kind: l.meta.kind || 'lesson', optional: l.meta.optional === true, order: l.meta.order, estimatedMinutes: l.meta.estimatedMinutes, prereqs: l.meta.prereqs || [], outcomes: l.meta.outcomes || [], steps: stepsOf(l, cp) });
     const cp = own.find((l) => l.meta.kind === 'checkpoint');
-    return { id: m.id, title: m.title, color: m.color, icon: m.icon, estimatedMinutes: m.estimatedMinutes, lessons: own.filter((l) => l !== cp).map((l) => entry(l, false)), checkpoint: cp ? entry(cp, true) : undefined };
+    return { id: m.id, title: m.title, color: m.color, icon: m.icon, estimatedMinutes: m.estimatedMinutes, video: m.video, lessons: own.filter((l) => l !== cp).map((l) => entry(l, false)), checkpoint: cp ? entry(cp, true) : undefined };
   });
   for (const l of parsed) {
     const id = l.meta.id;

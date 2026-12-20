@@ -66,6 +66,18 @@ test('the manifest is what progress-rules reads', () => {
   assert.equal(p.lessons['m2-l2'].requiredTotal ?? 1, 1);
 });
 
+test('a module video in course.yml reaches the manifest, and a module without one has no video key', () => {
+  const plain = compile(fixture());
+  assert.equal('video' in JSON.parse(plain.outputs.get('manifest.json')).modules[0], false);
+  const withVideo = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    video: {minutes: 4}\n`));
+  assert.deepEqual(withVideo.errors, []);
+  assert.deepEqual(JSON.parse(withVideo.outputs.get('manifest.json')).modules[0].video, { minutes: 4 });
+  for (const bad of ['video: 4', 'video: {minutes: 0}', 'video: {minutes: 2.5}', 'video: {minutes: 61}', 'video: {minutes: 4, url: x}']) {
+    const r = compile(withFile('course.yml', (t) => `${t.trimEnd()}\n    ${bad}\n`));
+    assert.ok(messages(r).includes('video must look like {minutes: 4}'), bad);
+  }
+});
+
 test('token defaults come from course.yml and are exposed in the manifest', () => {
   assert.deepEqual(compile(fixture()).manifest.tokens, { instrument: 'piano', style: 'folk' });
   const r = compile(withFile('course.yml', (t) => t.replace('  style:\n    default: folk\n', '')));

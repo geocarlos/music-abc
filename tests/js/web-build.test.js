@@ -13,10 +13,12 @@ function pythonCsp(source) {
   return [...block[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).join('');
 }
 
-test('the web build sends the same content security policy as the desktop server and the CDK stack', () => {
-  assert.equal(CSP, pythonCsp(read('src/music_abc/server.py')));
+test('the web build sends the same content security policy as the CDK stack, and the desktop adds only the video site', () => {
+  assert.equal(CSP, pythonCsp(read('src/music_abc/server.py')).replace(" https://abcmusic.gratiosoft.com;", ';'));
+  assert.ok(pythonCsp(read('src/music_abc/server.py')).includes("connect-src 'self' https://abcmusic.gratiosoft.com;"));
+  assert.ok(read('src/music_abc/video.py').includes('SITE = "https://abcmusic.gratiosoft.com"'));
   assert.equal(CSP, pythonCsp(read('infra/stack.py')));
-  assert.doesNotMatch(CSP, /https?:|anthropic/); // the page names no other host
+  assert.doesNotMatch(CSP, /https?:|anthropic/); // the web page names no other host: videos are same-origin there
 });
 
 test('the web markers go after the color-scheme meta tag, once', () => {

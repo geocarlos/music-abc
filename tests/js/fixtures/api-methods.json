@@ -25,5 +25,6 @@
   "tune_delete",
   "tune_read",
   "tune_save",
+  "video_source",
   "workspace_list"
 ]

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from music_abc import server
+from music_abc import server, video
 from music_abc.server import AppServer
 
 
@@ -116,12 +116,14 @@ class ServerTests(unittest.TestCase):
     def test_csp_value(self):
         expected = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                     "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
-                    "connect-src 'self'; object-src 'none'; frame-src 'none'; "
+                    "connect-src 'self' https://abcmusic.gratiosoft.com; object-src 'none'; frame-src 'none'; "
                     "base-uri 'none'; form-action 'none'")
         self.assertEqual(server.CSP, expected)
         self.assertEqual(self.get(self.url())[1]["Content-Security-Policy"], expected)
+        # The one remote host is the video site, and only for fetches (hls.js); nothing else names a host.
+        self.assertIn(f"connect-src 'self' {video.SITE};", server.CSP)
+        self.assertEqual(server.CSP.count("https:"), 1)
         self.assertNotIn("http:", server.CSP)
-        self.assertNotIn("https:", server.CSP)
         self.assertFalse(hasattr(server, "ONLINE_SOUNDFONT"))
         self.assertFalse(hasattr(self.app, "soundfont_url"))
 

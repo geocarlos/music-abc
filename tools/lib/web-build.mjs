@@ -1,5 +1,6 @@
 // Pure helpers for the static web build (tools/web-build.mjs). No file access here, so tests can run them directly.
-// The CSP must be the same policy the desktop server sends (src/music_abc/server.py); tests/js/web-build.test.js checks it.
+// The CSP is the policy the desktop server sends (src/music_abc/server.py) without the video site in connect-src,
+// since the web page gets its videos from its own origin; tests/js/web-build.test.js checks it.
 
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
   + "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "

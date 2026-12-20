@@ -33,7 +33,7 @@ from constructs import Construct
 
 HERE = Path(__file__).resolve().parent
 
-# Must equal CSP in tools/lib/web-build.mjs (tests/js/web-build.test.js checks it).
+# Must equal CSP in tools/lib/web-build.mjs (tests/js/web-build.test.js checks it). The desktop copy adds the video site.
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; "
