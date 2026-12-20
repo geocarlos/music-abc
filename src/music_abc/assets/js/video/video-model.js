@@ -136,3 +136,25 @@ export function groupChapters(chapters, parts, lessonIds) {
   }
   return groups;
 }
+
+/**
+ * Where the video is inside a lesson part, in the part's own time (0 .. its length), for the part player's timeline.
+ * @param {number} currentTime the video's time (seconds, whole-video time)
+ * @param {{start:number,end:number}} part
+ * @returns {{at:number, len:number, ended:boolean, before:boolean}} `before`: the video sits before the part (move it)
+ */
+export function partView(currentTime, part) {
+  const len = part.end - part.start;
+  const t = Number.isFinite(currentTime) ? currentTime : part.start;
+  return { at: Math.min(len, Math.max(0, t - part.start)), len, ended: t >= part.end - 0.05, before: t < part.start - 0.5 };
+}
+
+/**
+ * The whole-video time for a position on the part's timeline, kept inside the part.
+ * @param {number} at seconds from the part's start
+ * @param {{start:number,end:number}} part
+ */
+export function partSeek(at, part) {
+  const n = Number(at);
+  return part.start + Math.min(part.end - part.start, Math.max(0, Number.isFinite(n) ? n : 0));
+}

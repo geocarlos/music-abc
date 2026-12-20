@@ -1165,6 +1165,15 @@
     "replayPart": "Replay this part",
     "closePart": "Hide the video",
     "locked": "The video opens with the module, after {title}.",
-    "lockedPlain": "The video opens with the module."
+    "lockedPlain": "The video opens with the module.",
+    "play": "Play",
+    "pause": "Pause",
+    "seekPart": "Position in this lesson's part",
+    "partTime": "{at} of {len}",
+    "partControls": "Video controls",
+    "captionsButton": "Captions",
+    "mute": "Mute",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
   }
 }

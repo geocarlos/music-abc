@@ -372,8 +372,18 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .video-failed { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .video-failed p { margin: 0; flex: 1; }
 .video-next { margin: 16px 0 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.video-part-bar { margin: 6px 0 0; }
-.video-part-bar .btn[hidden] { display: none; }
+/* A lesson part's own controls (part-controls.js): play, the part's timeline, its time, captions, sound, full screen. */
+.video-pc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; }
+.video-pc .btn { min-width: 0; }
+.video-pc .btn[hidden] { display: none; }
+.video-pc-play { min-width: 6.5rem; justify-content: center; }
+.video-pc-seek { flex: 1 1 8rem; min-width: 8rem; accent-color: var(--accent-fill); }
+.video-pc-time { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.video-pc .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); font-weight: 800; }
+.video-part .video-element { cursor: pointer; }
+.video-part:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 16px; background: var(--bg); }
+.video-part:fullscreen .video-frame { flex: 1; aspect-ratio: auto; min-height: 0; }
+.video-part:fullscreen .video-element { object-fit: contain; }
 
 /* A lesson's part of the module video, at the top of the lesson pane. */
 .lesson-clip { margin: 0 0 16px; }

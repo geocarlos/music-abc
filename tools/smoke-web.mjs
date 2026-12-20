@@ -240,6 +240,21 @@ async function videoChecks(page, check, origin, local) {
     return v && v.readyState >= 2 && v.currentTime > 0 ? String(v.currentTime) : ''; })()`, 'the lesson part to seek', 15000).catch(() => '');
   // Live, module 1's first part starts at 0:00 and a fresh profile cannot open the second lesson: nothing to tell apart.
   if (want > 0) check(`the lesson part starts at its own time (${want} s)`, at !== '' && Number(at) >= want - 0.5 && Number(at) < want + 4, `currentTime ${at || 0}`);
+  // The part has its own timeline: no browser controls (they show the whole video), and its time runs to the part's length.
+  const len = local ? '0:03' : await page.evaluate(`fetch('/content/manifest.json').then((r) => r.json()).then((m) => { const p = m.modules[0].video.lessons['m1-l1']; const s = Math.floor(p.end - p.start); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); })`);
+  const own = await page.evaluate(`(() => { const v = document.querySelector('#lesson-pane video.video-element');
+    const time = document.querySelector('#lesson-pane .video-pc-time'); const seek = document.querySelector('#lesson-pane .video-pc-seek');
+    return JSON.stringify({ controls: !!(v && v.hasAttribute('controls')), time: time ? time.textContent : '', max: seek ? seek.max : '' }); })()`);
+  const o = JSON.parse(own);
+  check(`the lesson part shows its own timeline (to ${len}), not the whole video's`, !o.controls && o.time.endsWith(`/ ${len}`), own);
+  if (local) {
+    // The test part is 3 s long: it plays to its end, pauses there and offers Replay.
+    // Muted: a scripted click is not a user gesture, so the browser would refuse to play with sound.
+    await page.evaluate(`(() => { const v = document.querySelector('#lesson-pane video.video-element'); v.muted = true; v.play(); })()`);
+    const end = await waitFor(page, `(() => { const v = document.querySelector('#lesson-pane video.video-element'); const b = document.querySelector('#lesson-pane .video-pc-play');
+      return v && v.paused && v.currentTime >= 5.9 && b && b.textContent === 'Replay this part' ? String(v.currentTime) : ''; })()`, 'the part to end', 15000).catch(() => '');
+    check('the lesson part pauses at its end and offers Replay', end !== '', end || 'did not pause at the end');
+  }
   await page.evaluate(`(() => { const v = document.querySelector('#lesson-pane video'); if (v) v.pause(); })()`);
 }
 

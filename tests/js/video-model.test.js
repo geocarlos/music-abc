@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  partSeek, partView,
   clock, isFirstLesson, MIN_REFRESH_MS, moduleVideo, parseChapters, playbackMode, REFRESH_BEFORE_MS, refreshDelay,
   signedUrl, videoOf, withSignature, lessonPart, groupChapters,
 } from '../../src/music_abc/assets/js/video/video-model.js';
@@ -79,4 +80,25 @@ test('chapters are grouped under the lesson whose part holds them, in video orde
   assert.deepEqual(groups.map((g) => [g.lessonId, g.chapters.map((c) => c.title)]),
     [[null, ['Welcome back']], ['m3-l1', ['Beat']], ['m3-l2', ['Meter', 'Compound']], ['m3-cp', ['Quiz']]]);
   assert.deepEqual(groupChapters(chapters.slice(0, 2), undefined, ['m3-l1']), [{ lessonId: null, chapters: chapters.slice(0, 2) }]);
+});
+
+test('partView shows the time inside the part, from 0 to its length', () => {
+  const part = { start: 54, end: 99 };
+  assert.deepEqual(partView(54, part), { at: 0, len: 45, ended: false, before: false });
+  assert.deepEqual(partView(60.5, part), { at: 6.5, len: 45, ended: false, before: false });
+  assert.deepEqual(partView(99, part), { at: 45, len: 45, ended: true, before: false });
+  assert.deepEqual(partView(120, part), { at: 45, len: 45, ended: true, before: false });
+  assert.deepEqual(partView(0, part), { at: 0, len: 45, ended: false, before: true }, 'the whole video at 0:00 is before the part');
+  assert.equal(partView(53.8, part).before, false, 'a hair before the start (a keyframe) is not moved');
+  assert.equal(partView(NaN, part).at, 0);
+});
+
+test('partSeek maps the part timeline to the video and keeps it inside the part', () => {
+  const part = { start: 54, end: 99 };
+  assert.equal(partSeek(0, part), 54);
+  assert.equal(partSeek('10.5', part), 64.5);
+  assert.equal(partSeek(45, part), 99);
+  assert.equal(partSeek(500, part), 99);
+  assert.equal(partSeek(-3, part), 54);
+  assert.equal(partSeek('x', part), 54);
 });

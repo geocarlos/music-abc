@@ -5,12 +5,14 @@
  * gets the link's signature (`withSignature`), read from the current link, so a renewed link applies at once. Safari
  * plays HLS itself and gets the signed playlist directly. Captions and chapters are fetched (connect-src) and the
  * captions are handed to the `<track>` as a `blob:` address (media-src allows only 'self' and blob:).
- * With a `part`, the player starts at the part and pauses at its end, then offers to replay it.
+ * With a `part` (a lesson's part), the browser's controls give way to `partControls`: a timeline of the part alone,
+ * from 0:00 to its length, that plays, seeks and pauses inside the part.
  * See docs/plan/07-video-tutorials-plan.md, section 2.7. All text is set with `textContent`. */
 import { t } from '../core/i18n.js';
 import { button, h } from '../core/dom.js';
 import { call } from '../bridge.js';
 import { parseChapters, playbackMode, refreshDelay, signedUrl, withSignature } from './video-model.js';
+import { partControls } from './part-controls.js';
 
 const HLS_SRC = '../../vendor/hls/hls.light.esm.min.js';
 const MAX_RECOVERIES = 3;
@@ -36,12 +38,13 @@ export function mountPlayer(host, { api, moduleId, label, part, autoplay = false
   let trackUrl = '';
   let video = null;
   let recoveries = 0;
-  let stopAt = part ? part.end : null;
+  let controls = null;
 
   const cleanup = () => {
     clearTimeout(timer);
     if (hls) { hls.destroy(); hls = null; }
     if (trackUrl) { URL.revokeObjectURL(trackUrl); trackUrl = ''; }
+    if (controls) { controls.dispose(); controls = null; }
   };
 
   const showFailure = (kind) => {
@@ -88,6 +91,7 @@ export function mountPlayer(host, { api, moduleId, label, part, autoplay = false
       if (!alive) { URL.revokeObjectURL(trackUrl); return; }
       // Off at first (`default` is not set); the learner turns them on in the player.
       video.append(h('track', { attrs: { kind: 'subtitles', srclang: 'en', label: t('video.captions'), src: trackUrl } }));
+      if (controls) controls.trackAdded();
     } catch { /* the video plays without captions */ }
   }
 
@@ -102,28 +106,9 @@ export function mountPlayer(host, { api, moduleId, label, part, autoplay = false
 
   function seek(seconds) {
     if (!video) return;
-    stopAt = null; // a chosen chapter plays on
     video.currentTime = seconds;
     video.play().catch(() => {});
     video.focus();
-  }
-
-  function partControls() {
-    const replay = button(t('video.replayPart'), () => {
-      video.currentTime = part.start;
-      stopAt = part.end;
-      video.play().catch(() => {});
-    }, 'btn video-replay');
-    replay.hidden = true;
-    video.addEventListener('timeupdate', () => {
-      if (stopAt !== null && video.currentTime >= stopAt && video.currentTime < stopAt + 2) {
-        video.pause();
-        stopAt = null;
-        replay.hidden = false;
-      }
-    });
-    video.addEventListener('play', () => { if (video.currentTime < part.end) replay.hidden = true; });
-    return replay;
   }
 
   async function start() {
@@ -141,13 +126,20 @@ export function mountPlayer(host, { api, moduleId, label, part, autoplay = false
     if (mode === 'none') { showFailure('unavailable'); return; }
 
     video = h('video', { cls: 'video-element', attrs: {
-      controls: '', preload: 'metadata', playsinline: '', controlslist: 'nodownload noremoteplayback noplaybackrate',
+      preload: 'metadata', playsinline: '', controlslist: 'nodownload noremoteplayback noplaybackrate',
       disablepictureinpicture: '', disableremoteplayback: '', 'aria-label': label,
     } });
+    if (!part) video.setAttribute('controls', ''); // a part has its own controls (the whole timeline would be wrong)
     video.addEventListener('contextmenu', (e) => e.preventDefault()); // no "Save video as" menu
     const frame = h('div', { cls: 'video-frame' }, video);
-    host.replaceChildren(frame);
-    if (part) host.append(h('p', { cls: 'video-part-bar' }, partControls()));
+    if (part) {
+      const wrap = h('div', { cls: 'video-part' }, frame);
+      controls = partControls(video, wrap, part);
+      wrap.append(controls.bar);
+      host.replaceChildren(wrap);
+    } else {
+      host.replaceChildren(frame);
+    }
     if (part) {
       video.addEventListener('loadedmetadata', () => { if (video.currentTime < part.start) video.currentTime = part.start; }, { once: true });
     }
