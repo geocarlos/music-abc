@@ -60,6 +60,9 @@ function main() {
     }
   }
 
+  // 4b. /favicon.ico for browsers and tools that ask for it without reading the page's icon links
+  fs.copyFileSync(path.join(assets, 'icon.ico'), path.join(dist, 'favicon.ico'));
+
   // 5. the page: web markers and the CSP meta tag
   const indexPath = path.join(dist, 'index.html');
   fs.writeFileSync(indexPath, injectBuildTags(fs.readFileSync(indexPath, 'utf8')), 'utf8');

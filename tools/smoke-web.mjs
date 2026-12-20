@@ -3,7 +3,8 @@
 //   - the page loads, the bridge is the web bridge, the content and the sound samples are reachable
 //   - a tune and a progress step are saved, the page is reloaded, and both are still there (IndexedDB in the browser)
 //   - the module video page plays a short HLS test clip through hls.js from a blob: address, with captions and
-//     chapters (local runs only: this server stands in for the signed-link endpoint and the video bucket)
+//     chapters (locally this server stands in for the signed-link endpoint and the video bucket; with --url the real
+//     Module 1 video plays, and an unsigned request for it is refused)
 //   - the page logs no errors and throws no exceptions
 // Usage: node tools/smoke-web.mjs [--browser <path to msedge or chrome>] [--url <deployed origin>] [--screenshots <folder>]
 // The browser defaults to Microsoft Edge in Program Files; MUSICABC_BROWSER overrides it. Exit code 0 means all checks passed.
@@ -184,7 +185,7 @@ async function screenshots(page, dir, check, local) {
 }
 
 /** The video page plays the test clip: hls.js, a blob: source, captions as a blob: track, chapters that seek. */
-async function videoChecks(page, check) {
+async function videoChecks(page, check, origin, local) {
   const card = await waitFor(page, `(() => { location.hash = '#/home'; const a = document.querySelector('.cards .card a.card-video');
     return a ? a.getAttribute('href') : ''; })()`, 'the video button on the Module 1 card');
   check('the Module 1 card has a video button', card === '#/video/m1', card);
@@ -199,14 +200,19 @@ async function videoChecks(page, check) {
     return tr && tr.src.startsWith('blob:') && tr.kind === 'subtitles' && !tr.default ? tr.srclang : ''; })()`, 'the captions track', 10000).catch(() => '');
   check('captions are a subtitles track (off at first)', track === 'en', track);
   const chapters = await waitFor(page, `document.querySelectorAll('.video-chapter').length`, 'the chapter list', 10000).catch(() => 0);
-  check('the chapter list is shown', chapters === 2, String(chapters));
+  check('the chapter list is shown', local ? chapters === 2 : chapters >= 2, String(chapters));
   const seeked = await page.evaluate(`(async () => { const v = document.querySelector('video.video-element'); v.muted = true;
     document.querySelectorAll('.video-chapter')[1].click();
     for (let i = 0; i < 40 && v.currentTime < 2.9; i += 1) await new Promise((r) => setTimeout(r, 100));
     v.pause(); return v.currentTime; })()`);
   check('a chapter seeks the video', seeked >= 2.9, String(seeked));
-  check('every video file was asked for with the signature', videoRequests.signed >= 3 && videoRequests.unsigned === 0,
-    JSON.stringify(videoRequests));
+  if (local) {
+    check('every video file was asked for with the signature', videoRequests.signed >= 3 && videoRequests.unsigned === 0,
+      JSON.stringify(videoRequests));
+  } else {
+    const unsigned = (await fetch(`${origin}/videos/m1/index.m3u8`)).status;
+    check('an unsigned video request is refused', unsigned === 403, String(unsigned));
+  }
   await page.evaluate(`location.hash = '#/lesson/m1-l1/1'`);
   const link = await waitFor(page, `(() => { const a = document.querySelector('#lesson-pane .lesson-video a'); return a ? a.getAttribute('href') : ''; })()`,
     'the video link in the first lesson', 15000).catch(() => '');
@@ -275,7 +281,7 @@ async function main() {
     const read = await page.evaluate(`${BRIDGE}.then((api) => api.tune_read('tunes/Smoke test.abc'))`);
     check('the tune text round-trips', read.ok === true && read.text === tuneText);
 
-    if (!liveOrigin) await videoChecks(page, check);
+    await videoChecks(page, check, origin, !liveOrigin);
 
     if (shotDir) await screenshots(page, shotDir, check, !liveOrigin);
 

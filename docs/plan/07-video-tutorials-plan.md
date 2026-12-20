@@ -213,7 +213,7 @@ created again as a closed `<details>`. Steps with no text still get a `<details>
 | V5 | App: `video_source` in `api.py`, the web bridge and the mock; desktop CSP; `course.yml` `video` field; content build (done; no module has the `video` field until V8) | V3 contract | Python and JS tests; CSP tests updated |
 | V6 | App: vendored hls.js, video route, home card button, first-lesson link, loading and offline states, link refresh, no-download settings (done) | V5 | JS tests; the web smoke test plays the mock HLS clip and checks the player's source is a `blob:` address |
 | V7 | Visual style (done) | D3 | token and contrast tests; smoke screenshots for review |
-| V8 | Deploy and publish all ten videos; a smoke run against the live site | V3 to V6 | `npm run smoke:web` against the real URL checks that a signed link plays and an unsigned one returns 403 |
+| V8 | Deploy and publish all ten videos; a smoke run against the live site (done 2026-12-19: 20 of 20 live checks) | V3 to V6 | `npm run smoke:web` against the real URL checks that a signed link plays and an unsigned one returns 403 |
 
 V1, V2 and V7 do not depend on AWS and can ship first.
 

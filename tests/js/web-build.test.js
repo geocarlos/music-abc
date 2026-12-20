@@ -54,3 +54,10 @@ test('the required files include the bridge, the web modules and one sample', ()
     assert.ok(REQUIRED_FILES.includes(f), f);
   }
 });
+
+test('the page names its icon (the shipped SVG, the .ico as fallback), and the site has /favicon.ico', () => {
+  assert.match(desktopIndex, /<link rel="icon" href="icon\.svg" type="image\/svg\+xml">/);
+  assert.match(desktopIndex, /<link rel="icon" href="icon\.ico" sizes="any">/);
+  assert.doesNotMatch(desktopIndex, /href="data:,"/);
+  for (const f of ['icon.svg', 'icon.ico', 'favicon.ico']) assert.ok(REQUIRED_FILES.includes(f), f);
+});
