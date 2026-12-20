@@ -3,3 +3,6 @@ src/music_abc/assets/vendor/** -text
 
 # The video test clip is binary.
 tests/js/fixtures/mock-video/** -text
+
+# The video signing public key must reach CDK byte for byte (a changed text replaces the CloudFront key).
+infra/keys/*.pem -text
