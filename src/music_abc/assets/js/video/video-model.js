@@ -105,3 +105,34 @@ export function playbackMode({ mseSupported, nativeHls }) {
   if (nativeHls) return 'native';
   return 'none';
 }
+
+/**
+ * A lesson's part of its module video (`course.yml` `video.lessons`), or null.
+ * @param {object} module a manifest module
+ * @param {string} lessonId
+ * @returns {{start: number, end: number}|null}
+ */
+export function lessonPart(module, lessonId) {
+  const p = videoOf(module) && module.video.lessons && module.video.lessons[lessonId];
+  return p && Number.isFinite(p.start) && Number.isFinite(p.end) && p.end > p.start ? { start: p.start, end: p.end } : null;
+}
+
+/**
+ * Group the chapters under the lessons whose part holds them, in video order. Chapters outside every part (the
+ * welcome) form groups with no lesson.
+ * @param {Array<{start:number,title:string}>} chapters
+ * @param {Record<string,{start:number,end:number}>|undefined} parts `video.lessons`
+ * @param {string[]} lessonIds the module's lessons, checkpoint last
+ * @returns {Array<{lessonId: string|null, chapters: Array<{start:number,title:string}>}>}
+ */
+export function groupChapters(chapters, parts, lessonIds) {
+  const owner = (c) => lessonIds.find((id) => parts && parts[id] && c.start >= parts[id].start && c.start < parts[id].end) || null;
+  const groups = [];
+  for (const c of chapters) {
+    const id = owner(c);
+    const last = groups[groups.length - 1];
+    if (last && last.lessonId === id) last.chapters.push(c);
+    else groups.push({ lessonId: id, chapters: [c] });
+  }
+  return groups;
+}

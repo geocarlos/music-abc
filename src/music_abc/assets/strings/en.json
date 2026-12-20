@@ -327,6 +327,14 @@
     "lockedGo": "Go to {title}",
     "lockedPractice": "Practice opens when the lesson unlocks.",
     "backToCourse": "Back to the course",
+    "card": "Video · {minutes} min",
+    "watchLesson": "Watch this lesson",
+    "watchLessonLabel": "Watch this lesson's part of the module video ({duration})",
+    "wholeVideo": "Whole module video",
+    "replayPart": "Replay this part",
+    "closePart": "Hide the video",
+    "locked": "The video opens with the module, after {title}.",
+    "lockedPlain": "The video opens with the module.",
     "nextLesson": "Next lesson: {title}"
   },
   "exercise": {
@@ -1149,6 +1157,14 @@
     "captionsTip": "Captions are off at first. Turn them on with the captions button in the player.",
     "start": "Start the module",
     "continue": "Continue the module",
-    "backToCourse": "Back to the course"
+    "backToCourse": "Back to the course",
+    "card": "Video · {minutes} min",
+    "watchLesson": "Watch this lesson",
+    "watchLessonLabel": "Watch this lesson's part of the module video ({duration})",
+    "wholeVideo": "Whole module video",
+    "replayPart": "Replay this part",
+    "closePart": "Hide the video",
+    "locked": "The video opens with the module, after {title}.",
+    "lockedPlain": "The video opens with the module."
   }
 }

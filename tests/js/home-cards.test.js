@@ -64,18 +64,18 @@ test('card meta text may wrap: no nowrap rule on it', () => {
   }
 });
 
-test('a module with a video gets a "Watch the video" link on its card, locked or not; others get none', async () => {
+test('an open module with a video gets a one-line "Video" link; a locked module gets none', async () => {
   const saved = structuredClone(manifest.modules);
   manifest.modules[0].video = { minutes: 4 };
   manifest.modules[2].video = { minutes: 3 };
   try {
     const [first, second, third] = await renderCards({});
-    assert.match(first, /class="btn card-video"[^>]*href="#\/video\/m1"|href="#\/video\/m1"[^>]*class="btn card-video"/);
-    assert.match(first, /Watch the video \(4 min\)/);
+    assert.match(first, /class="card-video"[^>]*href="#\/video\/m1"|href="#\/video\/m1"[^>]*class="card-video"/);
+    assert.match(first, /Video · 4 min/);
+    assert.doesNotMatch(first, /class="btn card-video"/); // a link, not a second button
     assert.doesNotMatch(second, /card-video/);
     assert.match(third, /card--locked/);
-    assert.match(third, /href="#\/video\/m3"/); // a locked module's video is a preview
-    assert.doesNotMatch(first, /btn primary/); // the video link never competes with the page's one primary action
+    assert.doesNotMatch(third, /card-video|#\/video\/m3/); // the video is part of the module: locked with it
   } finally {
     manifest.modules.splice(0, manifest.modules.length, ...saved);
   }

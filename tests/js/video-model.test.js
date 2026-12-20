@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   clock, isFirstLesson, MIN_REFRESH_MS, moduleVideo, parseChapters, playbackMode, REFRESH_BEFORE_MS, refreshDelay,
-  signedUrl, videoOf, withSignature,
+  signedUrl, videoOf, withSignature, lessonPart, groupChapters,
 } from '../../src/music_abc/assets/js/video/video-model.js';
 
 const link = { base: 'https://site.example/videos/m3/', query: 'Policy=p&Signature=s&Key-Pair-Id=K' };
@@ -61,4 +61,22 @@ test('hls.js (a blob: MediaSource) is preferred; Safari plays HLS itself; otherw
   assert.equal(playbackMode({ mseSupported: true, nativeHls: true }), 'mse');
   assert.equal(playbackMode({ mseSupported: false, nativeHls: true }), 'native');
   assert.equal(playbackMode({ mseSupported: false, nativeHls: false }), 'none');
+});
+
+test('a lesson part comes from video.lessons, only when the module has a video', () => {
+  const m = { video: { minutes: 5, lessons: { 'm3-l3': { start: 138, end: 197 }, 'm3-l4': { start: 9, end: 9 } } } };
+  assert.deepEqual(lessonPart(m, 'm3-l3'), { start: 138, end: 197 });
+  assert.equal(lessonPart(m, 'm3-l4'), null);
+  assert.equal(lessonPart(m, 'm3-l1'), null);
+  assert.equal(lessonPart({ lessons: [] }, 'm3-l3'), null);
+});
+
+test('chapters are grouped under the lesson whose part holds them, in video order', () => {
+  const chapters = [{ start: 0, title: 'Welcome back' }, { start: 13, title: 'Beat' }, { start: 63, title: 'Meter' },
+    { start: 117, title: 'Compound' }, { start: 249, title: 'Quiz' }];
+  const parts = { 'm3-l1': { start: 13, end: 63 }, 'm3-l2': { start: 63, end: 138 }, 'm3-cp': { start: 249, end: 295 } };
+  const groups = groupChapters(chapters, parts, ['m3-l1', 'm3-l2', 'm3-cp']);
+  assert.deepEqual(groups.map((g) => [g.lessonId, g.chapters.map((c) => c.title)]),
+    [[null, ['Welcome back']], ['m3-l1', ['Beat']], ['m3-l2', ['Meter', 'Compound']], ['m3-cp', ['Quiz']]]);
+  assert.deepEqual(groupChapters(chapters.slice(0, 2), undefined, ['m3-l1']), [{ lessonId: null, chapters: chapters.slice(0, 2) }]);
 });

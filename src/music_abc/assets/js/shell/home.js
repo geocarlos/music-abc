@@ -13,11 +13,12 @@ function continueLabel(target) {
   return t(key, { title: target.title, step: target.step });
 }
 
-/** "Watch the video (4 min)": shown on every card whose module has a video, locked ones too (a preview). */
+/** "▶ Video · 4 min": a small one-line link on an open module's card. The video is part of the module, so a locked
+ * module shows none. */
 function videoLink(m) {
-  if (!m.video) return null;
-  return h('a', { cls: 'btn card-video', text: t('video.watch', { minutes: m.video.minutes }),
-    attrs: { href: `#/video/${m.id}`, 'aria-label': t('video.watchLabel', { title: m.title, minutes: m.video.minutes }) } });
+  if (!m.video || !m.unlocked) return null;
+  return h('a', { cls: 'card-video', attrs: { href: `#/video/${m.id}`, 'aria-label': t('video.watchLabel', { title: m.title, minutes: m.video.minutes }) } },
+    h('span', { cls: 'play-icon', attrs: { 'aria-hidden': 'true' } }), h('span', { text: t('video.card', { minutes: m.video.minutes }) }));
 }
 
 function moduleCard(m) {
@@ -30,9 +31,7 @@ function moduleCard(m) {
       info.append(h('p', { cls: 'muted', text: m.minutesKnown ? t('home.size', { total: m.totalUnits, minutes: m.minutesLeft }) : t('home.stepsOf', { done: 0, total: m.totalUnits }) }));
     }
     // Plain text, not a link: every locked card would otherwise repeat the same orange link (the course map has the links).
-    if (m.lockReason || m.video) {
-      info.append(h('div', { cls: 'card-action' }, m.lockReason ? h('p', { cls: 'muted card-unlock', text: t('home.unlocksAfter', { title: m.lockReason.title }) }) : null, videoLink(m)));
-    }
+    if (m.lockReason) info.append(h('div', { cls: 'card-action' }, h('p', { cls: 'muted card-unlock', text: t('home.unlocksAfter', { title: m.lockReason.title }) })));
     return h('li', { cls: 'card card--not_started card--locked' }, createRing(m.percent), info);
   }
   if (m.totalUnits > 0) info.append(h('p', { cls: 'muted', text: t('home.stepsOf', { done: m.doneUnits, total: m.totalUnits }) }));
@@ -61,7 +60,7 @@ function moduleCard(m) {
       h('div', { cls: 'card-buttons' },
         h('a', { cls: 'btn', text: t(`home.${kind}`), attrs: { href: item.href, 'aria-label': t(`home.${kind}Label`, { title: item.title }) } }),
         videoLink(m))));
-  } else if (m.video) {
+  } else if (m.video && m.unlocked) {
     info.append(h('div', { cls: 'card-action' }, videoLink(m)));
   }
   return h('li', { cls: `card card--${m.status}${m.unlocked ? '' : ' card--locked'}` }, createRing(m.percent), info);

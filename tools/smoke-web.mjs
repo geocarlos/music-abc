@@ -213,10 +213,26 @@ async function videoChecks(page, check, origin, local) {
     const unsigned = (await fetch(`${origin}/videos/m1/index.m3u8`)).status;
     check('an unsigned video request is refused', unsigned === 403, String(unsigned));
   }
+  // A locked module has no video entry, and its video page shows what opens it.
+  await page.evaluate(`location.hash = '#/home'`);
+  const lockedCard = await waitFor(page, `(() => { const cards = document.querySelectorAll('.cards .card');
+    return cards.length >= 10 ? (cards[1].querySelector('.card-video') ? 'has a video link' : 'none') : ''; })()`, 'the home cards');
+  check('a locked module card has no video link', lockedCard === 'none', lockedCard);
+  await page.evaluate(`location.hash = '#/video/m2'`);
+  const locked = await waitFor(page, `(() => { const n = document.querySelector('.video-locked');
+    return n ? (document.querySelector('video') ? 'player shown' : n.textContent) : ''; })()`, 'the locked video page', 15000).catch((e) => e.message);
+  check('a locked module video page shows what opens it, and no player', /opens with the module/.test(locked), locked);
+  // The lesson plays its own part of the video in the lesson pane, after the learner presses Watch.
   await page.evaluate(`location.hash = '#/lesson/m1-l1/1'`);
-  const link = await waitFor(page, `(() => { const a = document.querySelector('#lesson-pane .lesson-video a'); return a ? a.getAttribute('href') : ''; })()`,
-    'the video link in the first lesson', 15000).catch(() => '');
-  check('the first lesson links to the module video', link === '#/video/m1', link);
+  const box = await waitFor(page, `(() => { const b = document.querySelector('#lesson-pane .lesson-clip-open');
+    const a = document.querySelector('#lesson-pane .lesson-clip-links a');
+    return b && a && !document.querySelector('#lesson-pane video') ? a.getAttribute('href') : ''; })()`, 'the lesson video box', 15000).catch(() => '');
+  check('the lesson has a Watch box (no player until pressed) and a whole-video link', box === '#/video/m1', box);
+  await page.evaluate(`document.querySelector('#lesson-pane .lesson-clip-open').click()`);
+  const inline = await waitFor(page, `(() => { const v = document.querySelector('#lesson-pane video.video-element');
+    return v && v.readyState >= 2 && v.src.startsWith('blob:') ? v.src : ''; })()`, 'the lesson part to load', 30000).catch((e) => e.message);
+  check('the lesson part plays inline from a blob: address', String(inline).startsWith('blob:'), inline);
+  await page.evaluate(`(() => { const v = document.querySelector('#lesson-pane video'); if (v) v.pause(); })()`);
 }
 
 const BRIDGE = `(async () => {

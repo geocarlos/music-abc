@@ -241,3 +241,24 @@ V1, V2 and V7 do not depend on AWS and can ship first.
 - **D4. Steps stay open:** a step left with Next stays open, and the learner's toggles are remembered for the session (not across restarts).
 - **D5. Video placement:** module card button, the `#/video/<id>` page, and a link in the module's first lesson.
 - **D6. Saving videos:** videos must not be saveable with "Save video as" or a download button. Chunked streaming (HLS with hls.js), section 2.7.
+
+## 10. Owner feedback after V8 (2026-12-19) and resume point
+
+Owner feedback: the cards' "Watch the video" button looks bad; the video page leaves the right side empty; videos feel
+apart from the lessons; a locked module's video must be locked too; the restyle (V7) missed: the **video frames are the
+style reference** (`video/out/review_final/*.png`, Manim-like: one deep navy canvas, no boxed panels, big bold headings
+with a coloured bar whose colour changes per topic, saturated teal/amber/coral/violet/sky for meaning, filled pills,
+round speaker letter badges, faint music-note background).
+
+Decisions: per-lesson clip played **inline in the lesson pane** ("Watch this lesson (0:59)", no network until pressed);
+cards get a small one-line link "▶ Video · 4 min" (open modules only); video page in two columns on wide windows.
+Plan: functional fixes first, then the restyle (navy look as the default theme), screenshots to the owner **before any
+deploy**. Version: the owner chose **1.0.0** (2026-12-19); bumped in `pyproject.toml`, `package.json`, the lock files
+and the installer files.
+
+State (2026-12-19, later session): the functional fixes are done and committed: lesson parts in `course.yml`
+(checked against the chapters by `tests/js/video-clips.test.js`), "Watch this lesson" played inline in the lesson pane,
+the card's one-line "Video · N min" link on open modules only, a locked module's video page shows what opens it, and
+the video page in two columns with chapters grouped by lesson. `npm run smoke:web` covers all of it (24 checks).
+Not deployed yet. Next: the restyle from the video frames, screenshots for the owner, then redeploy (`infra/deploy.ps1`),
+PR, and the 1.0.0 release (`docs/RELEASING.md`).

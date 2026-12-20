@@ -17,7 +17,7 @@
 // `\n`, there are no timestamps or absolute paths, and `contentVersion` is a sha256 over all other output files.
 //
 // Source layout (app plan 4.2):
-//   course.yml                       {title?, tokens?: {style: {default}, instrument: {default}}, modules: [{id: m2, title, color?, icon?, estimatedMinutes?, video?: {minutes}}]}
+//   course.yml                       {title?, tokens?: {style: {default}, instrument: {default}}, modules: [{id: m2, title, color?, icon?, estimatedMinutes?, video?: {minutes, lessons?: {m2-l1: "0:15-1:03"}}}]}
 //   m<NN>-<name>/*.md                lessons and the checkpoint (module directory matched by its number)
 //   data/glossary.yml                [{id, term, definition}]
 //   data/prompt-checklist.yml        {items: [{id, label, hint?, weight?, required?, min?, rules: [{label?, regex? | keywords?, flags?}]}]} (rules: validators/prompt-score.js)
@@ -362,17 +362,39 @@ function parseCourse(files, problems) {
     if (m.color !== undefined && !(typeof m.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(m.color))) err(idLine(text0, m.id), 'course', `${at} (${m.id}): color must look like #3366aa`);
     if (m.icon !== undefined && !(typeof m.icon === 'string' && /^[a-z0-9-]{1,40}$/.test(m.icon))) err(idLine(text0, m.id), 'course', `${at} (${m.id}): icon must be a lowercase name such as note`);
     if (m.estimatedMinutes !== undefined && !(Number.isInteger(m.estimatedMinutes) && m.estimatedMinutes > 0 && m.estimatedMinutes <= 1000)) err(idLine(text0, m.id), 'course', `${at} (${m.id}): estimatedMinutes must be a whole number`);
-    // `video: {minutes: 4}` says the module's tutorial video is published (video/publish.py); the app shows it only then.
+    // `video: {minutes: 4, lessons: {m3-l1: "0:13-1:03"}}` says the module's tutorial video is published
+    // (video/publish.py); the app shows it only then. `lessons` gives each lesson its part of the video (its chapters),
+    // which the lesson plays in place; the ids are checked against the module's lessons once those are parsed.
     let video;
     if (m.video !== undefined) {
-      const okVideo = isObj(m.video) && Object.keys(m.video).every((k) => k === 'minutes')
-        && Number.isInteger(m.video.minutes) && m.video.minutes > 0 && m.video.minutes <= 60;
-      if (okVideo) video = { minutes: m.video.minutes };
-      else err(idLine(text0, m.id), 'course', `${at} (${m.id}): video must look like {minutes: 4} (whole minutes, 1 to 60)`);
+      const okVideo = isObj(m.video) && Object.keys(m.video).every((k) => k === 'minutes' || k === 'lessons')
+        && Number.isInteger(m.video.minutes) && m.video.minutes > 0 && m.video.minutes <= 60
+        && (m.video.lessons === undefined || isObj(m.video.lessons));
+      if (!okVideo) err(idLine(text0, m.id), 'course', `${at} (${m.id}): video must look like {minutes: 4} (whole minutes, 1 to 60), with an optional lessons map`);
+      else {
+        video = { minutes: m.video.minutes };
+        if (m.video.lessons) {
+          video.lessons = {};
+          for (const [lid, range] of Object.entries(m.video.lessons)) {
+            const r = parseClip(range);
+            if (!r || r.end > m.video.minutes * 60 + 60) err(idLine(text0, m.id), 'course', `${at} (${m.id}): video.lessons.${lid} must be a part of the video such as "1:03-2:18"`);
+            else video.lessons[lid] = r;
+          }
+        }
+      }
     }
     course.modules.push({ id: m.id, title: m.title, color: m.color, icon: m.icon, estimatedMinutes: m.estimatedMinutes, video });
   });
   return course;
+}
+
+/** `"1:03-2:18"` -> {start: 63, end: 138}, or null. */
+function parseClip(text) {
+  const m = typeof text === 'string' ? /^(\d{1,2}):([0-5]\d)-(\d{1,2}):([0-5]\d)$/.exec(text) : null;
+  if (!m) return null;
+  const start = Number(m[1]) * 60 + Number(m[2]);
+  const end = Number(m[3]) * 60 + Number(m[4]);
+  return end > start ? { start, end } : null;
 }
 
 function parseGlossary(files, problems) {
@@ -610,6 +632,14 @@ export function compileContent(files, options) {
       const allowTokens = meta.optional === true || (!!next && isObj(next.spec) && (next.spec.type === 'prompt' || next.spec.required === false));
       for (const p of validateProse(b._src, { file: l.file, lesson: typeof meta.id === 'string' ? meta.id : undefined, field: 'text', allowTokens, tokenDefaults: course.tokens })) problems.push(withLine(p, b._line));
     });
+  }
+
+  // video parts name lessons of their own module
+  for (const m of course.modules) {
+    for (const lid of Object.keys((m.video && m.video.lessons) || {})) {
+      const l = parsed.find((x) => isObj(x.meta) && x.meta.id === lid);
+      if (!l || l.moduleNumber !== Number(m.id.slice(1))) problems.push(problem('error', 'course', 'course.yml', idLine(files.get('course.yml'), m.id), `${m.id}: video.lessons names ${lid}, which is not a lesson or checkpoint of this module`));
+    }
   }
 
   if (!problems.some((p) => p.severity === 'error')) {

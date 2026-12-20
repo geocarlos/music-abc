@@ -5,7 +5,7 @@
  * with `textContent`. Tokens (`{{style}}`, `{{instrument}}`) are replaced in TEXT NODES, so learner values can never
  * become markup. Steps are revealed in order: steps after the route's step are not shown. */
 import { t } from '../core/i18n.js';
-import { h, setCompiledHtml } from '../core/dom.js';
+import { button, h, setCompiledHtml } from '../core/dom.js';
 import { loadAbcjs } from '../core/abcjs-loader.js';
 import { loadInstruments } from '../instruments.js';
 import { createExampleBlock } from '../components/example-block.js';
@@ -18,7 +18,7 @@ import { createStepRunner } from './step-runner.js';
 import { saveToBook } from '../exercises/save-to-book.js';
 import '../exercises/types/builtin.js'; // registers the built-in exercise widgets
 import { buildSteps, clampStep, findLesson, pastStepMode, substituteTokens, tokenValues } from './lesson-model.js';
-import { isFirstLesson, videoOf } from '../video/video-model.js';
+import { clock, lessonPart } from '../video/video-model.js';
 
 export { clearSessions };
 
@@ -112,16 +112,40 @@ export function mountLesson(route, ctx) {
       h('li', { cls: 'crumb-last', text: lesson.title, attrs: { 'aria-current': 'page', title: lesson.title } }));
     lessonPane.prepend(h('nav', { attrs: { 'aria-label': t('lesson.breadcrumb') } }, crumbs));
 
+    // This lesson's part of the module video, played here. Nothing loads until the learner presses Watch.
+    const part = lessonPart(found.module, lesson.id);
+    if (part) {
+      let player = null;
+      const host = h('div', { cls: 'lesson-clip-player' });
+      const duration = clock(part.end - part.start);
+      const open = button('', () => {
+        open.hidden = true;
+        close.hidden = false;
+        import('../video/player.js').then((m) => {
+          if (!alive || open.hidden === false) return;
+          player = m.mountPlayer(host, { api: ctx.api, moduleId: found.module.id, label: t('video.watchLesson'), part, autoplay: true });
+        }).catch((e) => { console.error(e); host.replaceChildren(h('p', { cls: 'notice error', text: t('video.unavailable') })); });
+      }, 'lesson-clip-open');
+      open.setAttribute('aria-label', t('video.watchLessonLabel', { duration }));
+      open.append(h('span', { cls: 'play-icon', attrs: { 'aria-hidden': 'true' } }), h('span', { text: t('video.watchLesson') }), h('span', { cls: 'lesson-clip-time', text: duration }));
+      const close = button(t('video.closePart'), () => {
+        if (player) { player.dispose(); player = null; }
+        host.replaceChildren();
+        close.hidden = true;
+        open.hidden = false;
+        open.focus();
+      }, 'btn lesson-clip-close');
+      close.hidden = true;
+      lessonPane.append(h('section', { cls: 'lesson-clip', attrs: { 'aria-label': t('video.watchLesson') } }, open, host,
+        h('p', { cls: 'lesson-clip-links' }, close, h('a', { text: t('video.wholeVideo'), attrs: { href: `#/video/${found.module.id}` } }))));
+      parts.push({ destroy: () => { if (player) player.dispose(); } });
+    }
+
     const objectives = Array.isArray(lesson.objectives) ? lesson.objectives : [];
     if (objectives.length) {
       const ul = h('ul', { cls: 'objectives' });
       for (const o of objectives) ul.append(h('li', { text: substituteTokens(o, values) }));
       lessonPane.append(h('section', { cls: 'lesson-objectives' }, h('h2', { text: t('lesson.objectives') }), ul));
-    }
-    // The module's first lesson points to the module video, when there is one.
-    const video = videoOf(found.module);
-    if (video && isFirstLesson(found.module, lesson.id)) {
-      lessonPane.append(h('p', { cls: 'lesson-video' }, h('a', { text: t('video.watchModule', { minutes: video.minutes }), attrs: { href: `#/video/${found.module.id}` } })));
     }
 
     function renderBlocks(host, blocks) {

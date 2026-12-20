@@ -11,8 +11,9 @@ test.after(() => dom.restore());
 
 const lesson = (id) => ({ id, title: `Lesson ${id}`, steps: [{ id: `${id}-s1` }] });
 const manifest = { modules: [
-  { id: 'm1', title: 'First', video: { minutes: 4 }, lessons: [lesson('m1-l1')] },
+  { id: 'm1', title: 'First', video: { minutes: 4, lessons: { 'm1-l1': { start: 0, end: 54 } } }, lessons: [lesson('m1-l1')] },
   { id: 'm2', title: 'Second', lessons: [lesson('m2-l1')] },
+  { id: 'm3', title: 'Third', video: { minutes: 5 }, lessons: [lesson('m3-l1')] },
 ] };
 
 async function mount(id, answers) {
@@ -58,4 +59,21 @@ test('a module without a video makes no request', async () => {
   assert.match(main.innerHTML, /href="#\/home"/);
   view.dispose();
   main.remove();
+});
+
+test('a locked module: the video is locked with it, says what opens it, and makes no request', async () => {
+  const { main, asked, view } = await mount('m3', []);
+  assert.deepEqual(asked, []);
+  assert.match(main.textContent, /The video opens with the module, after /);
+  assert.doesNotMatch(main.innerHTML, /<video/);
+  view.dispose();
+  main.remove();
+});
+
+test('the page groups the chapters under the lesson whose part holds them', async () => {
+  const { groupChapters, lessonPart } = await import('../../src/music_abc/assets/js/video/video-model.js');
+  const src = fs.readFileSync(new URL('../../src/music_abc/assets/js/video/video-view.js', import.meta.url), 'utf8');
+  assert.match(src, /groupChapters\(chapters, parts,/); // the parts come from the module, not from moduleVideo (minutes only)
+  const parts = { 'm1-l1': lessonPart(manifest.modules[0], 'm1-l1') };
+  assert.equal(groupChapters([{ start: 3, title: 'A' }], parts, ['m1-l1'])[0].lessonId, 'm1-l1');
 });
