@@ -271,3 +271,9 @@ cards a darker fill instead of a dashed outline, the lesson boxes as tinted fill
 (F key point, A objectives, L hints), filled "completed" pills. All colours are tokens with contrast pairs
 (`tools/a11y-contrast.mjs`, 172 pairs; `tests/js/tokens.test.js`). Existing installs keep a saved "auto" theme until
 changed in Settings. Next: owner review of the screenshots, then redeploy, PR and the 1.0.0 release.
+
+Owner feedback (2026-12-20): "Watch this lesson" loaded the whole module video (3:58 timeline, from 0:00), so it did not
+read as the lesson's part. Fixed: a lesson part has its own controls (`js/video/part-controls.js`) with a timeline from
+0:00 to the part's length; seeking and replay stay inside the part, and it pauses at the part's end. The video page keeps
+the browser's controls. The HLS chunks (8.3 s) do not line up with the parts, so the part is not a separate stream.
+The site also sends `Cache-Control: no-cache` now, so a deploy reaches browsers at once.
