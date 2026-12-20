@@ -1,5 +1,6 @@
-# Deploys the browser version of Music ABC: build the site, deploy the stack (S3 bucket and CloudFront), upload
-# dist/web to the bucket and invalidate the CloudFront cache.
+# Deploys the browser version of Music ABC: make sure the video signing key exists, build the site, deploy the stack
+# (S3 buckets, CloudFront, the video link Lambda), upload dist/web to the bucket and invalidate the CloudFront cache.
+# The videos themselves are uploaded by video/publish.py --upload, after this.
 #
 # Usage (from the repository root):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File infra/deploy.ps1 [-Profile <aws profile>] [-Region <region>]
@@ -15,6 +16,13 @@ Set-Location $root
 $awsArgs = @()
 if ($Profile) { $awsArgs += @('--profile', $Profile) }
 if ($Region) { $env:AWS_REGION = $Region; $env:CDK_DEFAULT_REGION = $Region }
+
+$keyArgs = @()
+if ($Profile) { $keyArgs += @('--profile', $Profile) }
+if ($Region) { $keyArgs += @('--region', $Region) }
+Write-Host '0/4 video signing key (node infra/video-keys.mjs ensure)'
+node infra/video-keys.mjs ensure @keyArgs
+if ($LASTEXITCODE -ne 0) { throw 'video-keys failed' }
 
 Write-Host '1/4 building the site (npm run web:build)'
 npm run web:build
