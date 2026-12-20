@@ -36,7 +36,7 @@ test('the desktop page has no web marker (the bridge keeps the pywebview path)',
 });
 
 test('the version comes from pyproject.toml', () => {
-  assert.equal(versionFromPyproject(read('pyproject.toml')), '1.0.0');
+  assert.equal(versionFromPyproject(read('pyproject.toml')), '1.0.1');
   assert.throws(() => versionFromPyproject('[project]\nname = "x"\n'), /no version/);
 });
 
