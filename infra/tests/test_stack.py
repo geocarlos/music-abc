@@ -14,6 +14,7 @@ from aws_cdk.assertions import Template
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
+from app import ROOT, module_ids  # noqa: E402
 from stack import CSP, WebStack  # noqa: E402
 
 # Same shape as soundbank.web_sample_table(): [representative, low, high] per instrument.
@@ -197,6 +198,27 @@ class VideoTests(unittest.TestCase):
     def test_video_ids_are_required(self):
         with self.assertRaises(ValueError):
             synth(video_public_key=TEST_PUBLIC_KEY)
+
+
+
+class ModuleIdsTests(unittest.TestCase):
+    """The video signer answers only for the course's modules, read from course.yml in either entry style."""
+
+    def test_the_real_course_has_ten_modules(self):
+        self.assertEqual(module_ids(ROOT / "content" / "course.yml"), tuple(f"m{n}" for n in range(1, 11)))
+
+    def test_one_line_and_block_entries(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "course.yml"
+            p.write_text("modules:\n  - {id: m1, title: A}\n  - id: m2\n    title: B\n", encoding="utf-8")
+            self.assertEqual(module_ids(p), ("m1", "m2"))
+
+    def test_no_modules_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "course.yml"
+            p.write_text("title: x\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                module_ids(p)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ VIDEO_PUBLIC_KEY = Path(__file__).resolve().parent / "keys" / "video-public.pem"
 
 def module_ids(course_yml: Path) -> tuple[str, ...]:
     """The module ids of the course (`m1` ... `m10`): the only ids the video signer answers for."""
-    ids = tuple(re.findall(r"^\s*-\s*\{\s*id:\s*(m\d+)\b", course_yml.read_text(encoding="utf-8"), re.M))
+    ids = tuple(re.findall(r"^\s*-\s*(?:\{\s*)?id:\s*(m\d+)\b", course_yml.read_text(encoding="utf-8"), re.M))
     if not ids:
         raise SystemExit(f"no module ids found in {course_yml}")
     return ids
