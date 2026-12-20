@@ -327,7 +327,9 @@ export async function boot() {
   shortcuts.cheatsheet = () => openPanel(null);
   shortcuts.shortcuts = () => import('./shortcuts-help.js').then((m) => m.toggleShortcutsPanel())
     .catch(() => Status.flash(t('shortcuts.failed'), 'error'));
-  const nav = createNav($('#nav'), { onCheatSheet: () => shortcuts.cheatsheet(), onShortcuts: () => shortcuts.shortcuts() });
+  const openAbout = () => import('./about-panel.js').then((m) => m.toggleAboutPanel())
+    .catch(() => Status.flash(t('about.failed'), 'error'));
+  const nav = createNav($('#nav'), { onCheatSheet: () => shortcuts.cheatsheet(), onShortcuts: () => shortcuts.shortcuts(), onAbout: openAbout });
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('a[href^="#/cheatsheet"]') : null;
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;

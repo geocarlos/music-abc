@@ -50,12 +50,13 @@ const problem = (severity, code, file, line, text) => ({ severity, code, file: f
 
 // ---- external addresses -----------------------------------------------------------------------------------
 
-/** Addresses that may appear: XML namespace URIs (identifiers, never fetched). Add to this list only with a reason. */
+/** Addresses that may appear: XML namespace URIs (identifiers, never fetched) and links the user opens by clicking. Add to this list only with a reason. */
 export const URL_ALLOWLIST = Object.freeze([
   'http://www.w3.org/2000/svg', // SVG namespace (createElementNS)
   'http://www.w3.org/1999/xlink',
   'http://www.w3.org/1999/xhtml',
   'http://www.w3.org/XML/1998/namespace',
+  'https://gratiosoft.com/contact', // the About panel's contact link: opened by the user's click, never fetched by the app
 ]);
 const URL_RE = /\b(?:https?|ftp|wss?):\/\/[^\s"'<>)\]}`,;]*/gi;
 // content only: bare "www." hosts and protocol-relative "//host.tld/..." addresses (the scheme is what the first pattern needs)
